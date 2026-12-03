@@ -9,6 +9,7 @@ if(form){const started=Date.now();const key=crypto.randomUUID();form.addEventLis
  try{const fields=new FormData(form),values=Object.fromEntries(fields);const interests=fields.getAll('interest');delete values.interest;
  if(values.package){values.message='Setup: '+values.package+'\n\n'+values.message;delete values.package;}
  if(interests.length)values.message='Interested in: '+interests.join(', ')+'.\n\n'+values.message;
+ if(values.discovery)values.message='Found us via: '+values.discovery+'\n\n'+values.message;delete values.discovery;
  values.requestKey=key;values.elapsed=Math.floor((Date.now()-started)/1000);
  const response=await fetch('https://furqaninstitute.co.uk/madrasadesk/enquiry.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
  const result=await response.json();if(!response.ok)throw new Error(result.message||'We could not save your enquiry. Please try again.');
