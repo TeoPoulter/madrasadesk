@@ -15,3 +15,7 @@ Use this section for a public-safe task being handed between maintainers. At set
 - Known blocker or next concrete step:
 
 Keep this entry short. Fetch the latest remote branch and resolve any work in progress before starting a parallel edit.
+
+## Unlisted area
+
+`share/` is an unlisted, password-protected page for the owner's private files. Its files are encrypted in the browser, so the repository holds only unreadable `.bin` files. Do not link it from other pages, add it to the sitemap or index it. It is rebuilt with a tool kept in the owner's private workspace, not here.
