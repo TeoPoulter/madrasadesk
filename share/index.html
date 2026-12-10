@@ -201,8 +201,11 @@ async function unwrap(pw){const k=await (await fetch('d/k.json',{cache:'no-store
 const importKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 async function dec(buf){const u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))}
 async function getEnc(name,onp){const r=await fetch('d/'+name+'.bin');if(!r.ok)throw new Error('missing');const len=+r.headers.get('content-length')||0;
- if(!r.body||!len||!onp)return dec(await r.arrayBuffer());const rd=r.body.getReader(),out=new Uint8Array(len);let o=0;
- for(;;){const {done,value}=await rd.read();if(done)break;out.set(value,o);o+=value.length;onp(o/len)}return dec(out.subarray(0,o).buffer)}
+ if(!r.body||!onp)return dec(await r.arrayBuffer());
+ /* the server may compress in transit, so content-length is only a guide: collect chunks, then join */
+ const rd=r.body.getReader(),parts=[];let o=0;const est=len||(DATA&&DATA.items[idx]&&DATA.items[idx].b)||0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);o+=value.length;if(est)onp(Math.min(.99,o/est))}
+ const out=new Uint8Array(o);let p=0;for(const c of parts){out.set(c,p);p+=c.length}return dec(out.buffer)}
 
 /* ---- sign in ---- */
 const pw=$('#pw');
