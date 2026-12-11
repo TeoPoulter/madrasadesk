@@ -77,6 +77,19 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
 .card:hover .thumb{box-shadow:0 0 0 2px var(--steel)}
 .card h3{font-size:16.5px;font-weight:600;line-height:1.25;margin-top:10px;letter-spacing:-.005em}
 .card p{font-size:14px;color:var(--mute);margin-top:3px}
+/* ---------- unreviewed zone: sits below every tab ---------- */
+#unrev{margin:64px 0 0;padding-bottom:10px}
+.divider{display:flex;align-items:center;gap:14px;margin:0 0 22px}
+.divider:before,.divider:after{content:"";flex:1;height:0;border-top:1.5px dashed rgba(211,155,74,.55)}
+.divider span{flex:none;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--night);background:#d39b4a;padding:8px 14px;border-radius:999px}
+.utitle{font-size:24px;font-weight:600;letter-spacing:-.015em}
+.uintro{color:var(--mute);font-size:16px;line-height:1.5;max-width:60ch;margin:8px 0 26px}
+.ugroup{margin:0 0 34px}
+.ugroup h3{font-size:17px;font-weight:600;margin:0 0 14px;display:flex;align-items:baseline;gap:8px}
+.ugroup h3 small{font-size:13px;color:var(--mute);font-weight:500}
+.card.u .thumb{box-shadow:0 0 0 1.5px rgba(211,155,74,.65);outline:1.5px dashed rgba(211,155,74,.0)}
+.card.u .thumb:after{content:"Unreviewed";position:absolute;left:8px;top:8px;font-size:11px;font-weight:600;letter-spacing:.06em;padding:4px 8px;border-radius:8px;background:rgba(8,21,35,.8);color:#d39b4a}
+.card.u:hover .thumb{box-shadow:0 0 0 2px #d39b4a}
 
 /* ---------- viewer ---------- */
 #view{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -144,6 +157,12 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
  <main>
   <p class="intro" id="intro"></p>
   <div class="grid" id="grid"></div>
+  <section id="unrev" hidden aria-labelledby="utitle">
+   <div class="divider" role="separator"><span>Unreviewed</span></div>
+   <h2 class="utitle" id="utitle">Not yet reviewed</h2>
+   <p class="uintro" id="uintro"></p>
+   <div id="ugroups"></div>
+  </section>
  </main>
 </div>
 
@@ -225,14 +244,21 @@ $('#lockbtn').onclick=()=>{store.del('mdk');location.hash='';location.reload()};
 let cur='';const thumbs=new Map();
 function fmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function buildLib(){const tabs=$('#tabs');tabs.innerHTML='';$('#count').textContent='· '+DATA.items.length;
- DATA.sections.forEach(s=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.dataset.id=s.id;b.innerHTML=`${s.name} <small>${DATA.items.filter(i=>i.s===s.id).length}</small>`;b.onclick=()=>{location.hash=s.id};tabs.append(b)})}
-function route(){cur=cur||DATA.sections[0].id;const h=location.hash.slice(1).split('/');const sec=DATA.sections.find(s=>s.id===h[0])?h[0]:cur;if(sec!==cur||!$('#grid').children.length){cur=sec;render()}
+ DATA.sections.filter(s=>!s.u).forEach(s=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.dataset.id=s.id;b.innerHTML=`${s.name} <small>${DATA.items.filter(i=>i.s===s.id).length}</small>`;b.onclick=()=>{location.hash=s.id};tabs.append(b)});buildUnrev()}
+function route(){cur=cur||DATA.sections[0].id;const h=location.hash.slice(1).split('/');const hs=DATA.sections.find(s=>s.id===h[0]);const sec=hs&&!hs.u?h[0]:cur;if(sec!==cur||!$('#grid').children.length){cur=sec;render()}
  if(h[1]!==undefined){const i=+h[1];if(DATA.items[i])show(i)}else if(!$('#view').hidden)hide(true)}
 addEventListener('hashchange',()=>DATA&&route());
 function render(){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id===cur));
  const s=DATA.sections.find(x=>x.id===cur);$('#intro').textContent=s.intro;const g=$('#grid');g.innerHTML='';
  DATA.items.forEach((it,i)=>{if(it.s!==cur)return;const a=document.createElement('button');a.className='card';a.innerHTML=`<div class="thumb"><img alt="">${it.t==='v'?`<span class="play">${SVG.play}</span><span class="dur">${fmt(it.d)}</span>`:''}</div><h3></h3><p></p>`;
   a.querySelector('h3').textContent=it.title;a.querySelector('p').textContent=it.note;a.onclick=()=>{location.hash=cur+'/'+i};g.append(a);loadThumb(it,a.querySelector('img'))});scrollTo(0,0)}
+function cardFor(it,i,sec,u){const a=document.createElement('button');a.className='card'+(u?' u':'');a.innerHTML=`<div class="thumb"><img alt="">${it.t==='v'?`<span class="play">${SVG.play}</span><span class="dur">${fmt(it.d)}</span>`:''}</div><h3></h3><p></p>`;
+ a.querySelector('h3').textContent=it.title;a.querySelector('p').textContent=it.note;a.onclick=()=>{location.hash=sec+'/'+i};loadThumb(it,a.querySelector('img'));return a}
+function buildUnrev(){const us=DATA.sections.filter(s=>s.u),box=$('#ugroups');box.innerHTML='';$('#unrev').hidden=!us.length;if(!us.length)return;
+ $('#uintro').textContent=DATA.unreviewed||'';
+ us.forEach(s=>{const items=DATA.items.map((it,i)=>[it,i]).filter(([it])=>it.s===s.id);const g=document.createElement('div');g.className='ugroup';
+  g.innerHTML=`<h3></h3><div class="grid"></div>`;g.querySelector('h3').innerHTML=`<span></span> <small>${items.length}</small>`;g.querySelector('h3 span').textContent=s.name;
+  items.forEach(([it,i])=>g.querySelector('.grid').append(cardFor(it,i,s.id,1)));box.append(g)})}
 const tq=[];let tbusy=0;
 function loadThumb(it,img){if(thumbs.has(it.p)){img.src=thumbs.get(it.p);img.className='ok';return}tq.push([it,img]);pump()}
 function pump(){while(tbusy<4&&tq.length){const [it,img]=tq.shift();tbusy++;getEnc(it.p).then(b=>{const u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));thumbs.set(it.p,u);img.src=u;img.onload=()=>img.className='ok'}).catch(()=>{}).finally(()=>{tbusy--;pump()})}}
@@ -250,10 +276,10 @@ async function show(i){idx=i;const it=DATA.items[i],my=++token;V.hidden=false;do
  catch(e){if(my===token)$('#loadtxt').textContent='This file didn’t load. Check your connection and tap it again.';return}
  if(my!==token)return;$('#load').hidden=true;$('#save').disabled=false;
  if(it.t==='v'){vid=document.createElement('video');vid.src=url;vid.playsInline=true;vid.setAttribute('playsinline','');vid.loop=true;vid.preload='auto';M.append(vid);
-  vid.onloadedmetadata=()=>{nat=[vid.videoWidth,vid.videoHeight];reset();$('#tdur').textContent=fmt(vid.duration)};
-  vid.ontimeupdate=()=>{if(!seeking){$('#seek').value=vid.duration?vid.currentTime/vid.duration*1000:0;$('#tcur').textContent=fmt(vid.currentTime)}};
-  vid.onplay=vid.onpause=()=>{$('#pp').innerHTML=vid.paused?SVG.play:SVG.pause;$('#pp').ariaLabel=vid.paused?'Play':'Pause'};
-  vid.onvolumechange=()=>{$('#snd').innerHTML=vid.muted?SVG.off:SVG.on};
+  vid.onloadedmetadata=()=>{if(!vid)return;nat=[vid.videoWidth,vid.videoHeight];reset();$('#tdur').textContent=fmt(vid.duration)};
+  vid.ontimeupdate=()=>{if(!vid)return;if(!seeking){$('#seek').value=vid.duration?vid.currentTime/vid.duration*1000:0;$('#tcur').textContent=fmt(vid.currentTime)}};
+  vid.onplay=vid.onpause=()=>{if(!vid)return;$('#pp').innerHTML=vid.paused?SVG.play:SVG.pause;$('#pp').ariaLabel=vid.paused?'Play':'Pause'};
+  vid.onvolumechange=()=>{if(!vid)return;$('#snd').innerHTML=vid.muted?SVG.off:SVG.on};
   vid.muted=false;try{await vid.play()}catch(e){vid.muted=true;try{await vid.play()}catch(e2){}$('#tap').hidden=false}vid.onvolumechange();vid.onplay()}
  else{const im=new Image();im.src=url;im.alt=it.title;im.draggable=false;M.append(im);im.onload=()=>{nat=[im.naturalWidth,im.naturalHeight];reset()}}
  [order[order.indexOf(i)+1]].forEach(n=>{if(n!==undefined&&!blobs.has(n)&&DATA.items[n].b<9e6)getEnc(DATA.items[n].f).then(b=>{if(!blobs.has(n)){blobs.set(n,URL.createObjectURL(new Blob([b],{type:DATA.items[n].t==='v'?'video/mp4':'image/jpeg'})));trim()}}).catch(()=>{})})}
