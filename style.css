@@ -104,3 +104,4 @@ html{scroll-padding-top:110px}.demo-enrol-layout{display:grid;grid-template-colu
 .header{position:sticky}
 }
 .footer a{padding:4px 0;display:inline-block}
+.hero-price{font-size:13px!important;color:#5b6f86;margin-top:22px}
