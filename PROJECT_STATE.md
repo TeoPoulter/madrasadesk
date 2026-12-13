@@ -2,7 +2,7 @@
 
 Production entry: https://madrasadesk.co.uk/
 Source: https://github.com/TeoPoulter/madrasadesk
-Baseline checked on 6 December 2026: main at cbf24ed28960705a8a768f800ae6c8901960a993. The live homepage matched main/index.html at that check. Recheck the source and publishing settings when continuing the project.
+Baseline checked on 14 December 2026: main includes the integrations page, the rebuilt About page and the plan-card and hero updates. The live homepage, About and integrations pages matched main at that check on phone and laptop widths, with no console errors or broken internal links. Recheck the source and publishing settings when continuing the project.
 
 ## Current handoff
 
