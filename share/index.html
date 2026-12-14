@@ -315,7 +315,7 @@ let cur='';const thumbs=new Map();
 function fmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function buildLib(){const tabs=$('#tabs');tabs.innerHTML='';$('#count').textContent='';$('#unrev').hidden=true;
  DATA.sections.forEach(s=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.dataset.id=s.id;b.innerHTML=`<span></span> <small>${DATA.items.filter(i=>i.s===s.id).length}</small>`;b.querySelector('span').textContent=s.name;b.onclick=()=>{location.hash=s.id};tabs.append(b)});Rv.init()}
-function route(){cur=cur||DATA.sections[0].id;const h=location.hash.slice(1).split('/');const hs=DATA.sections.find(s=>s.id===h[0]);const sec=hs?h[0]:cur;if(sec!==cur||!$('#grid').children.length){cur=sec;render()}
+function route(){if(!cur){const l=store.get('mdtab');cur=DATA.sections.some(s=>s.id===l)?l:DATA.sections[0].id}const h=location.hash.slice(1).split('/');const hs=DATA.sections.find(s=>s.id===h[0]);const sec=hs?h[0]:cur;if(sec!==cur||!$('#grid').children.length){cur=sec;render()}store.set('mdtab',cur);
  if(h[1]!==undefined){const i=+h[1];if(DATA.items[i])show(i)}else if(!$('#view').hidden)hide(true)}
 addEventListener('hashchange',()=>DATA&&route());
 const STL={u:'Unreviewed',c:'Needs changes',a:'Approved'};
