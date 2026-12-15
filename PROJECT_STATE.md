@@ -18,4 +18,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 
 ## Unlisted area
 
-`share/` is an unlisted, password-protected page for the owner's private files. Its files are encrypted in the browser, so the repository holds only unreadable `.bin` files. Do not link it from other pages, add it to the sitemap or index it. It is rebuilt with a tool kept in the owner's private workspace, not here.
+`share/` is an unlisted, password-protected page for the owner's private files. Its files are encrypted in the browser, so the repository holds only unreadable `.bin` files. Do not link it from other pages, add it to the sitemap or index it. It is rebuilt with a tool kept in the owner's private workspace, not here. It also has an "Approve posts" view that previews queued social posts and records the owner's decisions in the browser.
