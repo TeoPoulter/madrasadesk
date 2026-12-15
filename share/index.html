@@ -231,6 +231,22 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
 .tile.st-a .mk i{background:#7fd3a1}
 .tile.st-c .mk i{background:var(--danger);color:#2a0d06}
 .tile.st-a img.ok,.tile.st-c img.ok{opacity:.55}
+.tile.st-f .mk i{background:#ffb44c;color:#2a1600;font-weight:800;font-size:20px}
+.apig{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:15px;color:var(--mute);margin-top:-8px}
+.apig b{color:var(--ivory);font-weight:600}
+.apig .apbtn{height:32px;font-size:14px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ivory);animation:sp 1s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(1turn)}}
+.apconn{grid-column:1/-1;max-width:640px;border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;font-size:15px;line-height:1.5;color:var(--mute)}
+.apconn b{color:var(--ivory);font-size:16px}
+.apconn ol{margin:8px 0 12px 20px;display:grid;gap:4px}
+.apconn a{color:var(--ivory)}
+.apconn .row{display:flex;gap:8px}
+.apconn input{flex:1;min-width:0;height:40px;border-radius:12px;border:1.5px solid var(--line);background:rgba(8,21,35,.6);color:var(--ivory);font:15px Outfit,system-ui;padding:0 12px}
+.apconn p{margin-top:8px;min-height:20px}
+.dsline{font-size:15px;color:var(--mute);text-align:center;max-width:460px;min-height:20px}
+.dsline.ok{color:#7fd3a1}.dsline.bad{color:#ffb44c}
+.dsline a,.dsline button{color:var(--ivory);text-decoration:underline;text-underline-offset:3px;margin-left:4px}
 .tile.now::after{content:'';position:absolute;inset:0;border:3px solid var(--bronze);z-index:2}
 .tile.posted img.ok{opacity:.4}
 .tile.posted .dt{background:rgba(0,0,0,.7)}
@@ -543,6 +559,10 @@ function dist(){const a=[...pts.values()];return a.length>1?Math.hypot(a[0][0]-a
 function start(single){g0={c:cen(),d:dist(),s:z.s,x:z.x,y:z.y,single}}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 /* ---- review: status, comments and voice notes, encrypted with the share key before they leave the device ---- */
+/* the hosting sometimes answers a request with a "verifying" page instead of the real reply; those come back as
+   network errors here, so try again a few times before giving up */
+async function wafFetch(url,opt){for(let i=0;;i++){let r=null;try{r=await fetch(url,opt)}catch(e){if(i>=5)throw e}
+ if(r&&!/text\/html/.test(r.headers.get('content-type')||''))return r;if(i>=5)return r;await new Promise(z=>setTimeout(z,400+i*600))}}
 const Rv=(()=>{
  const E=[];let api='',rk='',ok=null,cur=-1,rec=null,clip=null,pinT=null,timer=null,poll=null,busy=false;
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -550,7 +570,7 @@ const Rv=(()=>{
  const name=()=>store.get('mdname')||'';
  const when=t=>{const d=new Date(t*1000),n=new Date(),m=Math.round((n-d)/6e4);if(m<1)return'just now';if(m<60)return m+' min ago';if(d.toDateString()===n.toDateString())return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
  async function enc(bytes){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,bytes));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
- async function call(q,body,raw){const r=await fetch(api+'?a='+q,{method:body?'POST':'GET',headers:{'X-Review-Key':rk,...(body&&!raw?{'Content-Type':'application/json'}:{})},body:body?(raw?body:JSON.stringify(body)):undefined,cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);return raw==='bytes'?r.arrayBuffer():r.json()}
+ async function call(q,body,raw){const r=await wafFetch(api+'?a='+q,{method:body?'POST':'GET',headers:{'X-Review-Key':rk,...(body&&!raw?{'Content-Type':'application/json'}:{})},body:body?(raw?body:JSON.stringify(body)):undefined,cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);return raw==='bytes'?r.arrayBuffer():r.json()}
  async function load(){if(!api)return;try{const j=await call('list');const seen=new Set(E.map(e=>e.id));
    for(const x of j.entries){if(seen.has(x.id))continue;try{const d=JSON.parse(new TextDecoder().decode(await dec(b64(x.blob).buffer)));d.id=x.id;d.at=x.at;E.push(d)}catch(e){}}
    const live=new Set(j.entries.map(x=>x.id));for(let i=E.length-1;i>=0;i--)if(!live.has(E[i].id))E.splice(i,1);
@@ -637,7 +657,7 @@ const Rv=(()=>{
    await post(d);$('#ctext').value='';clip=null;$('#prevbox').hidden=true;pinT=null;msg('Posted.');setTimeout(()=>msg(''),2500)}
   catch(e){msg('That didn’t post. Check your connection and try again. Nothing was lost.')}
   busy=false;paint()};
- return{init,status,count,pin,menu,of,post,online:()=>ok===true,open(i){if(cur!==i){stopRec(true);clip=null;$('#prevbox').hidden=true;$('#ctext').value='';pinT=null;msg('')}cur=i;menu(false);$('#cmb').hidden=false;paint()},close(){menu(false);closePanel();cur=-1;$('#stb').hidden=true}}
+ return{init,status,count,pin,menu,of,post,online:()=>ok===true,key:()=>rk,open(i){if(cur!==i){stopRec(true);clip=null;$('#prevbox').hidden=true;$('#ctext').value='';pinT=null;msg('')}cur=i;menu(false);$('#cmb').hidden=false;paint()},close(){menu(false);closePanel();cur=-1;$('#stb').hidden=true}}
 })();
 setInterval(()=>{if(idx>=0&&!$('#cp').hidden)Rv.pin()},500);
 $('#ctext').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))$('#send').click()});
@@ -678,11 +698,66 @@ const AP=(()=>{
 
  function frame(){$('#ap').innerHTML=`
   <div class="aph"><p id="aptxt"></p><div class="apact"><button class="apbtn go" id="apall"></button><button class="apbtn" id="apcopy">Copy summary</button></div></div>
+  <div class="apig" id="apig" hidden></div>
+  <div class="apconn" id="apconn" hidden></div>
   <div class="apbar" id="apbar"><i style="background:#7fd3a1"></i><i style="background:var(--danger)"></i></div>
   <aside class="prof" aria-label="Profile preview"><div class="pt"><span class="av">${I.mark}</span><div><b>madrasadesk</b><span>How the grid will look once these are out. Newest at the top.</span></div></div><div class="pg" id="apgrid"></div></aside>
   <section class="deck" id="apdeck" aria-live="polite"></section>`;
-  $('#apall').onclick=allGo;$('#apcopy').onclick=copy}
+  $('#apall').onclick=allGo;$('#apcopy').onclick=copy;pstat()}
 
+
+ /* ---- the scheduler: approved posts go out at their time through the official Instagram API ---- */
+ const PS={on:false,st:null,jobs:[],busy:false,msg:'',fails:{},seen:false};
+ const whenOf=p=>p.d+' '+p.tm, srv=p=>PS.st&&PS.st.items&&PS.st.items[p.id]||null;
+ async function pcall(a,o={}){const h={'X-Review-Key':Rv.key()};let b=null;
+  if(o.raw){b=o.raw;h['Content-Type']='application/octet-stream'}else if(o.body){b=JSON.stringify(o.body);h['Content-Type']='application/json'}
+  const r=await wafFetch(DATA.postapi+'?a='+a+(o.q||''),{method:b?'POST':'GET',headers:h,body:b,cache:'no-store'});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'The scheduler replied '+r.status);return j}
+ async function pstat(n=0){if(!DATA.postapi)return;if(!Rv.key()){if(n<20)setTimeout(()=>pstat(n+1),700);return}try{PS.st=await pcall('status');PS.on=true}catch(e){PS.on=false}PS.seen=true;sync();paintPS()}
+ function job(key,f){if(PS.jobs.some(j=>j.key===key)||(PS.fails[key]||0)>=2)return;PS.jobs.push({key,f});runJobs()}
+ function sync(){if(!PS.on)return;
+  for(const p of Q){const s=st(p),v=srv(p),pub=v&&(v.state==='published'||v.state==='publishing');if(pub)continue;
+   if(s==='a'){if(!v||!v.ok||v.when!==whenOf(p)||v.caption!==p.cap||v.n!==p.ks.length)job('plan:'+p.id,()=>plan(p,true));
+    if(!v||v.staged<p.ks.length)job('stage:'+p.id,()=>stage(p))}
+   else if(v&&v.ok)job('plan:'+p.id,()=>plan(p,false))}}
+ async function runJobs(){if(PS.busy)return;PS.busy=true;let did=false;
+  while(PS.jobs.length){const j=PS.jobs.shift();did=true;try{await j.f()}catch(e){PS.fails[j.key]=(PS.fails[j.key]||0)+1;PS.err=e.message}}
+  PS.busy=false;PS.msg='';if(did){try{PS.st=await pcall('status')}catch(e){}sync()}paintPS()}
+ async function plan(p,ok){PS.msg=ok?`Scheduling ${p.ttl}`:`Taking ${p.ttl} off the schedule`;paintPS();
+  await pcall('plan',{body:{id:p.id,when:whenOf(p),type:p.ty,n:p.ks.length,caption:p.cap,ok}})}
+ async function bytesOf(k,img){const it=item(k);let buf=await getEnc(it.f);const u8=new Uint8Array(buf.buffer||buf);
+  if(!img||(u8[0]===0xFF&&u8[1]===0xD8))return u8;
+  const bm=await createImageBitmap(new Blob([u8]));const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);
+  return new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.95))).arrayBuffer())}
+ async function stage(p){for(let i=0;i<p.ks.length;i++){PS.msg=`Getting ${p.ttl} ready for Instagram`+(p.ks.length>1?` (${i+1} of ${p.ks.length})`:'');paintPS();
+   const img=p.ty==='c';const b=await bytesOf(p.ks[i],img);await pcall('media',{raw:b,q:`&id=${encodeURIComponent(p.id)}&n=${i}&ext=${img?'jpg':'mp4'}`})}}
+ function sline(p){const v=srv(p),s=st(p);if(!PS.seen||!DATA.postapi)return null;
+  if(v&&v.state==='published')return{c:'ok',t:'Posted on Instagram',link:v.permalink};
+  if(v&&v.state==='publishing')return{c:'',t:'Posting now…'};
+  if(s!=='a')return null;
+  if(v&&(v.state==='failed'||v.state==='missed'))return{c:'bad',t:v.error||'It didn’t post.',retry:true};
+  if(v&&v.state==='retry')return{c:'bad',t:'Instagram returned an error, trying again shortly: '+v.error};
+  if(!v||v.staged<p.ks.length)return{c:'',t:'Getting it ready for Instagram…'};
+  if(!PS.st.connected)return{c:'',t:'Approved. It will post once Instagram is connected.'};
+  if(PS.st.paused)return{c:'',t:'Approved. Posting is paused.'};
+  return{c:'ok',t:`Scheduled for ${day(p.d,true)}, ${p.tm}.`}}
+ function paintPS(){const g=$('#apig');if(!g)return;if(!DATA.postapi){g.hidden=true;return}g.hidden=false;const S=PS.st;
+  if(PS.msg)g.innerHTML=`<span class="spin"></span><span>${esc(PS.msg)}…</span>`;
+  else if(!PS.on)g.innerHTML=PS.seen?'<span>The scheduler can’t be reached right now. Your decisions are still saved.</span>':'';
+  else if(!S.connected)g.innerHTML=`<span><b>Instagram isn’t connected yet.</b> Approved posts wait until it is.</span><button class="apbtn" id="apcon">Connect Instagram</button>`;
+  else g.innerHTML=S.paused?`<span><b>Posting is paused.</b> Nothing goes out until you resume.</span><button class="apbtn" id="appause" data-p="0">Resume posting</button>`:`<span>Approved posts go out to <b>@${esc(S.username)}</b> at their time.</span><button class="apbtn" id="appause" data-p="1">Pause posting</button>`;
+  const cb=$('#apcon');if(cb)cb.onclick=connPanel;const pb=$('#appause');if(pb)pb.onclick=async()=>{pb.disabled=true;try{await pcall('settings',{body:{paused:pb.dataset.p==='1'}});await pstat()}catch(e){pb.disabled=false}};
+  if(shown){grid();const d=$('#dsline');if(d)fillS(d,Q[pos])}}
+ function fillS(el,p){const x=sline(p)||{};el.className='dsline '+(x.c||'');el.textContent=x.t||'';
+  if(x.link){const a=document.createElement('a');a.href=x.link;a.target='_blank';a.rel='noopener';a.textContent='Open on Instagram';el.append(' ',a)}
+  if(x.retry){const b=document.createElement('button');b.textContent='Try again';b.onclick=()=>{delete PS.fails['plan:'+p.id];job('plan:'+p.id,()=>plan(p,true))};el.append(' ',b)}
+  const locked=!!(srv(p)&&['published','publishing'].includes(srv(p).state));document.querySelectorAll('#apdeck .dbtn').forEach(b=>b.hidden=locked)}
+ function connPanel(){const c=$('#apconn');c.hidden=!c.hidden;if(c.hidden)return;
+  c.innerHTML=`<b>Connect @madrasadesk</b><ol><li>Open <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">your Meta apps</a> and create an app for Instagram, or open the one you have.</li><li>Go to <i>Instagram › API setup with Instagram login</i> and click <i>Generate token</i> next to @madrasadesk. Log into Instagram when it asks.</li><li>Copy the token and paste it here. It’s kept on your server and never shown again.</li></ol>
+  <div class="row"><input id="aptok" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the access token"><button class="apbtn go" id="aptoks">Connect</button></div><p id="apconmsg"></p>`;
+  $('#aptoks').onclick=async()=>{const t=$('#aptok').value.trim();const m=$('#apconmsg');if(!t){m.textContent='Paste the token first.';return}$('#aptoks').disabled=true;m.textContent='Checking with Instagram…';
+   try{const r=await pcall('token',{body:{token:t}});$('#aptok').value='';m.textContent='Connected to @'+r.username+'.';setTimeout(()=>{c.hidden=true},1500);await pstat()}catch(e){m.textContent=e.message;$('#aptoks').disabled=false}}}
+ setInterval(()=>{if(shown&&!PS.busy)pstat()},60000);
  function paintAll(){head();grid();deck()}
  function head(){const a=Q.filter(p=>st(p)==='a').length,c=Q.filter(p=>st(p)==='c').length,n=Q.length,l=n-a-c,first=Q[0],last=Q[n-1];
   $('#aptxt').innerHTML=`<b>${n} posts</b>, one a day at ${esc(first.tm)} from ${day(first.d)} to ${day(last.d)}. ${matchMedia('(pointer:coarse)').matches?'Swipe a post right to approve, left for changes.':'Approve with <b>→</b>, changes with <b>←</b>, or drag the post. <b>↑/↓</b> move between posts.'} ${l?`<b>${l} left</b> to decide.`:'<b>All decided.</b>'}${a?` ${a} approved.`:''}${c?` ${c} need changes.`:''}`;
@@ -690,10 +765,10 @@ const AP=(()=>{
   const g=$('#apall');if(!g.classList.contains('arm'))g.textContent=l?`Approve all ${l} left`:'Everything decided';g.disabled=!l;count()}
  function grid(){const g=$('#apgrid');const keep=g.scrollTop;g.innerHTML='';
   const rows=[...Q].reverse().map(p=>[p,false]);const r31=K.has('x125')?[[{id:'R31',d:'2026-12-14',ty:'r',ks:['x125'],ttl:item('x125').title},true]]:[];
-  [...rows,...r31].forEach(([p,posted])=>{const t=document.createElement('button');const s=posted?'':st(p);t.className='tile'+(s?' st-'+s:'')+(posted?' posted':'')+(!posted&&Q[pos]===p?' now':'');
-   t.innerHTML=`<img alt=""><span class="ty">${p.ty==='r'?I.reel:I.car}</span><span class="dt">${posted?'Posted '+day(p.d):day(p.d)}</span><span class="mk">${s?`<i>${s==='a'?I.tick:I.x}</i>`:''}</span>`;
+  [...rows,...r31].forEach(([p,posted])=>{const t=document.createElement('button');const v=posted?null:srv(p);if(v&&v.state==='published')posted=true;const bad=v&&st(p)==='a'&&['failed','missed'].includes(v.state);const s=posted?'':bad?'f':st(p);t.className='tile'+(s?' st-'+s:'')+(posted?' posted':'')+(!posted&&Q[pos]===p?' now':'');
+   t.innerHTML=`<img alt=""><span class="ty">${p.ty==='r'?I.reel:I.car}</span><span class="dt">${posted?'Posted '+day(p.d):day(p.d)}</span><span class="mk">${s?`<i>${s==='a'?I.tick:s==='f'?'!':I.x}</i>`:''}</span>`;
    t.setAttribute('aria-label',`${p.ttl}, ${posted?'posted':day(p.d,true)}${s==='a'?', approved':s==='c'?', needs changes':''}`);
-   if(!posted)t.onclick=()=>{go(Q.indexOf(p))};else t.disabled=true;g.append(t);loadThumb(item(p.ks[0]),t.querySelector('img'))});
+   if(Q.includes(p))t.onclick=()=>{go(Q.indexOf(p))};else t.disabled=true;g.append(t);loadThumb(item(p.ks[0]),t.querySelector('img'))});
   g.scrollTop=keep;const now=g.querySelector('.now');if(now){const gr=g.getBoundingClientRect(),nr=now.getBoundingClientRect();if(nr.top<gr.top||nr.bottom>gr.bottom)g.scrollTop+=nr.top-gr.top-gr.height/2+nr.height/2}}
 
  function stopVid(){if(vA){vA.pause();vA.removeAttribute('src');vA.load();vA=null}}
@@ -712,7 +787,7 @@ const AP=(()=>{
     <span class="stamp a">APPROVE</span><span class="stamp c">CHANGES</span></article>
    ${yes}</div>
    <div class="dec">${no}${yes}</div>
-   <div class="dstate ${s}" id="dstate"></div>
+   <div class="dsline" id="dsline"></div><div class="dstate ${s}" id="dstate"></div>
    <div class="dnote" id="dnote" hidden><textarea id="dnt" placeholder="What should change? (optional)"></textarea><div><button class="apbtn" id="dntx">Cancel</button><button class="apbtn go" id="dnts">Save</button></div></div>
    <div class="dtools"><button id="dprev">Previous</button><button id="dnext">Next</button><button id="dcap">Copy caption</button><button id="dsave">Download ${isR?'video':'slides'}</button>${s?'<button id="dundo">Undo decision</button>':''}</div>`;
   d.querySelector('.dmeta b').textContent=p.ttl;
@@ -726,7 +801,7 @@ const AP=(()=>{
   $('#dnt').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#dnts').click()}else if(e.key==='Escape'){$('#dntx').click()}};
   $('#dcap').onclick=async()=>{try{await navigator.clipboard.writeText(cap);$('#dcap').textContent='Caption copied'}catch(e){$('#dcap').textContent='Copy didn’t work'}setTimeout(()=>{if($('#dcap'))$('#dcap').textContent='Copy caption'},1800)};
   $('#dsave').onclick=()=>saveAll(p);if($('#dundo'))$('#dundo').onclick=()=>decide('u');
-  swipe($('#post'),p);
+  swipe($('#post'),p);fillS($('#dsline'),p);
   if(isR)loadReel(p,my);else loadSlides(p,my)}
 
  async function blobOf(k){if(media.has(k))return media.get(k);const it=item(k);const buf=await getEnc(it.f);const u=URL.createObjectURL(new Blob([buf],{type:it.t==='v'?'video/mp4':'image/jpeg'}));media.set(k,u);
@@ -765,9 +840,9 @@ const AP=(()=>{
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 
  function askNote(){noteOpen=true;const b=$('#dnote');b.hidden=false;const t=$('#dnt');t.value=st(Q[pos])==='c'?note(Q[pos]):'';t.focus({preventScroll:true});b.scrollIntoView({block:'nearest',behavior:'smooth'})}
- function decide(s,n){const p=Q[pos];if(s==='u'){delete dec[p.id]}else dec[p.id]={st:s,n:n||'',t:Date.now()};store.set('mdap',JSON.stringify(dec));
+ function decide(s,n){const p=Q[pos];const v=srv(p);if(v&&['published','publishing'].includes(v.state))return;if(s==='u'){delete dec[p.id]}else dec[p.id]={st:s,n:n||'',t:Date.now()};store.set('mdap',JSON.stringify(dec));
   if(Rv.online())Rv.post({k:'q:'+p.id,st:s,text:n||'',by:store.get('mdname')||'Teo'}).catch(()=>{});
-  if(s==='u'){paintAll();return}
+  sync();if(s==='u'){paintAll();return}
   const el=$('#post');if(el){el.classList.add('fly');el.style.transform=`translateX(${s==='a'?'':'-'}130%) rotate(${s==='a'?14:-14}deg)`;el.style.opacity=0}
   setTimeout(()=>{scrollTo(0,0);const n=Q.findIndex((q,i)=>i>pos&&!st(q));const m=n<0?Q.findIndex(q=>!st(q)):n;if(m>=0)pos=m;head();grid();if(m<0)done();else deck()},260)}
  function done(){stopVid();const a=Q.filter(p=>st(p)==='a').length,c=Q.length-a;$('#apdeck').innerHTML=`<div class="apdone"><b>All ${Q.length} decided</b><span>${a} approved${c?`, ${c} need changes`:''}. Tell Claude in the chat and it’ll take it from there. Click any post in the grid to look again.</span><button class="apbtn go" id="apsum">Copy summary</button></div>`;$('#apsum').onclick=copy}
@@ -775,7 +850,7 @@ const AP=(()=>{
 
  function allGo(){const b=$('#apall'),l=left();if(!l)return;
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=`Click again to approve ${l}`;clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('arm');head()},3500);return}
-  b.classList.remove('arm');const t=Date.now();Q.forEach(p=>{if(!st(p)){dec[p.id]={st:'a',n:'',t};if(Rv.online())Rv.post({k:'q:'+p.id,st:'a',text:'',by:store.get('mdname')||'Teo'}).catch(()=>{})}});store.set('mdap',JSON.stringify(dec));head();grid();done()}
+  b.classList.remove('arm');const t=Date.now();Q.forEach(p=>{if(!st(p)){dec[p.id]={st:'a',n:'',t};if(Rv.online())Rv.post({k:'q:'+p.id,st:'a',text:'',by:store.get('mdname')||'Teo'}).catch(()=>{})}});store.set('mdap',JSON.stringify(dec));sync();head();grid();done()}
  async function copy(){const a=Q.filter(p=>st(p)==='a').map(p=>p.id),c=Q.filter(p=>st(p)==='c'),u=Q.filter(p=>!st(p)).map(p=>p.id);
   const txt=['Madrasa Desk posts',`Approved (${a.length}): ${a.join(', ')||'none'}`,c.length?`Needs changes (${c.length}): `+c.map(p=>p.id+(note(p)?' – '+note(p):'')).join('; '):'',u.length?`Not decided (${u.length}): ${u.join(', ')}`:''].filter(Boolean).join('\n');
   const bs=[$('#apcopy'),$('#apsum')].filter(Boolean);try{await navigator.clipboard.writeText(txt);bs.forEach(b=>b.textContent='Summary copied')}catch(e){bs.forEach(b=>b.textContent='Copy didn’t work')}setTimeout(()=>bs.forEach(b=>b.isConnected&&(b.textContent='Copy summary')),1800)}
