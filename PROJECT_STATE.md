@@ -14,6 +14,8 @@ Use this section for a public-safe task being handed between maintainers. At set
 - Preview or production URL and what was verified there: merged to main as ce6b97c on 14 Dec 2026 09:25 UK; GitHub Pages deployment created. Live studio.js and studio.css at madrasadesk.co.uk fetched on 14 Dec: contain the new due-date, seeding and phone rules; the old 2026-10-12 default is gone.
 - Known blocker or next concrete step: check demo.html on a real phone (not yet done).
 
+- 16 Dec 2026 (overnight): phone tap targets for the inline “Design your portal” and identity-card links raised to 44 px (style.css, asset version 20261216a). Checked locally and live at 390 px and 1440 px on index, service, demo, demo-guide, trust, about, privacy, the buyer’s guide and integrations: no horizontal overflow, no console errors. Live style.css matched main.
+
 Keep this entry short. Fetch the latest remote branch and resolve any work in progress before starting a parallel edit.
 
 ## Unlisted area
