@@ -197,6 +197,13 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
 /* ---------- approve posts: a preview of the feed, decided one post at a time ---------- */
 .tab.ap small{background:var(--bronze);color:var(--night);opacity:1;border-radius:999px;padding:1px 7px;font-weight:600}
 .tab.ap small:empty{display:none}
+.acsw{grid-column:1/-1;display:flex;gap:6px;margin-bottom:-8px}
+.acb{height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;font-weight:500;color:var(--mute);display:inline-flex;align-items:center;gap:8px}
+.acb:hover{color:var(--ivory)}
+.acb.on{background:var(--ivory);border-color:var(--ivory);color:var(--night)}
+.acb small{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:rgba(159,178,197,.2)}
+.acb.on small{background:var(--night);color:var(--ivory)}
+.av.fq{background:#0f2840}.av img{width:84%;height:84%;object-fit:contain}
 #ap{display:grid;grid-template-columns:minmax(320px,380px) 1fr;gap:22px 34px;align-items:start;padding-bottom:60px;margin-top:-6px}
 .aph{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .aph p{color:var(--mute);font-size:15px;line-height:1.45;max-width:70ch;flex:1 1 360px}
@@ -311,7 +318,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
 .apdone{text-align:center;padding:40px 10px;display:flex;flex-direction:column;gap:12px;align-items:center}
 .apdone b{font-size:24px;font-weight:600}
 .apdone span{color:var(--mute);font-size:16px;max-width:44ch;line-height:1.45}
-@media(max-width:899px){#ap{grid-template-columns:1fr}.prof{position:static;max-height:none;order:3}.aph{order:1}.apbar{order:2}.deck{order:2}.dwrap>.dbtn{display:none}.dec{display:flex}.dec .dbtn{flex-direction:row;width:auto;height:52px;padding:0 22px 0 16px;border-radius:999px;font-size:16px}.dec .dbtn svg{width:24px;height:24px}.dbtn kbd{display:none}}
+@media(max-width:899px){#ap{grid-template-columns:1fr}.prof{position:static;max-height:none;order:3}.aph{order:1}.apig,.apconn{order:1}.apbar{order:2}.deck{order:2}.dwrap>.dbtn{display:none}.dec{display:flex}.dec .dbtn{flex-direction:row;width:auto;height:52px;padding:0 22px 0 16px;border-radius:999px;font-size:16px}.dec .dbtn svg{width:24px;height:24px}.dbtn kbd{display:none}}
 @media(max-width:520px){.aph .apact{width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -679,14 +686,21 @@ const AP=(()=>{
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const day=(d,long)=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',long?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'short'});
  const item=k=>DATA.items[K.get(k)];
- function ready(){return !!(DATA&&DATA.queue&&DATA.queue.length)}
- function prep(){K=new Map(DATA.items.map((it,i)=>[it.k,i]));Q=DATA.queue.filter(p=>p.ks.every(k=>K.has(k)));
+ /* two accounts share the view: Madrasa Desk and Furqan Institute */
+ const ACC={md:{name:'Madrasa Desk',handle:'madrasadesk'},fq:{name:'Furqan Institute',handle:''}};let acct=store.get('mdapacct')==='fq'?'fq':'md',AQ={md:[],fq:[]};
+ const handle=()=>{const a=PS.st&&PS.st.accounts&&PS.st.accounts[acct];return(a&&a.username)||ACC[acct].handle||ACC[acct].name};
+ const avatar=()=>acct==='fq'&&DATA.fqicon?`<img src="${DATA.fqicon}" alt="">`:I.mark;
+ function ready(){return !!(DATA&&((DATA.queue||[]).length||(DATA.fqueue||[]).length))}
+ function prep(){K=new Map(DATA.items.map((it,i)=>[it.k,i]));
+  for(const a of ['md','fq'])AQ[a]=((a==='md'?DATA.queue:DATA.fqueue)||[]).filter(p=>p.ks.every(k=>K.has(k))).map(p=>(p.acct=a,p));
+  if(!AQ[acct].length)acct=AQ.md.length?'md':'fq';Q=AQ[acct];
   try{dec=JSON.parse(store.get('mdap')||'{}')}catch(e){dec={}}}
  function st(p){const l=dec[p.id];let s=l?l.st:'',t=l?l.t:0;
   for(const e of Rv.of('q:'+p.id))if(e.st&&e.at>t){s=e.st==='u'?'':e.st;t=e.at}return s}
  function note(p){const l=dec[p.id];let n=l?l.n||'':'',t=l?l.t:0;for(const e of Rv.of('q:'+p.id))if(e.st&&e.at>t){n=e.text||'';t=e.at}return n}
  const left=()=>Q.filter(p=>!st(p)).length;
- function count(){const b=document.querySelector('.tab.ap small');if(b)b.textContent=ready()?(left()||''):''}
+ function count(){const b=document.querySelector('.tab.ap small');if(b)b.textContent=ready()?([...AQ.md,...AQ.fq].filter(p=>!st(p)).length||''):''}
+ function switchTo(a){if(a===acct||!AQ[a].length)return;acct=a;store.set('mdapacct',a);Q=AQ[a];stopVid();const n=Q.findIndex(p=>!st(p));pos=n<0?0:n;$('#ap').innerHTML='';frame();paintAll();paintPS()}
 
  function tab(){if(!ready())return;prep();const b=document.createElement('button');b.className='tab ap';b.role='tab';b.dataset.id='ap';b.innerHTML='<span>Approve posts</span> <small></small>';b.onclick=()=>{location.hash='ap'};$('#tabs').append(b);count()}
 
@@ -697,11 +711,12 @@ const AP=(()=>{
  function hide(){if(!shown)return;shown=false;stopVid();$('#ap').hidden=true;$('#intro').hidden=$('#grid').hidden=false}
 
  function frame(){$('#ap').innerHTML=`
+  <div class="acsw" id="acsw" role="tablist" aria-label="Account"></div>
   <div class="aph"><p id="aptxt"></p><div class="apact"><button class="apbtn go" id="apall"></button><button class="apbtn" id="apcopy">Copy summary</button></div></div>
   <div class="apig" id="apig" hidden></div>
   <div class="apconn" id="apconn" hidden></div>
   <div class="apbar" id="apbar"><i style="background:#7fd3a1"></i><i style="background:var(--danger)"></i></div>
-  <aside class="prof" aria-label="Profile preview"><div class="pt"><span class="av">${I.mark}</span><div><b>madrasadesk</b><span>How the grid will look once these are out. Newest at the top.</span></div></div><div class="pg" id="apgrid"></div></aside>
+  <aside class="prof" aria-label="Profile preview"><div class="pt"><span class="av ${acct}">${avatar()}</span><div><b id="aphandle"></b><span>How the grid will look once these are out. Newest at the top.</span></div></div><div class="pg" id="apgrid"></div></aside>
   <section class="deck" id="apdeck" aria-live="polite"></section>`;
   $('#apall').onclick=allGo;$('#apcopy').onclick=copy;pstat()}
 
@@ -715,8 +730,9 @@ const AP=(()=>{
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'The scheduler replied '+r.status);return j}
  async function pstat(n=0){if(!DATA.postapi)return;if(!Rv.key()){if(n<20)setTimeout(()=>pstat(n+1),700);return}try{PS.st=await pcall('status');PS.on=true}catch(e){PS.on=false}PS.seen=true;sync();paintPS()}
  function job(key,f){if(PS.jobs.some(j=>j.key===key)||(PS.fails[key]||0)>=2)return;PS.jobs.push({key,f});runJobs()}
+ const AS=()=>(PS.st&&PS.st.accounts&&PS.st.accounts[acct])||{};
  function sync(){if(!PS.on)return;
-  for(const p of Q){const s=st(p),v=srv(p),pub=v&&(v.state==='published'||v.state==='publishing');if(pub)continue;
+  for(const p of [...AQ.md,...AQ.fq]){const s=st(p),v=srv(p),pub=v&&(v.state==='published'||v.state==='publishing');if(pub)continue;
    if(s==='a'){if(!v||!v.ok||v.when!==whenOf(p)||v.caption!==p.cap||v.n!==p.ks.length)job('plan:'+p.id,()=>plan(p,true));
     if(!v||v.staged<p.ks.length)job('stage:'+p.id,()=>stage(p))}
    else if(v&&v.ok)job('plan:'+p.id,()=>plan(p,false))}}
@@ -724,7 +740,7 @@ const AP=(()=>{
   while(PS.jobs.length){const j=PS.jobs.shift();did=true;try{await j.f()}catch(e){PS.fails[j.key]=(PS.fails[j.key]||0)+1;PS.err=e.message}}
   PS.busy=false;PS.msg='';if(did){try{PS.st=await pcall('status')}catch(e){}sync()}paintPS()}
  async function plan(p,ok){PS.msg=ok?`Scheduling ${p.ttl}`:`Taking ${p.ttl} off the schedule`;paintPS();
-  await pcall('plan',{body:{id:p.id,when:whenOf(p),type:p.ty,n:p.ks.length,caption:p.cap,ok}})}
+  await pcall('plan',{body:{id:p.id,acct:p.acct,when:whenOf(p),type:p.ty,n:p.ks.length,caption:p.cap,ok}})}
  async function bytesOf(k,img){const it=item(k);let buf=await getEnc(it.f);const u8=new Uint8Array(buf.buffer||buf);
   if(!img||(u8[0]===0xFF&&u8[1]===0xD8))return u8;
   const bm=await createImageBitmap(new Blob([u8]));const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);
@@ -738,33 +754,36 @@ const AP=(()=>{
   if(v&&(v.state==='failed'||v.state==='missed'))return{c:'bad',t:v.error||'It didn’t post.',retry:true};
   if(v&&v.state==='retry')return{c:'bad',t:'Instagram returned an error, trying again shortly: '+v.error};
   if(!v||v.staged<p.ks.length)return{c:'',t:'Getting it ready for Instagram…'};
-  if(!PS.st.connected)return{c:'',t:'Approved. It will post once Instagram is connected.'};
-  if(PS.st.paused)return{c:'',t:'Approved. Posting is paused.'};
+  if(!AS().connected)return{c:'',t:'Approved. It will post once Instagram is connected.'};
+  if(AS().paused)return{c:'',t:'Approved. Posting is paused.'};
   return{c:'ok',t:`Scheduled for ${day(p.d,true)}, ${p.tm}.`}}
- function paintPS(){const g=$('#apig');if(!g)return;if(!DATA.postapi){g.hidden=true;return}g.hidden=false;const S=PS.st;
+ function paintPS(){const g=$('#apig');if(!g)return;if(!DATA.postapi){g.hidden=true;return}g.hidden=false;const S=AS();sw();
   if(PS.msg)g.innerHTML=`<span class="spin"></span><span>${esc(PS.msg)}…</span>`;
   else if(!PS.on)g.innerHTML=PS.seen?'<span>The scheduler can’t be reached right now. Your decisions are still saved.</span>':'';
   else if(!S.connected)g.innerHTML=`<span><b>Instagram isn’t connected yet.</b> Approved posts wait until it is.</span><button class="apbtn" id="apcon">Connect Instagram</button>`;
   else g.innerHTML=S.paused?`<span><b>Posting is paused.</b> Nothing goes out until you resume.</span><button class="apbtn" id="appause" data-p="0">Resume posting</button>`:`<span>Approved posts go out to <b>@${esc(S.username)}</b> at their time.</span><button class="apbtn" id="appause" data-p="1">Pause posting</button>`;
-  const cb=$('#apcon');if(cb)cb.onclick=connPanel;const pb=$('#appause');if(pb)pb.onclick=async()=>{pb.disabled=true;try{await pcall('settings',{body:{paused:pb.dataset.p==='1'}});await pstat()}catch(e){pb.disabled=false}};
+  const cb=$('#apcon');if(cb)cb.onclick=connPanel;const pb=$('#appause');if(pb)pb.onclick=async()=>{pb.disabled=true;try{await pcall('settings',{body:{acct,paused:pb.dataset.p==='1'}});await pstat()}catch(e){pb.disabled=false}};
   if(shown){grid();const d=$('#dsline');if(d)fillS(d,Q[pos])}}
  function fillS(el,p){const x=sline(p)||{};el.className='dsline '+(x.c||'');el.textContent=x.t||'';
   if(x.link){const a=document.createElement('a');a.href=x.link;a.target='_blank';a.rel='noopener';a.textContent='Open on Instagram';el.append(' ',a)}
   if(x.retry){const b=document.createElement('button');b.textContent='Try again';b.onclick=()=>{delete PS.fails['plan:'+p.id];job('plan:'+p.id,()=>plan(p,true))};el.append(' ',b)}
   const locked=!!(srv(p)&&['published','publishing'].includes(srv(p).state));document.querySelectorAll('#apdeck .dbtn').forEach(b=>b.hidden=locked)}
  function connPanel(){const c=$('#apconn');c.hidden=!c.hidden;if(c.hidden)return;
-  c.innerHTML=`<b>Connect @madrasadesk</b><ol><li>Open <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">your Meta apps</a> and create an app for Instagram, or open the one you have.</li><li>Go to <i>Instagram › API setup with Instagram login</i> and click <i>Generate token</i> next to @madrasadesk. Log into Instagram when it asks.</li><li>Copy the token and paste it here. It’s kept on your server and never shown again.</li></ol>
+  c.innerHTML=`<b>Connect ${acct==='fq'?'Furqan Institute’s Instagram':'@madrasadesk'}</b>${acct==='fq'?'<p>Whoever has the Furqan Instagram login does this once.</p>':''}<ol><li>Open <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">your Meta apps</a> and create an app for Instagram, or open the one you have.</li><li>Go to <i>Instagram › API setup with Instagram login</i> and click <i>Generate token</i> next to ${acct==='fq'?'the Furqan account':'@madrasadesk'}. Log into Instagram when it asks.</li><li>Copy the token and paste it here. It’s kept on your server and never shown again.</li></ol>
   <div class="row"><input id="aptok" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the access token"><button class="apbtn go" id="aptoks">Connect</button></div><p id="apconmsg"></p>`;
   $('#aptoks').onclick=async()=>{const t=$('#aptok').value.trim();const m=$('#apconmsg');if(!t){m.textContent='Paste the token first.';return}$('#aptoks').disabled=true;m.textContent='Checking with Instagram…';
-   try{const r=await pcall('token',{body:{token:t}});$('#aptok').value='';m.textContent='Connected to @'+r.username+'.';setTimeout(()=>{c.hidden=true},1500);await pstat()}catch(e){m.textContent=e.message;$('#aptoks').disabled=false}}}
+   try{const r=await pcall('token',{body:{acct,token:t}});$('#aptok').value='';m.textContent='Connected to @'+r.username+'.';setTimeout(()=>{c.hidden=true},1500);await pstat()}catch(e){m.textContent=e.message;$('#aptoks').disabled=false}}}
  setInterval(()=>{if(shown&&!PS.busy)pstat()},60000);
  function paintAll(){head();grid();deck()}
- function head(){const a=Q.filter(p=>st(p)==='a').length,c=Q.filter(p=>st(p)==='c').length,n=Q.length,l=n-a-c,first=Q[0],last=Q[n-1];
+ function sw(){const w=$('#acsw');if(!w)return;w.innerHTML='';for(const a of ['md','fq']){if(!AQ[a].length)continue;const b=document.createElement('button');const l=AQ[a].filter(p=>!st(p)).length;
+   b.className='acb'+(a===acct?' on':'');b.setAttribute('role','tab');b.setAttribute('aria-selected',a===acct);b.innerHTML=`${ACC[a].name}${l?` <small>${l}</small>`:''}`;b.onclick=()=>switchTo(a);w.append(b)}
+  const h=$('#aphandle');if(h)h.textContent=handle()}
+ function head(){sw();const a=Q.filter(p=>st(p)==='a').length,c=Q.filter(p=>st(p)==='c').length,n=Q.length,l=n-a-c,first=Q[0],last=Q[n-1];
   $('#aptxt').innerHTML=`<b>${n} posts</b>, one a day at ${esc(first.tm)} from ${day(first.d)} to ${day(last.d)}. ${matchMedia('(pointer:coarse)').matches?'Swipe a post right to approve, left for changes.':'Approve with <b>→</b>, changes with <b>←</b>, or drag the post. <b>↑/↓</b> move between posts.'} ${l?`<b>${l} left</b> to decide.`:'<b>All decided.</b>'}${a?` ${a} approved.`:''}${c?` ${c} need changes.`:''}`;
   const b=$('#apbar').children;b[0].style.width=a/n*100+'%';b[1].style.width=c/n*100+'%';
   const g=$('#apall');if(!g.classList.contains('arm'))g.textContent=l?`Approve all ${l} left`:'Everything decided';g.disabled=!l;count()}
  function grid(){const g=$('#apgrid');const keep=g.scrollTop;g.innerHTML='';
-  const rows=[...Q].reverse().map(p=>[p,false]);const r31=K.has('x125')?[[{id:'R31',d:'2026-12-14',ty:'r',ks:['x125'],ttl:item('x125').title},true]]:[];
+  const rows=[...Q].reverse().map(p=>[p,false]);const r31=acct==='md'&&K.has('x125')?[[{id:'R31',d:'2026-12-14',ty:'r',ks:['x125'],ttl:item('x125').title},true]]:[];
   [...rows,...r31].forEach(([p,posted])=>{const t=document.createElement('button');const v=posted?null:srv(p);if(v&&v.state==='published')posted=true;const bad=v&&st(p)==='a'&&['failed','missed'].includes(v.state);const s=posted?'':bad?'f':st(p);t.className='tile'+(s?' st-'+s:'')+(posted?' posted':'')+(!posted&&Q[pos]===p?' now':'');
    t.innerHTML=`<img alt=""><span class="ty">${p.ty==='r'?I.reel:I.car}</span><span class="dt">${posted?'Posted '+day(p.d):day(p.d)}</span><span class="mk">${s?`<i>${s==='a'?I.tick:s==='f'?'!':I.x}</i>`:''}</span>`;
    t.setAttribute('aria-label',`${p.ttl}, ${posted?'posted':day(p.d,true)}${s==='a'?', approved':s==='c'?', needs changes':''}`);
@@ -780,7 +799,7 @@ const AP=(()=>{
   const yes=`<button class="dbtn yes" data-d="a" aria-pressed="${s==='a'}">${I.tick}Approve<kbd>→</kbd></button>`,no=`<button class="dbtn no" data-d="c" aria-pressed="${s==='c'}">${I.x}Changes<kbd>←</kbd></button>`;
   d.innerHTML=`<div class="dmeta"><b></b><span>${day(p.d,true)}, ${esc(p.tm)}</span>${s?`<i class="${s}">${s==='a'?'Approved':'Needs changes'}</i>`:''}</div>
    <div class="dwrap">${no}
-   <article class="post" id="post" style="--w:${Math.max(240,w)}px"><div class="ph"><span class="av">${I.mark}</span><b>madrasadesk</b><span>${isR?'Reel':'Carousel'}</span></div>
+   <article class="post" id="post" style="--w:${Math.max(240,w)}px"><div class="ph"><span class="av ${acct}">${avatar()}</span><b>${esc(handle())}</b><span>${isR?'Reel':'Carousel'}</span></div>
     <div class="pm" id="pm" style="aspect-ratio:${isR?'9/16':'4/5'}"><div class="ld" id="pld">Opening…</div></div>
     ${isR?'':`<div class="dots" id="pdots">${p.ks.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`}
     <div class="pa" aria-hidden="true">${I.acts}</div><div class="pc clamp" id="pcap"></div><button class="pmore" id="pmore">more</button>
@@ -791,7 +810,7 @@ const AP=(()=>{
    <div class="dnote" id="dnote" hidden><textarea id="dnt" placeholder="What should change? (optional)"></textarea><div><button class="apbtn" id="dntx">Cancel</button><button class="apbtn go" id="dnts">Save</button></div></div>
    <div class="dtools"><button id="dprev">Previous</button><button id="dnext">Next</button><button id="dcap">Copy caption</button><button id="dsave">Download ${isR?'video':'slides'}</button>${s?'<button id="dundo">Undo decision</button>':''}</div>`;
   d.querySelector('.dmeta b').textContent=p.ttl;
-  const cap=p.cap||'';const parts=cap.split(/(#[\wÀ-ɏ]+)/g);const pc=$('#pcap');pc.innerHTML='<b>madrasadesk</b> ';parts.forEach(t=>{if(!t)return;const sp=document.createElement('span');if(t[0]==='#')sp.className='ht';sp.textContent=t;pc.append(sp)});
+  const cap=p.cap||'';const parts=cap.split(/(#[\wÀ-ɏ]+)/g);const pc=$('#pcap');pc.innerHTML='<b>'+esc(handle())+'</b> ';parts.forEach(t=>{if(!t)return;const sp=document.createElement('span');if(t[0]==='#')sp.className='ht';sp.textContent=t;pc.append(sp)});
   $('#dstate').textContent=s==='c'&&n?'Your note: '+n:'';
   $('#pmore').onclick=pc.onclick=()=>{pc.classList.remove('clamp');$('#pmore').remove();pc.onclick=null};requestAnimationFrame(()=>{if($('#pmore')&&pc.scrollHeight<=pc.clientHeight+2)$('#pmore').remove()});
   $('#dprev').disabled=pos===0;$('#dnext').disabled=pos===Q.length-1;
@@ -852,7 +871,7 @@ const AP=(()=>{
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=`Click again to approve ${l}`;clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('arm');head()},3500);return}
   b.classList.remove('arm');const t=Date.now();Q.forEach(p=>{if(!st(p)){dec[p.id]={st:'a',n:'',t};if(Rv.online())Rv.post({k:'q:'+p.id,st:'a',text:'',by:store.get('mdname')||'Teo'}).catch(()=>{})}});store.set('mdap',JSON.stringify(dec));sync();head();grid();done()}
  async function copy(){const a=Q.filter(p=>st(p)==='a').map(p=>p.id),c=Q.filter(p=>st(p)==='c'),u=Q.filter(p=>!st(p)).map(p=>p.id);
-  const txt=['Madrasa Desk posts',`Approved (${a.length}): ${a.join(', ')||'none'}`,c.length?`Needs changes (${c.length}): `+c.map(p=>p.id+(note(p)?' – '+note(p):'')).join('; '):'',u.length?`Not decided (${u.length}): ${u.join(', ')}`:''].filter(Boolean).join('\n');
+  const txt=[ACC[acct].name+' posts',`Approved (${a.length}): ${a.join(', ')||'none'}`,c.length?`Needs changes (${c.length}): `+c.map(p=>p.id+(note(p)?' – '+note(p):'')).join('; '):'',u.length?`Not decided (${u.length}): ${u.join(', ')}`:''].filter(Boolean).join('\n');
   const bs=[$('#apcopy'),$('#apsum')].filter(Boolean);try{await navigator.clipboard.writeText(txt);bs.forEach(b=>b.textContent='Summary copied')}catch(e){bs.forEach(b=>b.textContent='Copy didn’t work')}setTimeout(()=>bs.forEach(b=>b.isConnected&&(b.textContent='Copy summary')),1800)}
  async function saveAll(p){const b=$('#dsave');b.disabled=true;
   for(const k of p.ks){try{const u=await blobOf(k);const a=document.createElement('a');a.href=u;a.download=item(k).name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,350))}catch(e){}}b.disabled=false}
