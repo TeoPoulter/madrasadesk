@@ -762,6 +762,8 @@ const AP=(()=>{
   else if(!PS.on)g.innerHTML=PS.seen?'<span>The scheduler can’t be reached right now. Your decisions are still saved.</span>':'';
   else if(!S.connected)g.innerHTML=`<span><b>Instagram isn’t connected yet.</b> Approved posts wait until it is.</span><button class="apbtn" id="apcon">Connect Instagram</button>`;
   else g.innerHTML=S.paused?`<span><b>Posting is paused.</b> Nothing goes out until you resume.</span><button class="apbtn" id="appause" data-p="0">Resume posting</button>`:`<span>Approved posts go out to <b>@${esc(S.username)}</b> at their time.</span><button class="apbtn" id="appause" data-p="1">Pause posting</button>`;
+  if(PS.on&&!PS.msg){const ai=!!(PS.st&&PS.st.ai_label);g.insertAdjacentHTML('beforeend',`<button class="apbtn" id="apai" title="Adds Instagram’s “AI info” label to each post, because the reels use an AI voice">AI label: ${ai?'on':'off'}</button>`);
+   $('#apai').onclick=async()=>{const b=$('#apai');b.disabled=true;try{await pcall('settings',{body:{acct,ai_label:!ai}});await pstat()}catch(e){b.disabled=false}}}
   const cb=$('#apcon');if(cb)cb.onclick=connPanel;const pb=$('#appause');if(pb)pb.onclick=async()=>{pb.disabled=true;try{await pcall('settings',{body:{acct,paused:pb.dataset.p==='1'}});await pstat()}catch(e){pb.disabled=false}};
   if(shown){grid();const d=$('#dsline');if(d)fillS(d,Q[pos])}}
  function fillS(el,p){const x=sline(p)||{};el.className='dsline '+(x.c||'');el.textContent=x.t||'';
