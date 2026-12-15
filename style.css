@@ -107,3 +107,6 @@ html{scroll-padding-top:110px}.demo-enrol-layout{display:grid;grid-template-colu
 .hero-price{font-size:13px!important;color:#5b6f86;margin-top:22px}
 .form-hint{font-size:12px!important;color:#607087;margin:-6px 0 0}.identity-card .identity-note{font-size:11px;color:#6d7d92;margin:14px 0 0}
 .setup-journey{text-align:left}.setup-journey ol{grid-template-columns:repeat(4,1fr)!important}.journey-note{font-size:14px;color:#536176;margin-top:22px}@media(max-width:1000px){.setup-journey ol{grid-template-columns:1fr 1fr!important}}@media(max-width:760px){.setup-journey ol{grid-template-columns:1fr!important}}
+
+/* phone: comfortable tap targets for inline call-to-action links */
+@media (max-width:700px){.text-link,.identity-design-link{display:inline-flex;align-items:center;min-height:44px}}
