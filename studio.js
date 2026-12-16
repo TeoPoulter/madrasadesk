@@ -35,7 +35,43 @@ if(state.page==='classes')return heading('Room to learn.','Your sample timetable
 if(state.page==='reports'&&isStaff)return heading('Your teaching at a glance.','A simple summary of this sample session.')+`<article class="card">${state.students.map(s=>`<div class="student-row">${person(s)}<span>${esc(s.attendance)} · ${s.points} points</span></div>`).join('')}<p class="hint">The HTML export includes the currently visible view and its fictional records.</p><button data-action="export">Export this view</button></article>`;
 return heading('My progress','A record of your learning.')+`<article class="card"><h2>${esc(s.name)}</h2><p>${esc(s.group)}</p><div class="stats"><div class="stat"><strong>${s.points}</strong><span>Points</span></div><div class="stat"><strong>${homework.filter(h=>h.done.includes(s.id)).length}</strong><span>Completed tasks</span></div></div><p>Today’s attendance: ${esc(s.attendance)}</p></article>`;
 }
-function render(){document.body.dataset.style=document.body.classList.contains('setting-up')?'modern':state.style;document.body.dataset.density=state.density;document.body.dataset.shape=state.shape;document.body.dataset.font=state.font;document.body.dataset.stats=state.showStats;document.body.dataset.activity=state.showActivity;document.body.dataset.progress=state.showProgress;document.body.style.setProperty('--on-accent',onAccent(state.colour));document.body.style.setProperty('--ink-accent',onAccent(state.colour)==='#122238'?'#233d59':state.colour);document.body.style.setProperty('--accent',state.colour);document.body.style.setProperty('--tint',state.colour+'12');const roles=state.mode==='solo'?['teacher','student','parent']:['admin','teacher','student','parent'];const pages=staff()?['overview','classes','students','attendance','homework',...(state.role==='admin'||state.mode==='solo'?['reports']:[])]:['overview','classes','homework','progress'];if(!pages.includes(state.page))state.page='overview';$('#workspace').innerHTML=`<div class="portal"><header class="portal-header"><div class="portal-brand">${brandMark()}<div>${esc(state.brand)}<small class="domain">${esc(state.domain)} · preview</small></div></div><div class="role-strip" aria-label="Sample role">${roles.map(r=>`<button data-action="role" data-value="${r}" class="${r===state.role?'active':''}" aria-pressed="${r===state.role}">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}</div></header>${state.style==='classic'?schoolTopNav():''}<div class="portal-body"><nav class="sidebar" aria-label="Portal navigation">${state.style==='classic'?schoolSidebar():''}<small>YOUR WORKSPACE</small>${pages.map(p=>`<button data-action="page" data-value="${p}" class="${state.page===p?'active':''}" aria-current="${state.page===p?'page':'false'}">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</nav><section class="main-content panel-enter">${!staff()?`<div class="row-between" style="margin-bottom:20px"><small>Previewing ${state.role==='parent'?'family of':'student'}:</small>${pupilPicker()}</div>`:''}${content()}</section></div></div>`;updateSettings()}
+// Optional guided route. Use the same homework and completion records as the full preview.
+function lessonGuide(){
+ if(location.hash!=='#try-lesson'||state.page!=='homework'||state.selected!=='s1')return '';
+ const task=state.homework.find(t=>t.id==='h1'&&t.group===pupil().group);
+ if(!task)return '';
+ const done=task.done.includes('s1');
+ let prompt,action,label;
+ if(staff()){
+  prompt=done?'The class total includes this pupil’s update. Listen to their reading before assessing progress.':'Your class has a reading task. See how one family finds the instructions.';
+  action=done?'finish':'parent';label=done?'Discuss your classes':'See the family view';
+ }else if(state.role==='parent'){
+  prompt=done?'The pupil has marked the task complete. Check the updated total in the teacher view.':'Your child’s teacher has assigned a reading task. Switch to the pupil to try it.';
+  action=done?'teacher':'student';label=done?'Check the teacher view':'Try as the pupil';
+ }else{
+  prompt=done?'Practice marked complete. See what the family sees now.':'Read the task, then choose “Mark practice complete” on the card below.';
+  action=done?'parent':'practice';label=done?'Show the family update':'Find the task';
+ }
+ const control=action==='finish'?'<a href="./#enquire" target="_blank" rel="noopener">'+label+' ↗</a>':'<button type="button" data-lesson="'+action+'">'+label+'</button>';
+ return '<section class="lesson-guide" tabindex="-1" aria-label="Sample lesson"><strong>Sample lesson</strong><p>'+prompt+'</p>'+control+'</section>';
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-lesson]');
+ if(!button)return;
+ const action=button.dataset.lesson;
+ if(action==='practice'){
+  const target=$('[data-action="complete"][data-id="h1"]');
+  if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'instant'})}
+  return;
+ }
+ if(!['teacher','student','parent'].includes(action))return;
+ state.role=action;state.page='homework';render();focusLessonGuide();
+});
+function focusLessonGuide(){
+ const guide=$('.lesson-guide');
+ if(guide){clearTimeout(toast.timer);$('#toast').classList.remove('show');guide.focus({preventScroll:true});guide.scrollIntoView({block:'start',behavior:'instant'})}
+}
+function render(){document.body.dataset.style=document.body.classList.contains('setting-up')?'modern':state.style;document.body.dataset.density=state.density;document.body.dataset.shape=state.shape;document.body.dataset.font=state.font;document.body.dataset.stats=state.showStats;document.body.dataset.activity=state.showActivity;document.body.dataset.progress=state.showProgress;document.body.style.setProperty('--on-accent',onAccent(state.colour));document.body.style.setProperty('--ink-accent',onAccent(state.colour)==='#122238'?'#233d59':state.colour);document.body.style.setProperty('--accent',state.colour);document.body.style.setProperty('--tint',state.colour+'12');const roles=state.mode==='solo'?['teacher','student','parent']:['admin','teacher','student','parent'];const pages=staff()?['overview','classes','students','attendance','homework',...(state.role==='admin'||state.mode==='solo'?['reports']:[])]:['overview','classes','homework','progress'];if(!pages.includes(state.page))state.page='overview';$('#workspace').innerHTML=`<div class="portal"><header class="portal-header"><div class="portal-brand">${brandMark()}<div>${esc(state.brand)}<small class="domain">${esc(state.domain)} · preview</small></div></div><div class="role-strip" aria-label="Sample role">${roles.map(r=>`<button data-action="role" data-value="${r}" class="${r===state.role?'active':''}" aria-pressed="${r===state.role}">${r[0].toUpperCase()+r.slice(1)}</button>`).join('')}</div></header>${state.style==='classic'?schoolTopNav():''}<div class="portal-body"><nav class="sidebar" aria-label="Portal navigation">${state.style==='classic'?schoolSidebar():''}<small>YOUR WORKSPACE</small>${pages.map(p=>`<button data-action="page" data-value="${p}" class="${state.page===p?'active':''}" aria-current="${state.page===p?'page':'false'}">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</nav><section class="main-content panel-enter">${!staff()?`<div class="row-between" style="margin-bottom:20px"><small>Previewing ${state.role==='parent'?'family of':'student'}:</small>${pupilPicker()}</div>`:''}${lessonGuide()}${content()}</section></div></div>`;updateSettings()}
 function updateSettings(){document.querySelectorAll('[data-style-choice]').forEach(b=>{b.classList.toggle('active',b.dataset.styleChoice===state.style);b.setAttribute('aria-pressed',String(b.dataset.styleChoice===state.style))});document.querySelectorAll('[data-colour]').forEach(b=>(b.classList.toggle('active',b.dataset.colour===state.colour),b.setAttribute('aria-pressed',String(b.dataset.colour===state.colour))));document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===state.mode))}
 function modal(body){$('#task-dialog').innerHTML=body;$('#task-dialog').showModal()}
 const dialogFoot='<div class="actions"><button class="primary" type="submit">Save</button><button type="button" data-action="close-modal">Cancel</button></div>';
@@ -51,7 +87,7 @@ if(a==='preview-pupil'){state.selected=id;state.role='student';state.page='overv
 if(a==='attendance'){const s=state.students.find(s=>s.id===id);s.attendance=v;log(s.name+': '+v);render()}
 if(a==='all-present'){state.students.forEach(s=>s.attendance='Present');log('All sample pupils marked present.');render()}
 if(a==='points'){const s=state.students.find(s=>s.id===id);s.points+=5;log('5 points awarded to '+s.name+'.');render()}
-if(a==='complete'){const h=state.homework.find(h=>h.id===id);if(!h.done.includes(state.selected))h.done.push(state.selected);log('Practice marked complete.');render()}
+if(a==='complete'){const h=state.homework.find(h=>h.id===id);if(!h.done.includes(state.selected))h.done.push(state.selected);log('Practice marked complete.');render();if(id==='h1')focusLessonGuide()}
 if(a==='homework-group'){const form=$('#homework-form');form.querySelector('[name=group]').value=v;const d=b.closest('details');d.querySelector('summary').textContent=v;d.open=false;}
 if(a==='student-dialog')studentDialog();if(a==='homework-dialog')homeworkDialog();if(a==='close-modal')$('#task-dialog').close();if(a==='export')exportView();
 if(a==='import-dialog')modal('<h2>Try a sample import.</h2><p>Use fictional records only. Your file is read in this browser tab and is not uploaded.</p><p class="hint">CSV columns: name,parent,class. Up to 30 rows; 30 KB maximum. Import adds pupils to this demo.</p><button data-action="csv-template">Download sample CSV</button><form id="import-form"><label>Sample CSV<input type="file" name="csv" accept=".csv,text/csv" required></label>'+dialogFoot+'</form>');
@@ -95,7 +131,9 @@ $('#logo-upload').onchange=e=>readLogo(e.target.files[0]);$('#remove-logo').oncl
 for(const [id,key] of [['portal-font','font'],['portal-shape','shape'],['portal-density','density']])$('#'+id).onchange=e=>{state[key]=e.target.value;render()};
 for(const [id,key] of [['show-stats','showStats'],['show-activity','showActivity'],['show-progress','showProgress']])$('#'+id).onchange=e=>{state[key]=e.target.checked;render()};
 enhanceSelects($('#settings'));
+$('#skip-setup').onclick=()=>{wizardStep=3;$('#wizard-next').click()};
 const previewStart = new Map([
+  ['#try-lesson', ['teacher','homework']],
   ['#teacher-register', ['teacher','attendance']],
   ['#family-homework', ['parent','homework']],
   ['#student-practice', ['student','homework']]

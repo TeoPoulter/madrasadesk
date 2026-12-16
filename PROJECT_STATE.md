@@ -20,6 +20,8 @@ The pricing guide now separates exactly 30 pupils from smaller groups. Exactly 3
 
 The preview now links to plan comparison in a separate tab. A written quote shortcut adds an editable request for scope, costs and earliest start. No order or payment is placed. Checked the preview to plan to enquiry route at 320, 375, 390 and 1366 px. An isolated local receiver stored the plan and request together and reused the reference after a lost response. No production submission.
 
+The homepage and demo guide link to a sample lesson via demo.html#try-lesson. The teacher, family and pupil views share one fictional practice record. Standard setup also offers a skip button. Removed the small software label above the home headline. Local tests at 320, 390, 768 and 1366 px covered completion, return to teacher and enquiry access. Confirm these paths after release.
+
 ## Earlier website checks
 
 - Task and intended result: fix demo friction from a 13 Dec 2026 phone review (stale homework due date, whole classes seeded complete, toast covering content on phones, top nav cut off on phones, attendance drop-down clipped on the last rows).
