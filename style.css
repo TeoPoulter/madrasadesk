@@ -123,3 +123,9 @@ html{scroll-padding-top:110px}.demo-enrol-layout{display:grid;grid-template-colu
 .demo-topics button:hover:not(:disabled){background:#dce9f7}
 .demo-topics button:focus-visible{outline:3px solid #426b9b;outline-offset:2px}
 .demo-topics button:disabled{background:#fff;color:#5a6c81;cursor:default}
+@media(min-width:761px) and (max-width:880px){
+ .header.wrap{gap:12px}
+ .header.wrap nav{gap:12px;font-size:13px}
+ .header.wrap .brand{font-size:21px;gap:8px}
+ .header.wrap .button.small{font-size:13px;padding:12px;gap:6px}
+}

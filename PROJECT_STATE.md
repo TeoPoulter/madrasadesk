@@ -14,6 +14,8 @@ The enquiry message step has editable topic shortcuts for attendance, homework a
 
 The sample pupil switcher uses record IDs and distinguishes repeated names by class and roster number. Local Chromium checks at 320, 390 and 1366 px covered three matching names, including two in the same class. Only the selected pupil received the completion mark. After publishing, check the last pupil in a long list on a physical phone. This change only affects the fictional preview.
 
+The homepage footer now links to free editable homework cards. Teachers can edit three plain-text prompts locally, copy the result or print two cards on A4. No sign-up or application storage. Reloading clears edits and the fictional portal example remains separate. Local Chrome checks covered editing at 320, 390, 768 and 1366 px, Arabic and literal markup, cancellation, blank fields, print preview and no network requests during editing. Sample and long test PDFs each fit one A4 page. The tablet header now keeps the enquiry button in view. Draft only, pending release and live checks.
+
 ## Earlier website checks
 
 - Task and intended result: fix demo friction from a 13 Dec 2026 phone review (stale homework due date, whole classes seeded complete, toast covering content on phones, top nav cut off on phones, attendance drop-down clipped on the last rows).

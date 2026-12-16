@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free printable Qaidah homework cards for Qur’an teachers | Madrasa Desk</title>
-<meta name="description" content="Print two homework cards per A4 sheet, or copy a short Qaidah practice note for families. See how the same task looks in a sample parent portal.">
+<meta name="description" content="Print two homework cards per A4 sheet, or customise and copy a short Qaidah practice note for families. See how the same task looks in a sample parent portal.">
 <link rel="canonical" href="https://madrasadesk.co.uk/practice.html">
 <link rel="icon" href="assets/favicon.svg">
 <style>
@@ -41,6 +41,32 @@ aside p{max-width:56ch;color:#e3eaf1}
 aside .btn{background:#f4cf90;color:#10243a;margin:0}
 aside .btn:hover{background:#ffe5b6}
 @media(max-width:800px){main{grid-template-columns:1fr;gap:32px;max-width:540px}header{padding:12px 0}.brand{font-size:20px}aside{padding-block:36px}header>a:last-child{font-size:14px}}
+main>*{min-width:0}
+article dd{overflow-wrap:anywhere;unicode-bidi:plaintext}
+article .tools{padding-bottom:10px}
+#copy,#apply{color:white;background:#10243a}
+#copy:hover,#apply:hover{background:#244766}
+#edit{background:transparent;text-decoration:underline;text-underline-offset:4px}
+#edit:hover{color:#10243a}
+#editor{padding:18px 7% 24px}
+#editor label{display:block;font-weight:650;font-size:15px;margin-top:12px}
+#editor textarea{display:block;width:100%;margin:5px 0 0;padding:10px;border:1px solid #9aabbb;border-radius:8px;resize:vertical;color:inherit;font:400 16px/1.45 Inter,system-ui;background:#fafbf9}
+#editor textarea:focus-visible{outline:3px solid #cb8522;outline-offset:2px}
+#editor div{padding:16px 0 0}
+#feedback{display:block;padding:0 7% 16px}
+#print-sheet{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:white;color:black}
+ header,main,aside,footer{display:none}
+ #print-sheet{display:block}
+ #print-sheet section{break-inside:avoid;border:1px dashed #888;padding:7mm;margin-bottom:6mm;min-height:120mm}
+ #print-sheet h2{font-size:19pt}
+ #print-sheet dl{margin:0}
+ #print-sheet dt{margin-top:3mm;font-size:10pt}
+ #print-sheet dd{font:12pt/1.35 system-ui;margin:1mm 0;padding-bottom:2mm;overflow-wrap:anywhere;unicode-bidi:plaintext}
+ #print-sheet p{font-size:10pt;margin-top:4mm}
+}
 </style>
 </head>
 <body>
@@ -49,8 +75,8 @@ aside .btn:hover{background:#ffe5b6}
 <section>
 <p class="label">Free for Qur’an teachers</p>
 <h1>“Which page was it again?”</h1>
-<p>Give each pupil a practice card to tuck into their Qaidah. Write down where to start, what to repeat and one thing to listen for.</p>
-<a class="btn" href="assets/practice-cards.pdf" download>Download the cards ↓</a>
+<p>Make a homework note to copy into a message, or print a pair of cards to tuck into a Qaidah.</p>
+<a class="btn" href="assets/practice-cards.pdf" download>Download blank cards ↓</a>
 <small>PDF · Two cards per A4 sheet · No sign-up</small>
 <p style="margin-top:18px;font-size:15px"><a href="assets/practice-cards.pdf" target="_blank" rel="noopener">Open the PDF in a new tab</a></p>
 </section>
@@ -61,21 +87,83 @@ aside .btn:hover{background:#ffe5b6}
 <dt>What to practise</dt><dd>Read slowly. Ask someone to listen, then try line 2 again without help.</dd>
 <dt>For the next lesson</dt><dd>Circle any word you’d like us to practise together.</dd>
 </dl>
-<div><button hidden type="button" id="copy">Copy example note</button><span role="status"></span></div>
+<div class="tools" hidden>
+<button type="button" id="edit" aria-controls="editor">Edit note</button>
+<button type="button" id="copy">Copy note</button>
+<button type="button" id="print">Print two cards</button>
+</div>
+<form hidden id="editor" autocomplete="off">
+<small>Use lesson details only. Leave out names and contact information. Edits stay on this page.</small>
+<label>Book, page and lines<textarea dir="auto" required maxlength="70" rows="2"></textarea></label>
+<label>What to practise<textarea dir="auto" required maxlength="140" rows="3"></textarea></label>
+<label>For the next lesson<textarea dir="auto" required maxlength="110" rows="3"></textarea></label>
+<div><button id="apply" type="submit">Use this note</button><button type="button" id="cancel">Cancel</button></div>
+</form>
+<span id="feedback" role="status"></span>
 </article>
 </main>
 <aside>
-<div><h2>See it as a parent</h2><p>Open the same page 6 exercise in a sample family portal. All pupil details are fictional.</p></div>
+<div><h2>See it as a parent</h2><p>Try the original page 6 example in a fictional family portal. Your edits stay here.</p></div>
 <a class="btn" href="demo.html#family-homework">View the homework →</a>
 </aside>
 <footer><span>© Madrasa Desk</span><a href="privacy.html">Privacy</a><a href="./#enquire">Request a 15-minute walkthrough</a></footer>
+<div id="print-sheet" aria-hidden="true"></div>
 <script>
 const copy=document.getElementById('copy'),note=document.getElementById('note'),statusText=document.querySelector('[role=status]');
-copy.hidden=false;
+const tools=document.querySelector('.tools'),editor=document.getElementById('editor');
+const lines=[...note.querySelectorAll('dd')],fields=[...editor.querySelectorAll('textarea')];
+const edit=document.getElementById('edit'),sheet=document.getElementById('print-sheet');
+const readFields=()=>fields.map(f=>f.value.trim().replace(/\s+/g,' '));
+function updatePrint(){
+  const values=editor.hidden?lines.map(line=>line.textContent):readFields();
+  sheet.replaceChildren();
+  for(let i=0;i<2;i++){
+    const section=document.createElement('section'),dl=note.cloneNode(true),credit=document.createElement('p');
+    dl.removeAttribute('id');
+    dl.hidden=false;
+    dl.querySelectorAll('dd').forEach((line,i)=>{line.textContent=values[i];line.dir='auto'});
+    credit.textContent='Madrasa Desk  ·  madrasadesk.co.uk/practice.html';
+    section.append(document.querySelector('article h2').cloneNode(true),dl,credit);
+    sheet.append(section);
+  }
+}
+tools.hidden=false;
+window.addEventListener('beforeprint',updatePrint);
+updatePrint();
+edit.onclick=()=>{
+  statusText.textContent='';
+  fields.forEach((f,i)=>{f.value=lines[i].textContent;f.setCustomValidity('')});
+  note.hidden=tools.hidden=true;
+  editor.hidden=false;
+  fields[0].focus();
+};
+function finish(){
+  editor.hidden=true;
+  tools.hidden=note.hidden=false;
+  edit.focus();
+}
+fields.forEach(f=>f.oninput=()=>f.setCustomValidity(''));
+editor.onsubmit=e=>{
+  e.preventDefault();
+  const values=readFields();
+  const blank=values.indexOf('');
+  if(blank!==-1){
+    fields[blank].setCustomValidity('Enter a short instruction.');
+    fields[blank].reportValidity();
+    return;
+  }
+  lines.forEach((line,i)=>{line.textContent=values[i];line.dir='auto'});
+  finish();
+  updatePrint();
+  statusText.textContent='Ready to copy or print. Reloading clears your changes.';
+  copy.focus();
+};
+document.getElementById('cancel').onclick=finish;
+document.getElementById('print').onclick=()=>window.print();
 copy.onclick=async()=>{
   try{
     await navigator.clipboard.writeText('Tonight’s practice\n\n'+[...note.querySelectorAll('dd')].map(item=>item.textContent).join('\n'));
-    statusText.textContent='Copied. Edit the page and lines before sharing.';
+    statusText.textContent='Copied. Check the page and lines before sharing.';
   }catch{
     const range=document.createRange();
     range.selectNodeContents(note);
