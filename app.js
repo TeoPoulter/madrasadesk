@@ -128,7 +128,22 @@ if(form){
  back.onclick=()=>{if(step>0){step--;showStep()}};next.onclick=()=>{if(validCurrent()){step++;showStep()}};
  form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&step<3){e.preventDefault();next.click()}});
  form.noValidate=true;form.classList.add('enquiry-enhanced');form.querySelector('.enquiry-progress').hidden=false;form.querySelector('.enquiry-controls').hidden=false;showStep(false);
- const plan=new URLSearchParams(location.search).get('plan');if(['Teacher','Madrasa','Tailored'].includes(plan))form.querySelector('[name=package]').value=plan;
+ const query=new URLSearchParams(location.search),plan=query.get('plan');
+ if(['Teacher','Madrasa','Tailored'].includes(plan)){
+  form.querySelector('[name=package]').value=plan;
+  // Only fixed options can transfer from the calculator. All remain editable.
+  const band=new Map([['small','Under 30'],['thirty','30–75'],['medium','30–75'],['upper','76–150'],['large','Over 150']]).get(query.get('pupils'));
+  if(band&&!form.querySelector('[name=size]:checked')){
+   const radio=[...form.querySelectorAll('[name=size]')].find(el=>el.value===band);
+   if(radio)radio.checked=true;
+  }
+  const staff=new Map([['solo','One teacher needs access.'],['team','We need access for 2–10 staff.'],['large','We need access for more than 10 staff.']]).get(query.get('staff'));
+  const scope=new Map([['standard','Please show me the standard portal.'],['office','Please show me fee records and staff roles.'],['custom','I’d like to discuss custom work.']]).get(query.get('scope'));
+  if(!message.value&&(staff||scope)){
+   message.value=[staff,scope].filter(Boolean).join(' ');
+   message.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+ }
 }
 
 // Small, genuine brand controls lead into the complete portal designer.
