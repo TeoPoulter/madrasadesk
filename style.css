@@ -110,3 +110,10 @@ html{scroll-padding-top:110px}.demo-enrol-layout{display:grid;grid-template-colu
 
 /* phone: comfortable tap targets for inline call-to-action links */
 @media (max-width:700px){.text-link,.identity-design-link{display:inline-flex;align-items:center;min-height:44px}}
+
+@media(max-width:380px){
+  .header.wrap{padding-inline:10px;gap:6px}
+  .header .brand{font-size:18px;gap:5px}
+  .header .brand img{width:24px;height:24px}
+  .header .button.small{padding-inline:10px;min-height:44px}
+}

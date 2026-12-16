@@ -1,0 +1,17 @@
+#plan-guide{margin:28px 0;scroll-margin-top:28px}
+#plan-guide[hidden]{display:none}
+#plan-guide .guide-layout{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;background:white;border:1px solid #dce3ed;border-radius:22px;overflow:hidden}
+#plan-guide .choices,#plan-guide .estimate{padding:clamp(20px,3vw,40px);min-width:0}
+#plan-guide label{display:block;color:#10243a;font-size:15px;font-weight:650}
+#plan-guide label+label{margin-top:18px}
+#plan-guide select{display:block;width:100%;margin-top:6px;border:1px solid #9faec0;border-radius:10px;padding:10px;background:white;color:#10243a;min-height:48px;font:400 16px/1.35 Inter,Arial,sans-serif}
+#plan-guide :focus-visible{outline:3px solid #c38b2b;outline-offset:3px}
+#plan-guide .estimate{background:#10243a;color:white;align-self:stretch}
+#plan-guide h3{margin:0 0 8px;font-size:clamp(24px,2.4vw,32px);line-height:1.16;letter-spacing:-.7px;color:white}
+#plan-guide p{font-size:15px;line-height:1.5;margin:0;color:#e4ebf3}
+#plan-guide dl{display:flex;flex-wrap:wrap;gap:12px 28px;border-block:1px solid #50647b;margin:20px 0;padding:16px 0}
+#plan-guide dt{font-size:13px;color:#e4ebf3}
+#plan-guide dd{margin:0;font-size:27px;font-weight:700;color:#f6ce83}
+#plan-guide .button{background:white;color:#10243a;min-height:46px;margin:18px 0 0;white-space:normal;text-align:center;padding:11px 16px}
+#plan-guide .guide-note{margin-top:14px;color:#455972;font-size:14px}
+@media(max-width:800px){#plan-guide .guide-layout{grid-template-columns:1fr}#plan-guide select{padding-inline:6px}#plan-guide dl{gap:10px 20px}}
