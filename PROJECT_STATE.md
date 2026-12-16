@@ -12,6 +12,8 @@ Tested locally in Chromium at phone and desktop widths. The sample exercise swit
 
 The enquiry message step has editable topic shortcuts for attendance, homework and pricing. On short screens, advancing or going back brings a hidden step heading below the fixed navigation. Check the message, consent and retry flow after publishing.
 
+The sample pupil switcher uses record IDs and distinguishes repeated names by class and roster number. Local Chromium checks at 320, 390 and 1366 px covered three matching names, including two in the same class. Only the selected pupil received the completion mark. After publishing, check the last pupil in a long list on a physical phone. This change only affects the fictional preview.
+
 ## Earlier website checks
 
 - Task and intended result: fix demo friction from a 13 Dec 2026 phone review (stale homework due date, whole classes seeded complete, toast covering content on phones, top nav cut off on phones, attendance drop-down clipped on the last rows).
