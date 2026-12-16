@@ -33,3 +33,6 @@ body[data-font=system] .portal{font-family:Arial,Helvetica,sans-serif}body[data-
 .main-content .pupil-picker{margin-left:auto;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .main-content .pupil-picker .choices{width:min(245px,72vw);max-height:min(300px,45vh);overflow-y:auto;overscroll-behavior:contain}
 .main-content .pupil-picker button{white-space:normal;overflow-wrap:anywhere}
+
+.demo-ribbon a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;letter-spacing:normal;color:#153d63;text-decoration:underline;text-underline-offset:3px;padding:0 10px}
+.demo-ribbon{padding-block:3px}

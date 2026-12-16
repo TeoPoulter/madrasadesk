@@ -49,7 +49,7 @@ if(form){
  const success=document.createElement('div');success.className='form-success';success.tabIndex=-1;success.setAttribute('role','status');
  const icon=document.createElement('span');icon.className='success-icon';icon.textContent='✓';icon.setAttribute('aria-hidden','true');
  const title=document.createElement('h3');title.textContent='JazakAllah khair.';
- const body=document.createElement('p');body.textContent='We’ve received your enquiry and will contact you to arrange a personal walkthrough.';
+ const body=document.createElement('p');body.textContent='We’ve received your enquiry. We’ll reply by email about your next steps.';
  const ref=document.createElement('p');ref.className='receipt';ref.textContent='Your reference: '+result.reference;
  success.append(icon,title,body,ref);
  const previousHeight=form.getBoundingClientRect().height;form.style.minHeight=previousHeight+'px';
@@ -64,10 +64,10 @@ if(form){
   const fallback='We couldn’t confirm your request. Retry with the same details to avoid a duplicate. If you change your answers, we’ll treat it as a new request.';
   status.textContent=(err.name==='Error'&&err.message?err.message:fallback)+' ';
   const email=document.createElement('a');
-  email.href='mailto:hello@madrasadesk.co.uk?subject=Madrasa%20Desk%20demo%20enquiry';
+  email.href='mailto:hello@madrasadesk.co.uk?subject=Madrasa%20Desk%20enquiry';
   email.textContent='Email Madrasa Desk';
   status.append(email);
-  button.disabled=false;button.textContent='Request a demo ↗';status.focus({preventScroll:true});
+  button.disabled=false;button.textContent='Send enquiry ↗';status.focus({preventScroll:true});
   status.scrollIntoView({block:'center',behavior:'instant'});
  }
 })}

@@ -18,6 +18,8 @@ The homepage footer now links to free editable homework cards. Teachers can edit
 
 The pricing guide now separates exactly 30 pupils from smaller groups. Exactly 30 still qualifies for the solo standard Teacher plan and maps to the existing 30–75 enquiry band. Explicit choices carry via fixed URL codes into editable fields. Untouched defaults do not assert pupil counts or staffing. Tested 45 combinations across five widths and 15 intercepted form submissions at 320, 390 and 1366 px. Live receipt still needs checking after release.
 
+The preview now links to plan comparison in a separate tab. A written quote shortcut adds an editable request for scope, costs and earliest start. No order or payment is placed. Checked the preview to plan to enquiry route at 320, 375, 390 and 1366 px. An isolated local receiver stored the plan and request together and reused the reference after a lost response. No production submission.
+
 ## Earlier website checks
 
 - Task and intended result: fix demo friction from a 13 Dec 2026 phone review (stale homework due date, whole classes seeded complete, toast covering content on phones, top nav cut off on phones, attendance drop-down clipped on the last rows).

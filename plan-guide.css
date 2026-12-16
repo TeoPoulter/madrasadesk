@@ -15,3 +15,5 @@
 #plan-guide .button{background:white;color:#10243a;min-height:46px;margin:18px 0 0;white-space:normal;text-align:center;padding:11px 16px}
 #plan-guide .guide-note{margin-top:14px;color:#455972;font-size:14px}
 @media(max-width:800px){#plan-guide .guide-layout{grid-template-columns:1fr}#plan-guide select{padding-inline:6px}#plan-guide dl{gap:10px 20px}}
+
+#compare-title{scroll-margin-top:100px}
