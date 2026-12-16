@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free printable Qaidah homework cards for Qur’an teachers | Madrasa Desk</title>
+<meta name="description" content="Print two homework cards per A4 sheet, or copy a short Qaidah practice note for families. See how the same task looks in a sample parent portal.">
+<link rel="canonical" href="https://madrasadesk.co.uk/practice.html">
+<link rel="icon" href="assets/favicon.svg">
+<style>
+@font-face{font-family:Inter;src:url(assets/inter.woff2);font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#10243a;background:#faf8f3;font:17px/1.55 Inter,system-ui,sans-serif}
+header,main,footer{width:min(1120px,90%);margin:auto}
+header,footer,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:24px 0;font-size:15px}
+.brand{font-size:24px;letter-spacing:-1.3px;font-weight:780;text-decoration:none;gap:8px}
+a{color:inherit;text-underline-offset:4px;padding-block:12px}
+a:hover{text-decoration-thickness:3px}
+a:focus-visible,button:focus-visible{outline:3px solid #cb8522;outline-offset:4px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:clamp(30px,6vw,90px) 0}
+h1,h2,p{margin:0}
+h1{text-wrap:balance;font-size:clamp(43px,5.3vw,74px);line-height:1.04;letter-spacing:-.06em;margin:20px 0}
+h2{font-size:clamp(29px,3vw,42px);line-height:1.12;letter-spacing:-.045em;margin-bottom:16px}
+.label{font-size:13px;font-weight:720;letter-spacing:.13em;color:#805516;text-transform:uppercase}
+[hidden]{display:none}.btn,button{display:inline-block;background:#10243a;color:white;font:650 16px/1.4 Inter,system-ui;cursor:pointer;text-decoration:none;padding:16px 21px;border-radius:12px;border:0}
+.btn{margin:28px 0 12px}
+.btn:hover,button:hover{background:#244766}
+small{display:block;color:#506077}
+article{background:white;border:1px solid #dadfe4;box-shadow:0 12px 40px #10243a0d;border-radius:22px;overflow:hidden}
+article h2{padding:25px 7%;background:#10243a;color:white;margin:0;font-size:27px}
+dl{margin:0 7%}
+dt{font-weight:680;font-size:15px;margin-top:18px}
+dd{margin:5px 0 0;padding-bottom:15px;border-bottom:1px solid #d5dfe6}
+article div{padding:20px 7%;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{color:#10243a;background:#f7ecd5;font-size:15px;padding:13px 15px}
+button:hover{color:white}
+[role=status]{font-size:15px}
+aside{background:#10243a;color:white;padding:48px max(5%,calc(50% - 560px));display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap}
+aside p{max-width:56ch;color:#e3eaf1}
+aside .btn{background:#f4cf90;color:#10243a;margin:0}
+aside .btn:hover{background:#ffe5b6}
+@media(max-width:800px){main{grid-template-columns:1fr;gap:32px;max-width:540px}header{padding:12px 0}.brand{font-size:20px}aside{padding-block:36px}header>a:last-child{font-size:14px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><img src="assets/mark.svg" width="32" height="32" alt="">madrasa desk.</a><a href="./#enquire">Request a demo</a></header>
+<main>
+<section>
+<p class="label">Free for Qur’an teachers</p>
+<h1>“Which page was it again?”</h1>
+<p>Give each pupil a practice card to tuck into their Qaidah. Write down where to start, what to repeat and one thing to listen for.</p>
+<a class="btn" href="assets/practice-cards.pdf" download>Download the cards ↓</a>
+<small>PDF · Two cards per A4 sheet · No sign-up</small>
+<p style="margin-top:18px;font-size:15px"><a href="assets/practice-cards.pdf" target="_blank" rel="noopener">Open the PDF in a new tab</a></p>
+</section>
+<article>
+<h2>Tonight’s practice</h2>
+<dl id="note">
+<dt>Book, page and lines</dt><dd>Qaidah, page 6, lines 1–3.</dd>
+<dt>What to practise</dt><dd>Read slowly. Ask someone to listen, then try line 2 again without help.</dd>
+<dt>For the next lesson</dt><dd>Circle any word you’d like us to practise together.</dd>
+</dl>
+<div><button hidden type="button" id="copy">Copy example note</button><span role="status"></span></div>
+</article>
+</main>
+<aside>
+<div><h2>See it as a parent</h2><p>Open the same page 6 exercise in a sample family portal. All pupil details are fictional.</p></div>
+<a class="btn" href="demo.html#family-homework">View the homework →</a>
+</aside>
+<footer><span>© Madrasa Desk</span><a href="privacy.html">Privacy</a><a href="./#enquire">Request a 15-minute walkthrough</a></footer>
+<script>
+const copy=document.getElementById('copy'),note=document.getElementById('note'),statusText=document.querySelector('[role=status]');
+copy.hidden=false;
+copy.onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText('Tonight’s practice\n\n'+[...note.querySelectorAll('dd')].map(item=>item.textContent).join('\n'));
+    statusText.textContent='Copied. Edit the page and lines before sharing.';
+  }catch{
+    const range=document.createRange();
+    range.selectNodeContents(note);
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    statusText.textContent='Use Copy on the selected text.';
+  }
+};
+</script>
+</body></html>
