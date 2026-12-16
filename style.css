@@ -129,3 +129,18 @@ html{scroll-padding-top:110px}.demo-enrol-layout{display:grid;grid-template-colu
  .header.wrap .brand{font-size:21px;gap:8px}
  .header.wrap .button.small{font-size:13px;padding:12px;gap:6px}
 }
+
+/* Open the enquiry at the form, without scrolling through the entire homepage. */
+html:has(#enquiry-form:target){scroll-behavior:auto}
+#enquiry-form:target{scroll-margin-top:0}
+@media(max-width:760px){
+ html:has(#enquiry-form:target){scroll-padding-top:82px}
+ #enquiry-form:target{padding:18px 16px}
+ #enquiry-form:target .enquiry-progress{margin:10px 0 14px}
+ #enquiry-form:target .enquiry-step h4{margin-bottom:10px;font-size:19px}
+ #enquiry-form:target .enquiry-track{margin:6px 0}
+ #enquiry-form:target .enquiry-controls{margin-top:12px}
+ #enquiry-form:target .form-heading{margin-bottom:14px;padding-bottom:12px}
+ #enquiry-form:target .form-heading h3{font-size:21px;margin:0 0 6px}
+ #enquiry-form:target .enquiry-step{min-height:0}
+}

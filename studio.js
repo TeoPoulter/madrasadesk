@@ -52,7 +52,7 @@ function lessonGuide(){
   prompt=done?'Practice marked complete. See what the family sees now.':'Read the task, then choose “Mark practice complete” on the card below.';
   action=done?'parent':'practice';label=done?'Show the family update':'Find the task';
  }
- const control=action==='finish'?'<a href="./#enquire" target="_blank" rel="noopener">'+label+' ↗</a>':'<button type="button" data-lesson="'+action+'">'+label+'</button>';
+ const control=action==='finish'?'<a href="./#enquiry-form" target="_blank" rel="noopener">'+label+' ↗</a>':'<button type="button" data-lesson="'+action+'">'+label+'</button>';
  return '<section class="lesson-guide" tabindex="-1" aria-label="Sample lesson"><strong>Sample lesson</strong><p>'+prompt+'</p>'+control+'</section>';
 }
 document.addEventListener('click',e=>{
