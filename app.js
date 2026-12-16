@@ -88,11 +88,38 @@ document.querySelectorAll('[data-colour]').forEach(button=>button.addEventListen
 if(form){
  const steps=[...form.querySelectorAll('.enquiry-step')],back=form.querySelector('#enquiry-back'),next=form.querySelector('#enquiry-next'),submit=form.querySelector('[type=submit]');let step=0;
  const labels=['You','Your teaching','Your priorities','Contact'];
+ // Topic shortcuts only add editable text. Keep custom requests intact.
+ const topics=form.querySelector('.demo-topics'),message=form.elements.namedItem('message');
+ if(topics){
+  const buttons=[...topics.querySelectorAll('[data-request]')];
+  function updateTopics(){
+   for(const button of buttons){
+    const text=button.dataset.request;
+    button.disabled=message.value.includes(text)||message.value.trimEnd().length+text.length+(message.value.trimEnd()?1:0)>message.maxLength;
+   }
+  }
+  for(const button of buttons)button.addEventListener('click',()=>{
+   const before=message.value.trimEnd();
+   message.value=(before?before+' ':'')+button.dataset.request;
+   message.dispatchEvent(new Event('input',{bubbles:true}));
+   message.focus();
+  });
+  message.addEventListener('input',updateTopics);
+  window.addEventListener('pageshow',updateTopics);
+  updateTopics();
+  topics.hidden=false;
+ }
  function validCurrent(){return [...steps[step].querySelectorAll('input,textarea,select')].every(el=>el.reportValidity())}
  function showStep(focus=true){
   steps.forEach((el,i)=>el.hidden=i!==step);back.disabled=step===0;next.hidden=step===3;submit.hidden=step!==3;
   form.querySelector('#enquiry-step-label').textContent=labels[step];const track=form.querySelector('.enquiry-track');track.setAttribute('aria-valuenow',step+1);track.firstElementChild.style.width=((step+1)*25)+'%';
-  if(focus){steps[step].querySelector('h4').focus({preventScroll:true});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)steps[step].animate([{opacity:0,transform:'translateX(10px)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});}
+  if(focus){
+   const heading=steps[step].querySelector('h4');
+   heading.focus({preventScroll:true});
+   const top=(document.querySelector('.header')?.getBoundingClientRect().height||0)+12;
+   const y=heading.getBoundingClientRect().top;
+   if(y<top||y>innerHeight-180)window.scrollBy({top:y-top,behavior:'instant'});
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)steps[step].animate([{opacity:0,transform:'translateX(10px)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});}
  }
  function sizeSteps(){form.style.setProperty('--step-height','0px');const heights=steps.map(el=>{const hidden=el.hidden;el.hidden=false;const height=el.scrollHeight;el.hidden=hidden;return height});form.style.setProperty('--step-height',(Math.ceil(Math.max(...heights))+2)+'px');}
  sizeSteps();addEventListener('resize',sizeSteps);document.fonts?.ready.then(sizeSteps);

@@ -10,6 +10,8 @@ Baseline checked on 14 December 2026: main includes the integrations page, the r
 
 Tested locally in Chromium at phone and desktop widths. The sample exercise switches from pupil to parent, the plan link carries the choice to the form, and a lost acknowledgement can be retried. The same answers reuse the last request key. Changed answers after an uncertain submission create a new request, so both versions may be present. After release check the family link, PDF, prices and contact form on a phone. An allowed preflight response does not establish enquiry delivery.
 
+The enquiry message step has editable topic shortcuts for attendance, homework and pricing. On short screens, advancing or going back brings a hidden step heading below the fixed navigation. Check the message, consent and retry flow after publishing.
+
 ## Earlier website checks
 
 - Task and intended result: fix demo friction from a 13 Dec 2026 phone review (stale homework due date, whole classes seeded complete, toast covering content on phones, top nav cut off on phones, attendance drop-down clipped on the last rows).

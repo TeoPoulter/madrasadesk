@@ -117,3 +117,9 @@ html{scroll-padding-top:110px}.demo-enrol-layout{display:grid;grid-template-colu
   .header .brand img{width:24px;height:24px}
   .header .button.small{padding-inline:10px;min-height:44px}
 }
+
+.demo-topics:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.demo-topics button{min-height:44px;padding:8px 12px;background:#f2f6fa;color:#173653;border:1px solid #c1cfdf;border-radius:12px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.demo-topics button:hover:not(:disabled){background:#dce9f7}
+.demo-topics button:focus-visible{outline:3px solid #426b9b;outline-offset:2px}
+.demo-topics button:disabled{background:#fff;color:#5a6c81;cursor:default}
