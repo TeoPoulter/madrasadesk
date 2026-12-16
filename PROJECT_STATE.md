@@ -6,7 +6,11 @@ Baseline checked on 14 December 2026: main includes the integrations page, the r
 
 ## Current handoff
 
-Use this section for a public-safe task being handed between maintainers. At setup there is no application feature change in this branch.
+16 December review on `review/academy-enquiries-dec16` against main `a909753`. The branch combines the family homework example and printable, plan comparison, narrow navigation and enquiry recovery. The public website still requires a separate deployment. No change to plan prices or the receiving service.
+
+Tested locally in Chromium at phone and desktop widths. The sample exercise switches from pupil to parent, the plan link carries the choice to the form, and a lost acknowledgement can be retried. The same answers reuse the last request key. Changed answers after an uncertain submission create a new request, so both versions may be present. After release check the family link, PDF, prices and contact form on a phone. An allowed preflight response does not establish enquiry delivery.
+
+## Earlier website checks
 
 - Task and intended result: fix demo friction from a 13 Dec 2026 phone review (stale homework due date, whole classes seeded complete, toast covering content on phones, top nav cut off on phones, attendance drop-down clipped on the last rows).
 - Working branch and most recent application commit: `fix/demo-phone-review-dec13`, rebuilt on main at 519a526 on 14 Dec (see pull request #1).

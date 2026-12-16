@@ -3,14 +3,30 @@ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'Intersecti
  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}})},{threshold:.08});
  document.querySelectorAll('.steps article,.role-grid article,.story,.price-card,.contact-next li').forEach(el=>{el.classList.add('reveal-ready');observer.observe(el)});
 }
-if(form){const started=Date.now();const key=crypto.randomUUID();form.addEventListener('submit',async e=>{
- e.preventDefault();if(form.getAttribute('aria-busy')==='true'||form.querySelector('.form-success'))return;if(form._showInvalidStep)form._showInvalidStep();if(!form.reportValidity())return;
+if(form){
+ const started=Date.now();
+ // A receipt identifies the first saved payload for a given key. Keep unchanged
+ // retries idempotent while letting a corrected enquiry reach the team.
+ let previousPayload, key;
+ const details = ['name','organisation','message'].map(name=>form.elements.namedItem(name));
+ function validateText(field){
+  field.setCustomValidity(field.value && !field.value.trim() ? 'Please enter more than spaces.' : '');
+ }
+ details.forEach(field=>field.addEventListener('input',()=>validateText(field)));
+ form.addEventListener('submit',async e=>{
+ e.preventDefault();if(form.getAttribute('aria-busy')==='true'||form.querySelector('.form-success'))return;details.forEach(validateText);if(form._showInvalidStep)form._showInvalidStep();if(!form.reportValidity())return;
  const status=document.querySelector('#form-status'),button=form.querySelector('button[type=submit]');button.disabled=true;button.textContent='Sending…';status.className='';status.textContent='Saving your enquiry securely…';
  let controls=[];
  try{const fields=new FormData(form),values=Object.fromEntries(fields);const interests=fields.getAll('interest');delete values.interest;
+ for(const field of details)values[field.name]=values[field.name].trim();
  if(values.package){values.message='Setup: '+values.package+'\n\n'+values.message;delete values.package;}
  if(interests.length)values.message='Interested in: '+interests.join(', ')+'.\n\n'+values.message;
  if(values.discovery)values.message='Found us via: '+values.discovery+'\n\n'+values.message;delete values.discovery;
+ const payload=JSON.stringify(values);
+ if(payload!==previousPayload){
+  key=crypto.randomUUID();
+  previousPayload=payload;
+ }
  values.requestKey=key;values.elapsed=Math.floor((Date.now()-started)/1000);
  controls=[...form.elements].filter(control=>!control.disabled);
  form.setAttribute('aria-busy','true');
@@ -45,7 +61,7 @@ if(form){const started=Date.now();const key=crypto.randomUUID();form.addEventLis
   form.removeAttribute('aria-busy');
   controls.forEach(control=>control.disabled=false);
   status.className='error';
-  const fallback='We couldn’t confirm your request. Your answers are still here. Try again or email us.';
+  const fallback='We couldn’t confirm your request. Retry with the same details to avoid a duplicate. If you change your answers, we’ll treat it as a new request.';
   status.textContent=(err.name==='Error'&&err.message?err.message:fallback)+' ';
   const email=document.createElement('a');
   email.href='mailto:hello@madrasadesk.co.uk?subject=Madrasa%20Desk%20demo%20enquiry';
