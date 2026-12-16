@@ -4,15 +4,32 @@ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'Intersecti
  document.querySelectorAll('.steps article,.role-grid article,.story,.price-card,.contact-next li').forEach(el=>{el.classList.add('reveal-ready');observer.observe(el)});
 }
 if(form){const started=Date.now();const key=crypto.randomUUID();form.addEventListener('submit',async e=>{
- e.preventDefault();if(form._showInvalidStep)form._showInvalidStep();if(!form.reportValidity())return;
+ e.preventDefault();if(form.getAttribute('aria-busy')==='true'||form.querySelector('.form-success'))return;if(form._showInvalidStep)form._showInvalidStep();if(!form.reportValidity())return;
  const status=document.querySelector('#form-status'),button=form.querySelector('button[type=submit]');button.disabled=true;button.textContent='Sending…';status.className='';status.textContent='Saving your enquiry securely…';
+ let controls=[];
  try{const fields=new FormData(form),values=Object.fromEntries(fields);const interests=fields.getAll('interest');delete values.interest;
  if(values.package){values.message='Setup: '+values.package+'\n\n'+values.message;delete values.package;}
  if(interests.length)values.message='Interested in: '+interests.join(', ')+'.\n\n'+values.message;
  if(values.discovery)values.message='Found us via: '+values.discovery+'\n\n'+values.message;delete values.discovery;
  values.requestKey=key;values.elapsed=Math.floor((Date.now()-started)/1000);
- const response=await fetch('https://furqaninstitute.co.uk/madrasadesk/enquiry.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
- const result=await response.json();if(!response.ok)throw new Error(result.message||'We could not save your enquiry. Please try again.');
+ controls=[...form.elements].filter(control=>!control.disabled);
+ form.setAttribute('aria-busy','true');
+ controls.forEach(control=>control.disabled=true);
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
+ let result;
+ try{
+  const response=await fetch('https://furqaninstitute.co.uk/madrasadesk/enquiry.php',{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values),signal:controller.signal
+  });
+  result=await response.json();
+  if(!response.ok||typeof result?.reference!=='string'||!result.reference.trim()){
+   const reason=!response.ok&&typeof result?.message==='string'?result.message:'';
+   throw new Error(reason);
+  }
+ }finally{
+  clearTimeout(timeout);
+ }
  const success=document.createElement('div');success.className='form-success';success.tabIndex=-1;success.setAttribute('role','status');
  const icon=document.createElement('span');icon.className='success-icon';icon.textContent='✓';icon.setAttribute('aria-hidden','true');
  const title=document.createElement('h3');title.textContent='JazakAllah khair.';
@@ -20,10 +37,23 @@ if(form){const started=Date.now();const key=crypto.randomUUID();form.addEventLis
  const ref=document.createElement('p');ref.className='receipt';ref.textContent='Your reference: '+result.reference;
  success.append(icon,title,body,ref);
  const previousHeight=form.getBoundingClientRect().height;form.style.minHeight=previousHeight+'px';
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await form.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'}).finished;
- form.replaceChildren(success);success.focus({preventScroll:true});
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)success.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
- }catch(err){status.className='error';status.textContent=err.message==='Failed to fetch'?'We couldn’t connect. Your answers are still here. Please try again, or email hello@madrasadesk.co.uk.':err.message;button.disabled=false;button.textContent='Request a demo ↗';status.focus();}
+ if(form.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)await form.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'}).finished.catch(()=>{});
+ form.replaceChildren(success);form.removeAttribute('aria-busy');success.focus({preventScroll:true});
+ success.scrollIntoView({block:'center',behavior:'instant'});
+ if(success.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)success.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+ }catch(err){
+  form.removeAttribute('aria-busy');
+  controls.forEach(control=>control.disabled=false);
+  status.className='error';
+  const fallback='We couldn’t confirm your request. Your answers are still here. Try again or email us.';
+  status.textContent=(err.name==='Error'&&err.message?err.message:fallback)+' ';
+  const email=document.createElement('a');
+  email.href='mailto:hello@madrasadesk.co.uk?subject=Madrasa%20Desk%20demo%20enquiry';
+  email.textContent='Email Madrasa Desk';
+  status.append(email);
+  button.disabled=false;button.textContent='Request a demo ↗';status.focus({preventScroll:true});
+  status.scrollIntoView({block:'center',behavior:'instant'});
+ }
 })}
 
 document.querySelectorAll('[data-plan]').forEach(link=>link.addEventListener('click',()=>{const choice=document.querySelector('select[name=package]');if(choice)choice.value=link.dataset.plan;}));
