@@ -29,3 +29,16 @@ body[data-font=system] .portal{font-family:Arial,Helvetica,sans-serif}body[data-
 
 @media(max-width:760px){.school-topnav{flex-wrap:wrap;overflow:visible;row-gap:4px}#toast{top:12px;bottom:auto}}
 .student-row:last-child .picker .choices,.student-row:nth-last-child(2) .picker .choices{top:auto;bottom:calc(100% + 4px)}
+
+.main-content .pupil-picker{margin-left:auto;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.main-content .pupil-picker .choices{width:min(245px,72vw);max-height:min(300px,45vh);overflow-y:auto;overscroll-behavior:contain}
+.main-content .pupil-picker button{white-space:normal;overflow-wrap:anywhere}
+
+.demo-ribbon a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;letter-spacing:normal;color:#153d63;text-decoration:underline;text-underline-offset:3px;padding:0 10px}
+.demo-ribbon{padding-block:3px}
+#skip-setup{font-size:14px;min-height:44px;padding:8px 12px;white-space:nowrap}
+.wizard-top{flex-wrap:wrap;gap:6px}
+.lesson-guide{background:#10263d;color:white;padding:16px 20px;border-radius:14px;margin:0 0 18px;scroll-margin-top:150px}
+.lesson-guide strong{font-size:14px;color:#ffe1a0}
+.lesson-guide p{color:white;font-size:16px;line-height:1.45;margin:6px 0 12px}
+.lesson-guide button,.lesson-guide a{display:inline-flex;align-items:center;background:#ffe1a0;color:#10263d;font-size:14px;min-height:44px;padding:10px 14px;border:0;border-radius:10px;font-weight:650;text-decoration:none;white-space:normal}
