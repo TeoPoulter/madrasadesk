@@ -42,3 +42,7 @@ body[data-font=system] .portal{font-family:Arial,Helvetica,sans-serif}body[data-
 .lesson-guide strong{font-size:14px;color:#ffe1a0}
 .lesson-guide p{color:white;font-size:16px;line-height:1.45;margin:6px 0 12px}
 .lesson-guide button,.lesson-guide a{display:inline-flex;align-items:center;background:#ffe1a0;color:#10263d;font-size:14px;min-height:44px;padding:10px 14px;border:0;border-radius:10px;font-weight:650;text-decoration:none;white-space:normal}
+
+#try-sample{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;max-width:100%;border:1px solid #b5d7d0;border-radius:12px;background:#e8f6f0;color:#12534a;font-size:14px;font-weight:650;line-height:1.35;white-space:normal}
+#try-sample:hover{background:#d6eee7}
+#try-sample:focus-visible{outline:3px solid #12534a;outline-offset:3px}

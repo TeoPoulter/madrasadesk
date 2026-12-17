@@ -39,3 +39,5 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 `share/` is an unlisted, password-protected page for the owner's private files. Its files are encrypted in the browser, so the repository holds only unreadable `.bin` files. Do not link it from other pages, add it to the sitemap or index it. It is rebuilt with a tool kept in the owner's private workspace, not here. It also has an "Approve posts" view that previews queued social posts and records the owner's decisions in the browser.
 
 - 16 Dec review branch. Both demo enquiry links now target the form directly. The first field fits at 320, 390, 768 and 1366 px. Tested consent and retry against a simulated receiver at 360, 390 and 1366 px. Production still uses the section link.
+
+- 17 Dec review branch. Visitors arriving directly at demo.html can open a sample lesson from step one or choose Dashboard. Tested both routes, keyboard activation, reload, back within setup, role changes and enquiry arrival at 320, 390, 768 and 1366 px. No deployment.
