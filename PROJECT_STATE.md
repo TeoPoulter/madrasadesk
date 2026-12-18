@@ -16,7 +16,8 @@ Use this section for a public-safe task being handed between maintainers. At set
 
 - 16 Dec 2026 (overnight): phone tap targets for the inline “Design your portal” and identity-card links raised to 44 px (style.css, asset version 20261216a). Checked locally and live at 390 px and 1440 px on index, service, demo, demo-guide, trust, about, privacy, the buyer’s guide and integrations: no horizontal overflow, no console errors. Live style.css matched main.
 - 18 Dec 2026: every queued reel on the share page (36 Madrasa Desk, 52 Furqan) re-exported with a nasheed underneath and text kept clear of Instagram's buttons and caption area. Live share manifest matched main after deploy.
-- 18 Dec 2026: price promise changed on service.html from "fixed for the first 12 months" to "never goes up while you stay on the same plan" (Teo's decision). Reels 16 and 17 and queued captions to follow.
+- 18 Dec 2026: price promise changed on service.html from "fixed for the first 12 months" to "never goes up while you stay on the same plan" (Teo's decision). Reels 16 and 17, carousel slides (Set up and run for you 3, Year one 5) and the Reel 42 caption updated the same day; live share manifest checked.
+- 18 Dec 2026: 15 narrated reels re-voiced so "madrasa" is said the Arabic way; 9 reels (12, 14, 18, 36, 37, 41, 42, 44, 45) changed to nasheed and sound effects only. All replaced on the share page under the same keys and checked live. Next: Teo re-swipes the updated reels, then Instagram is connected to the server scheduler. A monthly task on the 25th prepares the next month's queue for approval.
 
 Keep this entry short. Fetch the latest remote branch and resolve any work in progress before starting a parallel edit.
 
