@@ -15,6 +15,7 @@ Use this section for a public-safe task being handed between maintainers. At set
 - Known blocker or next concrete step: check demo.html on a real phone (not yet done).
 
 - 16 Dec 2026 (overnight): phone tap targets for the inline “Design your portal” and identity-card links raised to 44 px (style.css, asset version 20261216a). Checked locally and live at 390 px and 1440 px on index, service, demo, demo-guide, trust, about, privacy, the buyer’s guide and integrations: no horizontal overflow, no console errors. Live style.css matched main.
+- 18 Dec 2026: every queued reel on the share page (36 Madrasa Desk, 52 Furqan) re-exported with a nasheed underneath and text kept clear of Instagram's buttons and caption area. Live share manifest matched main after deploy.
 
 Keep this entry short. Fetch the latest remote branch and resolve any work in progress before starting a parallel edit.
 
