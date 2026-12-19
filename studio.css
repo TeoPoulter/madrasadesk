@@ -29,3 +29,5 @@ body[data-font=system] .portal{font-family:Arial,Helvetica,sans-serif}body[data-
 
 @media(max-width:760px){.school-topnav{flex-wrap:wrap;overflow:visible;row-gap:4px}#toast{top:12px;bottom:auto}}
 .student-row:last-child .picker .choices,.student-row:nth-last-child(2) .picker .choices{top:auto;bottom:calc(100% + 4px)}
+
+dialog form>.actions{margin-top:22px}
