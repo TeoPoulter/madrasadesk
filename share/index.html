@@ -197,8 +197,8 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
 /* ---------- approve posts: a preview of the feed, decided one post at a time ---------- */
 .tab.ap small{background:var(--bronze);color:var(--night);opacity:1;border-radius:999px;padding:1px 7px;font-weight:600}
 .tab.ap small:empty{display:none}
-.acsw{grid-column:1/-1;display:flex;gap:6px;margin-bottom:-8px}
-.acb{height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;font-weight:500;color:var(--mute);display:inline-flex;align-items:center;gap:8px}
+.acsw{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:-8px;min-width:0}
+.acb{height:38px;white-space:nowrap;flex:none;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;font-weight:500;color:var(--mute);display:inline-flex;align-items:center;gap:8px}
 .acb:hover{color:var(--ivory)}
 .acb.on{background:var(--ivory);border-color:var(--ivory);color:var(--night)}
 .acb small{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:rgba(159,178,197,.2)}
@@ -686,20 +686,20 @@ const AP=(()=>{
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const day=(d,long)=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',long?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'short'});
  const item=k=>DATA.items[K.get(k)];
- /* two accounts share the view: Madrasa Desk and Furqan Institute */
- const ACC={md:{name:'Madrasa Desk',handle:'madrasadesk'},fq:{name:'Furqan Institute',handle:''}};let acct=store.get('mdapacct')==='fq'?'fq':'md',AQ={md:[],fq:[]};
+ /* three accounts share the view: Madrasa Desk, Furqan Institute and Āyah Captions */
+ const ACC={md:{name:'Madrasa Desk',handle:'madrasadesk'},fq:{name:'Furqan Institute',handle:''},ac:{name:'Āyah Captions',handle:''}};const ACCS=['md','fq','ac'],QOF={md:'queue',fq:'fqueue',ac:'aqueue'};let acct=['fq','ac'].includes(store.get('mdapacct'))?store.get('mdapacct'):'md',AQ={md:[],fq:[],ac:[]};
  const handle=()=>{const a=PS.st&&PS.st.accounts&&PS.st.accounts[acct];return(a&&a.username)||ACC[acct].handle||ACC[acct].name};
- const avatar=()=>acct==='fq'&&DATA.fqicon?`<img src="${DATA.fqicon}" alt="">`:I.mark;
- function ready(){return !!(DATA&&((DATA.queue||[]).length||(DATA.fqueue||[]).length))}
+ const avatar=()=>acct==='fq'&&DATA.fqicon?`<img src="${DATA.fqicon}" alt="">`:acct==='ac'&&DATA.acicon?`<img src="${DATA.acicon}" alt="">`:I.mark;
+ function ready(){return !!(DATA&&ACCS.some(a=>(DATA[QOF[a]]||[]).length))}
  function prep(){K=new Map(DATA.items.map((it,i)=>[it.k,i]));
-  for(const a of ['md','fq'])AQ[a]=((a==='md'?DATA.queue:DATA.fqueue)||[]).filter(p=>p.ks.every(k=>K.has(k))).map(p=>(p.acct=a,p));
-  if(!AQ[acct].length)acct=AQ.md.length?'md':'fq';Q=AQ[acct];
+  for(const a of ACCS)AQ[a]=(DATA[QOF[a]]||[]).filter(p=>p.ks.every(k=>K.has(k))).map(p=>(p.acct=a,p));
+  if(!AQ[acct].length)acct=ACCS.find(a=>AQ[a].length)||'md';Q=AQ[acct];
   try{dec=JSON.parse(store.get('mdap')||'{}')}catch(e){dec={}}}
  function st(p){const l=dec[p.id];let s=l?l.st:'',t=l?l.t:0;
   for(const e of Rv.of('q:'+p.id))if(e.st&&e.at>t){s=e.st==='u'?'':e.st;t=e.at}return s}
  function note(p){const l=dec[p.id];let n=l?l.n||'':'',t=l?l.t:0;for(const e of Rv.of('q:'+p.id))if(e.st&&e.at>t){n=e.text||'';t=e.at}return n}
  const left=()=>Q.filter(p=>!st(p)).length;
- function count(){const b=document.querySelector('.tab.ap small');if(b)b.textContent=ready()?([...AQ.md,...AQ.fq].filter(p=>!st(p)).length||''):''}
+ function count(){const b=document.querySelector('.tab.ap small');if(b)b.textContent=ready()?([...AQ.md,...AQ.fq,...AQ.ac].filter(p=>!st(p)).length||''):''}
  function switchTo(a){if(a===acct||!AQ[a].length)return;acct=a;store.set('mdapacct',a);Q=AQ[a];stopVid();const n=Q.findIndex(p=>!st(p));pos=n<0?0:n;$('#ap').innerHTML='';frame();paintAll();paintPS()}
 
  function tab(){if(!ready())return;prep();const b=document.createElement('button');b.className='tab ap';b.role='tab';b.dataset.id='ap';b.innerHTML='<span>Approve posts</span> <small></small>';b.onclick=()=>{location.hash='ap'};$('#tabs').append(b);count()}
@@ -771,13 +771,13 @@ const AP=(()=>{
   if(x.retry){const b=document.createElement('button');b.textContent='Try again';b.onclick=()=>{delete PS.fails['plan:'+p.id];job('plan:'+p.id,()=>plan(p,true))};el.append(' ',b)}
   const locked=!!(srv(p)&&['published','publishing'].includes(srv(p).state));document.querySelectorAll('#apdeck .dbtn').forEach(b=>b.hidden=locked)}
  function connPanel(){const c=$('#apconn');c.hidden=!c.hidden;if(c.hidden)return;
-  c.innerHTML=`<b>Connect ${acct==='fq'?'Furqan Institute’s Instagram':'@madrasadesk'}</b>${acct==='fq'?'<p>Whoever has the Furqan Instagram login does this once.</p>':''}<ol><li>Open <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">your Meta apps</a> and create an app for Instagram, or open the one you have.</li><li>Go to <i>Instagram › API setup with Instagram login</i> and click <i>Generate token</i> next to ${acct==='fq'?'the Furqan account':'@madrasadesk'}. Log into Instagram when it asks.</li><li>Copy the token and paste it here. It’s kept on your server and never shown again.</li></ol>
+  c.innerHTML=`<b>Connect ${acct==='fq'?'Furqan Institute’s Instagram':acct==='ac'?'Āyah Captions’ Instagram':'@madrasadesk'}</b>${acct==='fq'?'<p>Whoever has the Furqan Instagram login does this once.</p>':''}<ol><li>Open <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">your Meta apps</a> and create an app for Instagram, or open the one you have.</li><li>Go to <i>Instagram › API setup with Instagram login</i> and click <i>Generate token</i> next to ${acct==='fq'?'the Furqan account':'@madrasadesk'}. Log into Instagram when it asks.</li><li>Copy the token and paste it here. It’s kept on your server and never shown again.</li></ol>
   <div class="row"><input id="aptok" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the access token"><button class="apbtn go" id="aptoks">Connect</button></div><p id="apconmsg"></p>`;
   $('#aptoks').onclick=async()=>{const t=$('#aptok').value.trim();const m=$('#apconmsg');if(!t){m.textContent='Paste the token first.';return}$('#aptoks').disabled=true;m.textContent='Checking with Instagram…';
    try{const r=await pcall('token',{body:{acct,token:t}});$('#aptok').value='';m.textContent='Connected to @'+r.username+'.';setTimeout(()=>{c.hidden=true},1500);await pstat()}catch(e){m.textContent=e.message;$('#aptoks').disabled=false}}}
  setInterval(()=>{if(shown&&!PS.busy)pstat()},60000);
  function paintAll(){head();grid();deck()}
- function sw(){const w=$('#acsw');if(!w)return;w.innerHTML='';for(const a of ['md','fq']){if(!AQ[a].length)continue;const b=document.createElement('button');const l=AQ[a].filter(p=>!st(p)).length;
+ function sw(){const w=$('#acsw');if(!w)return;w.innerHTML='';for(const a of ACCS){if(!AQ[a].length)continue;const b=document.createElement('button');const l=AQ[a].filter(p=>!st(p)).length;
    b.className='acb'+(a===acct?' on':'');b.setAttribute('role','tab');b.setAttribute('aria-selected',a===acct);b.innerHTML=`${ACC[a].name}${l?` <small>${l}</small>`:''}`;b.onclick=()=>switchTo(a);w.append(b)}
   const h=$('#aphandle');if(h)h.textContent=handle()}
  function head(){sw();const a=Q.filter(p=>st(p)==='a').length,c=Q.filter(p=>st(p)==='c').length,n=Q.length,l=n-a-c,first=Q[0],last=Q[n-1];
