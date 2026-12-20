@@ -75,3 +75,4 @@ document.querySelectorAll('#questions details').forEach(details=>{
   animation.onfinish=()=>{details.open=targetOpen;details.style.height='';details.style.overflow='';animation=null;};
  });
 });
+;(function(){var v=document.querySelectorAll('video[data-play-in-view]');if(!v.length)return;var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;v.forEach(function(el){if(still){el.controls=true;return}if(!('IntersectionObserver' in window)){el.preload='auto';el.play&&el.play().catch(function(){el.controls=true});return}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){el.preload='auto';var p=el.play();p&&p.catch(function(){el.controls=true})}else{el.pause()}})},{threshold:.35});io.observe(el)})})();
