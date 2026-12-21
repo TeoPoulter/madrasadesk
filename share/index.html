@@ -438,7 +438,7 @@ async function unwrap(pw){const k=await (await fetch('d/k.json',{cache:'no-store
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(k.iv)},kek,b64(k.wrapped));return raw}
 const importKey=raw=>{RAW=raw;return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])};
 async function dec(buf){const u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))}
-async function getEnc(name,onp){const r=await fetch('d/'+name+'.bin');if(!r.ok)throw new Error('missing');const len=+r.headers.get('content-length')||0;
+async function getEnc(name,onp){const st=(name!=='m'&&typeof DATA!=='undefined'&&DATA&&DATA.store)||'d/';let r=await fetch(st+name+'.bin').catch(()=>({ok:false}));if(!r.ok&&st!=='d/')r=await fetch('d/'+name+'.bin');if(!r.ok)throw new Error('missing');const len=+r.headers.get('content-length')||0;
  if(!r.body||!onp)return dec(await r.arrayBuffer());
  /* the server may compress in transit, so content-length is only a guide: collect chunks, then join */
  const rd=r.body.getReader(),parts=[];let o=0;const est=len||(DATA&&DATA.items[idx]&&DATA.items[idx].b)||0;
