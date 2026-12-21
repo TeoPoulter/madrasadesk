@@ -148,3 +148,4 @@ html{scroll-padding-top:110px}.demo-enrol-layout{display:grid;grid-template-colu
 @media (max-width:600px){.price-table{font-size:14px}.price-table th,.price-table td{padding:10px 6px}}
 
 .cur-switch{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:0 auto 22px;font-size:13px;color:#536176}.cur-switch span{margin-right:4px}.cur-switch button{font:inherit;font-size:12px;border:1px solid #d3deeb;background:#fff;color:#2c4566;border-radius:20px;padding:6px 12px;cursor:pointer;min-height:32px}.cur-switch button[aria-pressed=true]{background:#10243a;color:#fff;border-color:#10243a}.cur-switch button:focus-visible{outline:2px solid #426b9b;outline-offset:2px}
+.bismillah{margin:0;padding:18px 0 6px;text-align:center;line-height:0}.bismillah img{height:24px;width:auto;display:inline-block}@media(max-width:760px){.bismillah{padding:14px 0 4px}.bismillah img{height:20px}}

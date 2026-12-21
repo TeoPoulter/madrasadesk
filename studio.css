@@ -31,3 +31,4 @@ body[data-font=system] .portal{font-family:Arial,Helvetica,sans-serif}body[data-
 .student-row:last-child .picker .choices,.student-row:nth-last-child(2) .picker .choices{top:auto;bottom:calc(100% + 4px)}
 
 dialog form>.actions{margin-top:22px}
+.bismillah{margin:0;padding:14px 0 2px;text-align:center;line-height:0;background:#fff}.bismillah img{height:22px;width:auto;display:inline-block}@media(max-width:760px){.bismillah{padding:12px 0 2px}.bismillah img{height:19px}}
