@@ -40,3 +40,9 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - 20 Dec 2026 (night): 10 more Āyah Captions reels added to the share page's `ac` section (18 in total, all Unreviewed), with proposed captions A09–A18 in Approve posts, daily 30 Dec 2026–8 Jan 2027 at 19:00 (proposals only, not sent to the posting server).
 - 21 Dec 2026: G2, Capterra, GetApp and Software Advice listings all published (no reviews yet). Added them plus Instagram to Organization sameAs in JSON-LD.
 - 21 Dec 2026: local-currency prices. app.js detects the visitor currency from their time zone (UK = GBP, eurozone = EUR, everywhere else = USD), same numbers in that currency, with a GBP/USD/EUR switch above each price grid; ?cur=gbp|usd|eur overrides and is remembered. Enquiries from non-GBP visitors include "Prices shown in: USD/EUR". Checked locally at 390/1440 px in New York, London, Paris and Johannesburg time zones: correct symbols, no overflow, no errors. Meta descriptions and JSON-LD stay in GBP.
+
+## 21 Dec 2026 — outreach batch 2 (live result)
+- 29 approved cold emails scheduled in Zoho (hello@): UK and Ireland on 22–23 Dec; US, Canada, Australia and South Africa on 5–6 Jan at local morning times. Each confirmed by Zoho's "Scheduled to be sent" notice.
+- Leads were researched in ChatGPT, then each address checked against the school's own page and MX records before scheduling. One lead dropped (site unreachable).
+- Recipient list is kept in the owner's private workspace, not here.
+- Next: reply check on 23 Dec; follow-ups drafted for approval only.
