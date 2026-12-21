@@ -46,3 +46,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - Leads were researched in ChatGPT, then each address checked against the school's own page and MX records before scheduling. One lead dropped (site unreachable).
 - Recipient list is kept in the owner's private workspace, not here.
 - Next: reply check on 23 Dec; follow-ups drafted for approval only.
+- 21 Dec 2026: added islamic-weekend-school-software.html (buyer page for weekend and Sunday Islamic schools, mainly US, Canada and Australia; prices switch currency via app.js; FAQ JSON-LD). Linked from every footer and the software page; added to sitemap. Checked locally at 390 and 1440 px: no overflow, no errors.
