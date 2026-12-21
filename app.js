@@ -97,3 +97,4 @@ if(anchor&&nodes.length){var w=document.createElement('div');w.className='cur-sw
 apply(detect());
 window.mdCurrency=function(){return cur};
 })();
+;(function(){var f={gbp:['assets/madrasa-desk-setup-offer.pdf','Madrasa Desk - Setup offer.pdf'],usd:['assets/madrasa-desk-setup-offer-usd.pdf','Madrasa Desk - Setup offer (USD).pdf'],eur:['assets/madrasa-desk-setup-offer-eur.pdf','Madrasa Desk - Setup offer (EUR).pdf']};function set(a){var c=(window.mdCurrency&&window.mdCurrency())||'gbp';var v=f[c]||f.gbp;a.setAttribute('href',v[0]);a.setAttribute('download',v[1])}document.querySelectorAll('[data-offer-pdf]').forEach(function(a){set(a);a.addEventListener('click',function(){set(a)},{capture:true})})})();
