@@ -9,7 +9,7 @@ if(form){const started=Date.now();const key=crypto.randomUUID();form.addEventLis
  try{const fields=new FormData(form),values=Object.fromEntries(fields);const interests=fields.getAll('interest');delete values.interest;
  if(values.package){values.message='Setup: '+values.package+'\n\n'+values.message;delete values.package;}
  if(interests.length)values.message='Interested in: '+interests.join(', ')+'.\n\n'+values.message;
- if(values.discovery)values.message='Found us via: '+values.discovery+'\n\n'+values.message;if(form.dataset.offer)values.message='Offer: '+form.dataset.offer+'\n\n'+values.message;delete values.discovery;
+ if(values.discovery)values.message='Found us via: '+values.discovery+'\n\n'+values.message;if(form.dataset.offer)values.message='Offer: '+form.dataset.offer+'\n\n'+values.message;if(window.mdCurrency&&window.mdCurrency()!=='gbp')values.message='Prices shown in: '+window.mdCurrency().toUpperCase()+'\n\n'+values.message;delete values.discovery;
  values.requestKey=key;values.elapsed=Math.floor((Date.now()-started)/1000);
  const response=await fetch('https://furqaninstitute.co.uk/madrasadesk/enquiry.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
  const result=await response.json();if(!response.ok)throw new Error(result.message||'We could not save your enquiry. Please try again.');
@@ -76,3 +76,24 @@ document.querySelectorAll('#questions details').forEach(details=>{
  });
 });
 ;(function(){var v=document.querySelectorAll('video[data-play-in-view]');if(!v.length)return;var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;v.forEach(function(el){if(still){el.controls=true;return}if(!('IntersectionObserver' in window)){el.preload='auto';el.play&&el.play().catch(function(){el.controls=true});return}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){el.preload='auto';var p=el.play();p&&p.catch(function(){el.controls=true})}else{el.pause()}})},{threshold:.35});io.observe(el)})})();
+;(function(){
+/* Local currency: same numbers, visitor's currency. ?cur=gbp|usd|eur overrides and is remembered. */
+var SYM={gbp:'£',usd:'$',eur:'€'},LBL={gbp:'£ GBP',usd:'$ USD',eur:'€ EUR'};
+var EZ=/^Europe\/(Dublin|Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Lisbon|Helsinki|Athens|Luxembourg|Monaco|Malta|Bratislava|Ljubljana|Tallinn|Riga|Vilnius|Zagreb|Nicosia|Andorra|San_Marino|Vatican|Busingen)$|^Atlantic\/(Madeira|Canary|Azores)$/;
+var GB=/^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/;
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function detect(){var q=(new URLSearchParams(location.search).get('cur')||'').toLowerCase();if(SYM[q]){put('md_cur',q);return q}
+ var s=get('md_cur');if(SYM[s])return s;var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ if(GB.test(tz))return 'gbp';if(EZ.test(tz))return 'eur';if(!tz){var l=(navigator.language||'').toLowerCase();if(l==='en-gb')return 'gbp'}return tz?'usd':'gbp'}
+var nodes=[];(function walk(n){if(n.nodeType===3){if(/[£$€]\s?\d/.test(n.nodeValue)){if(n.__orig==null)n.__orig=n.nodeValue;nodes.push(n)}return}
+ if(/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|SELECT|OPTION)$/.test(n.nodeName)||(n.closest&&n.closest('.cur-switch')))return;for(var c=n.firstChild;c;c=c.nextSibling)walk(c)})(document.body);
+var cur;function apply(c){cur=c;document.documentElement.setAttribute('data-currency',c);nodes.forEach(function(n){n.nodeValue=n.__orig.replace(/£(?=\s?\d)/g,SYM[c])});
+ document.querySelectorAll('.cur-switch button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cur===c?'true':'false')})}
+var anchor=document.querySelector('.plan-grid,.comparison-grid,.price-table');
+if(anchor&&nodes.length){var w=document.createElement('div');w.className='cur-switch';w.setAttribute('role','group');w.setAttribute('aria-label','Show prices in');
+ w.innerHTML='<span>Prices in</span>'+['gbp','usd','eur'].map(function(k){return '<button type="button" data-cur="'+k+'">'+LBL[k]+'</button>'}).join('');
+ w.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;put('md_cur',b.dataset.cur);apply(b.dataset.cur)});anchor.parentNode.insertBefore(w,anchor)}
+apply(detect());
+window.mdCurrency=function(){return cur};
+})();
