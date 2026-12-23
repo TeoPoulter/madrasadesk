@@ -57,6 +57,11 @@ form{width:100%}
 .bar h1{font-size:20px;font-weight:600;letter-spacing:-.01em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar h1 span{color:var(--mute);font-weight:400}
 .lock{font-size:15px;color:var(--mute);padding:9px 12px;border-radius:10px}
+.spd{font:600 15px/1 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink,#F7F4EE)}
+.spdtop{margin-left:auto;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);min-width:58px}
+.spdtop+.lock{margin-left:6px}
+.spd.fast{background:#D39B4A;color:#10243A;border-color:#D39B4A}
+.ic.spd{width:auto;min-width:46px;padding:0 10px}
 .lock:hover{color:var(--ivory);background:var(--panel)}
 .tabs{max-width:1240px;margin:8px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
 .tabs::-webkit-scrollbar{display:none}
@@ -349,6 +354,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
   <div class="bar">
    <svg class="m" viewBox="4 10 56 55" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><path d="M9 47V15l23 13 23-13v32L32 35 9 47Z"/><path d="M32 28v24M9 15v32l23 13 23-13"/></svg>
    <h1>Shared files <span id="count"></span></h1>
+   <button class="spd spdtop" data-spd aria-label="Playback speed" title="Playback speed for every video">1×</button>
    <button class="lock" id="lockbtn">Lock</button>
   </div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
@@ -383,6 +389,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
   <div class="scrub" id="scrub"><span id="tcur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position"><span id="tdur">0:00</span></div>
   <button class="ic" id="pp" aria-label="Pause"></button>
   <button class="ic" id="snd" aria-label="Sound"></button>
+  <button class="ic spd" id="spdv" data-spd aria-label="Playback speed" title="Playback speed">1×</button>
   <button class="ic" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
   <span class="zoomtag" id="ztag">100%</span>
   <button class="ic" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
@@ -412,6 +419,14 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
 const $=s=>document.querySelector(s);
 const SVG={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Playback speed: one setting for every video on the page, remembered on this device.
+const SPEEDS=[1,1.5,2,3];let SPD=parseFloat(store.get('share-speed'))||1;if(!SPEEDS.includes(SPD))SPD=1;
+function paintSpd(){document.querySelectorAll('[data-spd]').forEach(b=>{b.textContent=SPD+'×';b.classList.toggle('fast',SPD!==1);b.setAttribute('aria-label','Playback speed '+SPD+' times. Click to change.')})}
+function applySpd(v){try{v.defaultPlaybackRate=SPD;v.playbackRate=SPD}catch(e){}}
+function setSpd(x){SPD=x;store.set('share-speed',String(x));document.querySelectorAll('video').forEach(applySpd);paintSpd()}
+['play','loadedmetadata','ratechange'].forEach(ev=>document.addEventListener(ev,e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.playbackRate!==SPD)applySpd(v)},true));
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spd]');if(!b)return;e.stopPropagation();setSpd(SPEEDS[(SPEEDS.indexOf(SPD)+1)%SPEEDS.length])},true);
+addEventListener('DOMContentLoaded',paintSpd);paintSpd();
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const ub64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 let KEY=null,DATA=null,RAW=null;
@@ -498,7 +513,7 @@ let z={s:1,x:0,y:0},fit={w:0,h:0,x:0,y:0};
 function sectionList(){return DATA.items.map((x,i)=>[x,i]).filter(([x])=>x.s===DATA.items[idx].s).map(([,i])=>i)}
 async function show(i){idx=i;const it=DATA.items[i],my=++token;V.hidden=false;document.body.style.overflow='hidden';order=sectionList();
  $('#vtitle').textContent=it.title;$('#vsub').textContent=it.note;$('#savecv').hidden=!it.cv;Rv.open(i);
- M.innerHTML='';vid=null;$('#tap').hidden=true;$('#save').disabled=true;$('#scrub').hidden=$('#pp').hidden=$('#snd').hidden=it.t!=='v';
+ M.innerHTML='';vid=null;$('#tap').hidden=true;$('#save').disabled=true;$('#scrub').hidden=$('#pp').hidden=$('#snd').hidden=$('#spdv').hidden=it.t!=='v';
  $('#load').hidden=false;$('#loadtxt').textContent='Opening…';setRing(0);nat=it.w?[it.w,it.h]:[9,16];reset();
  let url=blobs.get(i);
  try{if(!url){const buf=await getEnc(it.f,p=>{if(my===token){setRing(p);$('#loadtxt').textContent=Math.round(p*100)+'% of '+(it.b/1e6).toFixed(1)+' MB'}});url=URL.createObjectURL(new Blob([buf],{type:it.t==='v'?'video/mp4':'image/jpeg'}));blobs.set(i,url);trim()}}
