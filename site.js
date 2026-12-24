@@ -1,0 +1,96 @@
+/* Madrasa Desk website: menu, name-and-colour preview, prices in local currency, enquiry form. */
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Phone menu */
+const h=$('.header'),b=$('.menu-btn');
+if(h&&b){const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu')};
+ b.onclick=()=>set(!h.classList.contains('open'));
+ $('nav',h).addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.classList.contains('open')){set(false);b.focus()}});
+ document.addEventListener('click',e=>{if(!h.contains(e.target))set(false)});}
+
+/* The visitor's design: kept in this tab only, shared with the sample lesson and offered with the enquiry. */
+const KEY='md_design';
+const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))||{}}catch(e){return {}}};
+const save=d=>{try{sessionStorage.setItem(KEY,JSON.stringify({...read(),...d}))}catch(e){}};
+const ink=hex=>{const v=hex.slice(1).match(/../g).map(x=>{const c=parseInt(x,16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});return v[0]*.2126+v[1]*.7152+v[2]*.0722>.179?'#10243a':'#ffffff'};
+function paint(d){const n=(d.name||'').trim();
+ $$('[data-bn]').forEach(e=>e.textContent=n||'Noor Academy');$$('[data-bi]').forEach(e=>e.textContent=(n||'N').slice(0,1).toUpperCase());
+ if(/^#[0-9a-f]{6}$/i.test(d.colour||'')){const s=document.documentElement.style;s.setProperty('--p',d.colour);s.setProperty('--pt',ink(d.colour));$$('.dot').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===d.colour))}}
+const start=read();paint(start);
+const name=$('#bname');if(name){name.value=start.name||'';name.oninput=()=>{save({name:name.value.trim()});paint(read());bring()}}
+$$('.dot').forEach(x=>x.onclick=()=>{save({colour:x.dataset.c});paint(read())});
+
+/* Same numbers in the visitor's currency. ?cur=gbp|usd|eur overrides and is remembered. */
+const SYM={gbp:'£',usd:'$',eur:'€'},LBL={gbp:'£ GBP',usd:'$ USD',eur:'€ EUR'};
+const EZ=/^Europe\/(Dublin|Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Lisbon|Helsinki|Athens|Luxembourg|Monaco|Malta|Bratislava|Ljubljana|Tallinn|Riga|Vilnius|Zagreb|Nicosia|Andorra|San_Marino|Vatican|Busingen)$|^Atlantic\/(Madeira|Canary|Azores)$/;
+const GB=/^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function detect(){const q=(new URLSearchParams(location.search).get('cur')||'').toLowerCase();if(SYM[q]){put('md_cur',q);return q}
+ const s=get('md_cur');if(SYM[s])return s;let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ if(GB.test(tz))return 'gbp';if(EZ.test(tz))return 'eur';return tz?'usd':'gbp'}
+const nodes=[];(function walk(n){if(n.nodeType===3){if(/£\s?\d/.test(n.nodeValue))nodes.push([n,n.nodeValue]);return}
+ if(/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|SELECT)$/.test(n.nodeName)||(n.hasAttribute&&n.hasAttribute('data-gbp')))return;for(let c=n.firstChild;c;c=c.nextSibling)walk(c)})(document.body);
+let cur='gbp';
+const PDF={'data-offer-pdf':['madrasa-desk-setup-offer','Setup offer'],'data-committee-pdf':['madrasa-desk-committee-guide','For your committee']};
+function money(c){cur=c;nodes.forEach(([n,t])=>n.nodeValue=t.replace(/£(?=\s?\d)/g,SYM[c]));
+ $$('.cur-switch button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cur===c));
+ for(const k in PDF)$$('['+k+']').forEach(a=>{const s=c==='gbp'?'':'-'+c;a.href='assets/'+PDF[k][0]+s+'.pdf';a.download='Madrasa Desk - '+PDF[k][1]+(s?' ('+c.toUpperCase()+')':'')+'.pdf'})}
+const found=detect(),anchor=$('.plan-grid,.price-table');
+/* UK visitors see pounds with no extra control; everyone else can switch. */
+if(anchor&&nodes.length&&found!=='gbp'||anchor&&get('md_cur')){const w=document.createElement('div');w.className='cur-switch';w.setAttribute('role','group');w.setAttribute('aria-label','Show prices in');
+ w.innerHTML='<span>Prices in</span>'+Object.keys(LBL).map(k=>`<button type="button" data-cur="${k}">${LBL[k]}</button>`).join('');
+ w.onclick=e=>{const x=e.target.closest('button');if(x){put('md_cur',x.dataset.cur);money(x.dataset.cur)}};
+ const at=anchor.closest('.tscroll')||anchor;at.parentNode.insertBefore(w,at)}
+money(found);
+
+/* Enquiry form */
+const form=$('#enquiry-form');
+function bring(){const el=$('#bring');if(!el)return;const d=read(),plan=form.elements.package.value,parts=[];
+ if(plan&&plan!=='Not sure yet')parts.push(plan+' plan');
+ if(d.name||d.tried)parts.push('your design'+(d.name?' for '+d.name:''));
+ el.hidden=!parts.length;el.textContent=parts.length?'We’ll include: '+parts.join(' and ')+'. ':'';
+ if(parts.length){const x=document.createElement('button');x.type='button';x.textContent='Remove';x.onclick=()=>{form.elements.package.value='Not sure yet';form.dataset.plain='1';el.hidden=true};el.append(x)}}
+if(form){
+ const began=Date.now(),status=$('#form-status'),button=$('button[type=submit]',form),plan=new URLSearchParams(location.search).get('plan');
+ if(['Teacher','Madrasa','Tailored'].includes(plan))form.elements.package.value=plan;
+ $$('[data-plan]').forEach(a=>a.addEventListener('click',()=>{form.elements.package.value=a.dataset.plan;delete form.dataset.plain;bring()}));
+ if(start.name&&!form.elements.organisation.value)form.elements.organisation.value=start.name;
+ bring();addEventListener('pageshow',bring);
+ const UNSURE='We couldn’t confirm your enquiry. Your answers are still here. Please try again, or email hello@madrasadesk.co.uk.';
+ /* An unchanged retry keeps its key, so nothing is saved twice; corrected details get a new one. */
+ let key,last;
+ async function send(values){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch('https://furqaninstitute.co.uk/madrasadesk/enquiry.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values),signal:c.signal});
+   let result=null;try{result=JSON.parse(await r.text())}catch(e){if(e.name!=='SyntaxError')throw e}return {ok:r.ok,result}}finally{clearTimeout(t)}}
+ form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled||!form.reportValidity())return;
+  button.disabled=true;button.textContent='Sending…';status.className='';status.textContent='';
+  try{const v=Object.fromEntries(new FormData(form)),d=read(),notes=[];
+   if(form.dataset.offer)notes.push('Offer: '+form.dataset.offer);
+   if(v.package)notes.push('Plan: '+v.package);
+   if(v.phone.trim())notes.push('Phone or WhatsApp: '+v.phone.trim());
+   if(v.discovery)notes.push('Found us via: '+v.discovery);
+   if(cur!=='gbp')notes.push('Prices shown in: '+cur.toUpperCase());
+   if(!form.dataset.plain&&(d.name||d.tried))notes.push('Their design: '+[d.name,d.colour,d.layout&&d.layout+' layout',d.mode==='solo'?'one teacher':d.mode==='team'?'a team':'',d.features&&d.features.length&&'features: '+d.features.join(', ')].filter(Boolean).join(', '));
+   delete v.package;delete v.phone;delete v.discovery;
+   v.message=notes.join('\n')+'\n\n'+(v.message.trim()||'(No message added.)');
+   const details=JSON.stringify(v);if(details!==last){key=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));last=details}
+   v.requestKey=key;v.elapsed=Math.floor((Date.now()-began)/1000);
+   let a=await send(v);
+   /* The server sometimes answers with a holding page: ask once more with the same key. */
+   if(!a.result){await new Promise(r=>setTimeout(r,2500));a=await send(v)}
+   const r=a.result;
+   if(!a.ok||!r||typeof r.reference!=='string'||!r.reference.trim())throw Object.assign(new Error(!a.ok&&r&&typeof r.message==='string'&&r.message||UNSURE),{shown:true});
+   const ok=document.createElement('div');ok.className='form-success';ok.tabIndex=-1;ok.setAttribute('role','status');
+   ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply by email to agree a time for your walkthrough. If you don’t see it, please check your junk folder.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>.</p><p class="receipt"></p>';
+   $('.receipt',ok).textContent='Your reference: '+r.reference;
+   form.replaceChildren(ok);ok.focus({preventScroll:true});ok.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
+  }catch(err){status.className='error';status.textContent=err.shown?err.message:UNSURE;button.disabled=false;button.textContent='Request a demo';status.focus()}
+ });
+}
+/* Sample clips play only while in view, and never for people who prefer less motion. */
+$$('video[data-play-in-view]').forEach(v=>{if(calm||!('IntersectionObserver' in window)){v.controls=true;return}
+ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){v.preload='auto';const p=v.play();p&&p.catch(()=>v.controls=true)}else v.pause()}),{threshold:.35}).observe(v)});
+})();
