@@ -92,6 +92,9 @@ if(form){
   }catch(err){status.className='error';status.textContent=err.shown?err.message:UNSURE;button.disabled=false;button.textContent='Request a demo';status.focus()}
  });
 }
+/* The film loads only when asked for; phones get the upright one. Without this script the link opens the film. */
+$$('.watch').forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();const v=document.createElement('video'),up=matchMedia('(max-width:620px)').matches;
+ v.controls=v.muted=v.playsInline=v.autoplay=true;v.width=up?720:1440;v.height=up?1080:810;v.setAttribute('aria-label','The real portal: one whole lesson, no sound');v.src=up?a.dataset.phone:a.getAttribute('href');a.replaceWith(v);v.focus();const p=v.play();p&&p.catch(()=>{})}));
 /* Sample clips play only while in view, and never for people who prefer less motion. */
 $$('video[data-play-in-view]').forEach(v=>{if(calm||!('IntersectionObserver' in window)){v.controls=true;return}
  new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){v.preload='auto';const p=v.play();p&&p.catch(()=>v.controls=true)}else v.pause()}),{threshold:.35}).observe(v)});
