@@ -3,16 +3,34 @@ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'Intersecti
  const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}})},{threshold:.08});
  document.querySelectorAll('.steps article,.role-grid article,.story,.price-card,.contact-next li').forEach(el=>{el.classList.add('reveal-ready');observer.observe(el)});
 }
-if(form){const started=Date.now();const key=crypto.randomUUID();form.addEventListener('submit',async e=>{
- e.preventDefault();if(form._showInvalidStep)form._showInvalidStep();if(!form.reportValidity())return;
+if(form){const started=Date.now();
+ // A receipt belongs to the first details saved under its key: an unchanged retry keeps the key (no duplicate),
+ // corrected details get a new one (so the correction reaches us).
+ let key,lastDetails;
+ const UNCONFIRMED='We couldn’t confirm your enquiry. Your answers are still here. Please try again, or email hello@madrasadesk.co.uk.';
+ // The server sometimes answers with a holding page or not at all. Give up after 15 seconds.
+ async function send(values){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const response=await fetch('https://furqaninstitute.co.uk/madrasadesk/enquiry.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values),signal:controller.signal});
+   let result=null;try{result=JSON.parse(await response.text())}catch(err){if(err.name!=='SyntaxError')throw err}
+   return {ok:response.ok,result};
+  }finally{clearTimeout(timer)}
+ }
+ form.addEventListener('submit',async e=>{
+ e.preventDefault();if(form.querySelector('button[type=submit]').disabled)return;if(form._showInvalidStep)form._showInvalidStep();if(!form.reportValidity())return;
  const status=document.querySelector('#form-status'),button=form.querySelector('button[type=submit]');button.disabled=true;button.textContent='Sending…';status.className='';status.textContent='Saving your enquiry securely…';
  try{const fields=new FormData(form),values=Object.fromEntries(fields);const interests=fields.getAll('interest');delete values.interest;
  if(values.package){values.message='Setup: '+values.package+'\n\n'+values.message;delete values.package;}
  if(interests.length)values.message='Interested in: '+interests.join(', ')+'.\n\n'+values.message;
  if(values.discovery)values.message='Found us via: '+values.discovery+'\n\n'+values.message;if(form.dataset.offer)values.message='Offer: '+form.dataset.offer+'\n\n'+values.message;if(window.mdCurrency&&window.mdCurrency()!=='gbp')values.message='Prices shown in: '+window.mdCurrency().toUpperCase()+'\n\n'+values.message;delete values.discovery;
+ const details=JSON.stringify(values);if(details!==lastDetails){key=crypto.randomUUID();lastDetails=details}
  values.requestKey=key;values.elapsed=Math.floor((Date.now()-started)/1000);
- const response=await fetch('https://furqaninstitute.co.uk/madrasadesk/enquiry.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
- const result=await response.json();if(!response.ok)throw new Error(result.message||'We could not save your enquiry. Please try again.');
+ let answer=await send(values);
+ // A holding page instead of an answer: ask once more with the same key, so nothing is saved twice.
+ if(!answer.result){await new Promise(r=>setTimeout(r,2500));answer=await send(values)}
+ const result=answer.result;
+ if(!answer.ok||!result||typeof result.reference!=='string'||!result.reference.trim())throw Object.assign(new Error(!answer.ok&&result&&typeof result.message==='string'&&result.message||UNCONFIRMED),{shown:true});
  const success=document.createElement('div');success.className='form-success';success.tabIndex=-1;success.setAttribute('role','status');
  const icon=document.createElement('span');icon.className='success-icon';icon.textContent='✓';icon.setAttribute('aria-hidden','true');
  const title=document.createElement('h3');title.textContent='JazakAllah khair.';
@@ -23,7 +41,7 @@ if(form){const started=Date.now();const key=crypto.randomUUID();form.addEventLis
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await form.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'}).finished;
  form.replaceChildren(success);success.focus({preventScroll:true});
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)success.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
- }catch(err){status.className='error';status.textContent=err.message==='Failed to fetch'?'We couldn’t connect. Your answers are still here. Please try again, or email hello@madrasadesk.co.uk.':err.message;button.disabled=false;button.textContent='Request a demo ↗';status.focus();}
+ }catch(err){status.className='error';status.textContent=err.shown?err.message:UNCONFIRMED;button.disabled=false;button.textContent='Request a demo ↗';status.focus();}
 })}
 
 document.querySelectorAll('[data-plan]').forEach(link=>link.addEventListener('click',()=>{const choice=document.querySelector('select[name=package]');if(choice)choice.value=link.dataset.plan;}));
