@@ -134,4 +134,6 @@ body{font-size:17px}.wrap{width:calc(100% - 36px)}.brand{font-size:18px;gap:6px}
 .cmp,.cmp tbody,.cmp thead{display:block}.cmp tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmp thead th:first-child{display:none}.cmp th[scope=row]{grid-column:1/-1;background:#f4f6f8;border-bottom:0;padding:9px 10px 7px}.cmp td{padding:8px 10px 12px;font-size:15px}.end{padding:26px 22px}.document{padding:36px 0 52px}th,td{padding:11px 10px;font-size:15px}.bismillah img{height:21px}}
 @media(max-width:374px){.brand{font-size:17px}.brand img{width:23px;height:23px}.header .button{padding:8px 9px;font-size:14px}.header .in{gap:6px}.wrap{width:calc(100% - 28px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+.chips.three{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:480px){.chips.three{grid-template-columns:1fr 1fr}.chips.three label:last-child{grid-column:1/-1}}
+#main>.document{padding-bottom:64px}
 @media print{.header,.footer,.skip,.end,.offer{display:none}body{background:#fff}}

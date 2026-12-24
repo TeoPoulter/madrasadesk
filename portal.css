@@ -86,3 +86,5 @@ body[data-style=classic] .role-strip button{background:#ffffff26;color:var(--on-
 .school-class,.school-class.class-1{background:var(--accent);color:var(--on-accent)}.school-class p{color:inherit}.school-class button{color:#10243a!important}
 .stat small,.hub-task small{font-size:14px!important}input[type=file]::file-selector-button{font:inherit;font-weight:500;border:1px solid #cfd8e1;background:#fff;border-radius:8px;padding:7px 12px;margin-right:10px;cursor:pointer}
 @media(max-width:760px){.main-content .student-row:not(.mark-row){flex-wrap:wrap}}
+
+@media(min-width:761px){.in-lesson .ls-bar{position:sticky;bottom:0;z-index:5;background:#f7f4ee;padding:14px 0;margin-bottom:-14px}}

@@ -71,10 +71,12 @@ if(form){
    if(form.dataset.offer)notes.push('Offer: '+form.dataset.offer);
    if(v.package)notes.push('Plan: '+v.package);
    if(v.phone.trim())notes.push('Phone or WhatsApp: '+v.phone.trim());
+   if(v.when)notes.push('Best time for a call: '+v.when+' (UK time)');
+   if(!/^\/(index\.html)?$/.test(location.pathname))notes.push('Sent from: '+location.pathname);
    if(v.discovery)notes.push('Found us via: '+v.discovery);
    if(cur!=='gbp')notes.push('Prices shown in: '+cur.toUpperCase());
    if(!form.dataset.plain&&(d.name||d.tried))notes.push('Their design: '+[d.name,d.colour,d.layout&&d.layout+' layout',d.mode==='solo'?'one teacher':d.mode==='team'?'a team':'',d.features&&d.features.length&&'features: '+d.features.join(', ')].filter(Boolean).join(', '));
-   delete v.package;delete v.phone;delete v.discovery;
+   delete v.package;delete v.phone;delete v.when;delete v.discovery;
    v.message=notes.join('\n')+'\n\n'+(v.message.trim()||'(No message added.)');
    const details=JSON.stringify(v);if(details!==last){key=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));last=details}
    v.requestKey=key;v.elapsed=Math.floor((Date.now()-began)/1000);
