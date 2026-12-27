@@ -68,6 +68,8 @@ if(form){
  form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled||!form.reportValidity())return;
   button.disabled=true;button.textContent='Sending…';status.className='';status.textContent='';
   try{const v=Object.fromEntries(new FormData(form)),d=read(),notes=[];
+   /* The spam trap has a name browsers never fill in by themselves; the server knows it as "website". */
+   v.website=v.leave_empty||'';delete v.leave_empty;
    if(form.dataset.offer)notes.push('Offer: '+form.dataset.offer);
    if(v.package)notes.push('Plan: '+v.package);
    if(v.phone.trim())notes.push('Phone or WhatsApp: '+v.phone.trim());
