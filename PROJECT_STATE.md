@@ -30,6 +30,7 @@ Use this section for a public-safe task being handed between maintainers. At set
 - 24 Dec 2026 (late evening): a 47-second silent film of a working portal (made-up people) added to index.html, madrasa-management-software.html and demo-guide.html: assets/real-portal.mp4 and an upright phone version, loaded only when pressed. Play checked at 390 px and 1440 px. The Qur'an teacher page now says homework is set for the whole class, matching what was built.
 
 - 28 Dec 2026: clients/haafiz/ (unlisted, noindex) is a branded page for one prospect, Haafiz Academy. It links into their sample portal on Gibbon at portal.madrasadesk.co.uk/haafiz/, built with the private portal kit (made-up pupils, resets itself hourly). The earlier browser-only demo was replaced by the Gibbon portal. clients/HAAFIZ/, demo/haafiz/ and demo/HAAFIZ/ redirect to clients/haafiz/. Not linked from any page and not in the sitemap; keep it that way. Future per-prospect pages go in clients/<name>/.
+- 28 Dec 2026: all 27 public pages checked at 320, 390, sideways, 1024 and 1920 px and at 200% text, plus every role and screen of the sample portal at six widths. Public pages clean. Portal: names and marks stay whole at 320 px, top buttons clear the edge, and a parent opening My child now sees that child's name instead of 'your learning'. portal.css and portal.js v=20261228a. Branch fix/sample-portal-small-phones.
 
 Keep this entry short. Fetch the latest remote branch and resolve any work in progress before starting a parallel edit.
 
