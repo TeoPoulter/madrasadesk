@@ -61,7 +61,7 @@ function me(){if(!U)return null;if(U.role==='teacher')return teacher(U.id);if(U.
 function myClasses(){return U&&U.role==='teacher'?D.classes.filter(c=>c.teacher===U.id):D.classes}
 function render(){
  const app=$('#app');
- if(!U||!me()){U=null;saveUser();app.innerHTML=viewLogin();document.title='Haafiz Academy portal (demo)';return}
+ if(!U||!me()){U=null;saveUser();app.innerHTML=viewLogin();document.title='Haafiz Academy portal';return}
  const r=route();
  let nav=NAV[U.role];
  if(U.role==='teacher'&&!myClasses().some(c=>c.prog==='hifz'))nav=nav.filter(n=>n[0]!=='hifz');
@@ -73,7 +73,7 @@ function render(){
  <nav class="tabs" aria-label="Sections">${nav.map(n=>`<a href="#/${n[0]}" class="${n[0]===active?'on':''}" ${n[0]===active?'aria-current="page"':''}>${esc(n[1])}</a>`).join('')}</nav>
  <main id="main" tabindex="-1">${view(r)}</main>`;
  const t=$('.tabs .on');if(t)t.scrollIntoView({block:'nearest',inline:'center'});
- document.title=($('#main h1')?.textContent||'Portal')+' · Haafiz Academy (demo)';
+ document.title=($('#main h1')?.textContent||'Portal')+' · Haafiz Academy portal';
 }
 function view(r){
  const role=U.role,v=r.view;
@@ -82,13 +82,13 @@ function view(r){
  const map={home:role==='office'?oHome:tHome,pupils:oPupils,mypupils:tPupils,pupil:vPupil,programmes:oProgrammes,programme:oProgrammes,class:vClass,registers:vRegisters,register:vRegister,lessons:vLessons,hifz:vHifz,fees:oFees,family:vFamily,staff:oStaff};
  if(role==='teacher'&&['pupils','programmes','fees','family','staff'].includes(v))return tHome(r);
  return(map[v]||map.home)(r);
- }catch(e){console.error(e);return`<div class="card"><h1>Something went wrong</h1><p>${esc(e.message)}</p><button class="btn" data-act="reset-ask">Reset the demo</button></div>`}
+ }catch(e){console.error(e);return`<div class="card"><h1>Something went wrong</h1><p>${esc(e.message)}</p><button class="btn" data-act="reset-ask">Reset the sample data</button></div>`}
 }
 
 /* ---------- login ---------- */
 function viewLogin(){
  return`<div class="login"><img class="login-logo" src="logo.png" alt="Haafiz Academy, Solapur" width="148" height="148"><h1>Haafiz Academy portal</h1>
- <p class="lede">A working demo set up for Haafiz Academy, with sample pupils. Choose who to sign in as.</p>
+ <p class="lede">Your portal, set up with sample pupils so you can try it. Choose who to sign in as.</p>
  <div class="login-grid">
  <button class="login-card" data-act="login" data-role="office"><b>Office</b><span>Pupils, programmes, classes, registers, fees and records</span></button>
  <div class="login-card"><b>Teacher</b><span>Take the register, set lessons and daily practice, record Hifz</span><select id="pick-teacher" aria-label="Choose a teacher">${D.teachers.map(t=>`<option value="${t.id}">${esc(t.name)} · ${esc(t.role)}</option>`).join('')}</select><button class="btn" data-act="login" data-role="teacher">Sign in as this teacher</button></div>
@@ -200,7 +200,7 @@ function vLessons(r){
 }
 function vHifz(){
  const cs=myClasses().filter(c=>c.prog==='hifz');
- return`<div class="head"><h1>Hifz records</h1><span class="pill info">Tailored plan feature</span></div>
+ return`<div class="head"><h1>Hifz records</h1></div>
  <p class="muted">Sabaq, sabqi and manzil for every pupil, every day. Parents see their own child’s record.</p>
  ${cs.map(c=>`<section class="card"><h2>${esc(c.name)} <span class="count">${esc(teacher(c.teacher).name)}</span></h2>${inClass(c.id).map(s=>{const recs=(D.hifz[s.id]||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));const l=recs[0];const todayDone=l&&l.date===TODAY;
  return`<div class="row tight"><a class="grow plain" href="#/pupil/${s.id}"><b>${esc(name(s))}</b><span>${l?'Sabaq '+esc(l.sabaq)+' · '+esc(fmt(l.date)):'No record yet'}</span></a>${l?`<span class="pill ${l.grade==='Excellent'?'ok':l.grade==='Good'?'info':'warn'}">${esc(l.grade)}</span>`:''}<button class="btn small ${todayDone?'ghost':''}" data-act="hifz-new" data-id="${s.id}">${todayDone?'Edit today':'Record today'}</button></div>`}).join('')}</section>`).join('')||'<p class="muted">You don’t teach a Hifz class.</p>'}`;
@@ -339,7 +339,7 @@ document.addEventListener('click',e=>{
   D.attendance[d]=D.attendance[d]||{};D.attendance[d][c]=Object.assign({},dft);save();window.__draft=null;go('registers');toast('Register saved. Parents can see it now.');break}
  case'kid':U.child=b.dataset.id;saveUser();render();break;
  case'p-done':{const l=D.lessons.find(x=>x.id===b.dataset.id),s=kid();if(l.done[s.id])delete l.done[s.id];else l.done[s.id]=true;save();keepScroll(render);toast(l.done[s.id]?'Marked as done. The teacher can see it.':'Unmarked');break}
- case'reset-ask':modal(`<h2>Reset the demo?</h2><p>This puts the sample pupils, registers, lessons, Hifz records and fees back as they started, on this device.</p><div class="dlg-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn danger" data-act="reset">Reset</button></div>`);break;
+ case'reset-ask':modal(`<h2>Reset the sample data?</h2><p>This puts the sample pupils, registers, lessons, Hifz records and fees back as they started, on this device.</p><div class="dlg-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn danger" data-act="reset">Reset</button></div>`);break;
  case'reset':store.del(KEY);D=load();closeModal();U=null;saveUser();location.hash='';render();toast('Demo reset');break;
  }
 });
