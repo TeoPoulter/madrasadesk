@@ -88,3 +88,6 @@ body[data-style=classic] .role-strip button{background:#ffffff26;color:var(--on-
 @media(max-width:760px){.main-content .student-row:not(.mark-row){flex-wrap:wrap}}
 
 @media(min-width:761px){.in-lesson .ls-bar{position:sticky;bottom:0;z-index:5;background:#f7f4ee;padding:14px 0;margin-bottom:-14px}}
+.sidebar small{font-size:12px;letter-spacing:.06em}
+/* The smallest phones: names and marks stay whole, and the top buttons clear the edge. */
+@media(max-width:350px){.studio-bar{padding:8px 10px;gap:6px}body:not(.in-lesson) .studio-bar button,body:not(.in-lesson) .studio-bar .primary{padding:8px}.mark-row{gap:8px}.marks{gap:4px}.marks button{width:40px}.stats .stat{padding:12px 6px}.stats .stat strong{font-size:17px;overflow-wrap:normal}.stats .stat span{font-size:13px!important;letter-spacing:-.01em}.card .stats{grid-template-columns:1fr 1fr}}
