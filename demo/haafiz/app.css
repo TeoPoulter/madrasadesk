@@ -123,8 +123,8 @@ table.fees td a{text-decoration:none;color:inherit}
 .login{max-width:900px;margin:0 auto;text-align:center;padding:24px 0}
 .login-logo{border-radius:50%;box-shadow:0 0 0 3px var(--gold),var(--sh);background:#fff;width:132px;height:132px}
 .lede{color:var(--mut);max-width:560px;margin:0 auto 18px}
-.login-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;text-align:left;margin:18px 0}
-.login-card{appearance:none;font-family:inherit;font-size:inherit;line-height:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;text-align:left;cursor:default}
+.login-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;text-align:left;margin:18px 0}
+.login-card{appearance:none;box-sizing:border-box;width:100%;min-width:0;font-family:inherit;font-size:inherit;line-height:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;text-align:left;cursor:default}
 button.login-card{cursor:pointer;border-top:4px solid var(--g)}
 .login-card:not(button){border-top:4px solid var(--gold)}
 button.login-card:hover{border-color:var(--g)}
