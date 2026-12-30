@@ -88,3 +88,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - New tool: madrasah-fee-calculator.html (monthly fee per child from teachers' hours and pay, rent and other costs, with sibling discount and unpaid share; £, $, ₹, Rs, €). WebApplication and FAQPage data. Links to madrasa-fee-records.html. In footers, templates page and sitemap. Checked at 390 and 1440.
 - Internal links to the new tools added on hifz-tracker, hifz-class-records, madrasa-fee-records and how-to-start-a-madrasah (one line above each closing call to action).
 - Internal links to the new tools: hifz-tracker and how-to-start-a-madrasah (a line above the closing call to action), hifz-class-records and madrasa-fee-records (in "You might also need").
+- README.md added (public repo page now describes the site and links the free tools; repo homepage/topics could not be set from here).
