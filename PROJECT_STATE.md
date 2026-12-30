@@ -93,3 +93,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - clients/ayahlink: call banner added (Saturday 2 January, 6:00 pm Pakistan / 1:00 pm UK, Google Meet link), matching the Haafiz page. Checked at 390 and 1440.
 - New tool: manzil-revision-planner.html (shares memorised juz over a revision cycle by pages or whole juz; printable plan with the Bismillah). WebApplication and FAQPage data; in footers, templates page and sitemap. Checked at 390 and 1440 and as a one-page print.
 - New search page: madrasah-software-singapore.html (mosque weekend and weekday classes, fees with bank/PayNow details; built by /home/claude/seo/sg.py). In sitemap and footers. Checked at 390 and 1440.
+- New tool: madrasah-timetable-maker.html (classes typed one per line become a weekly timetable by day and time; printable with the Bismillah; input escaped). WebApplication and FAQPage data; in footers, templates page and sitemap. Checked at 390 and 1440.
