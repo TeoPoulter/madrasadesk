@@ -98,3 +98,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - New search pages: tahfiz-school-software-malaysia.html and madrasa-software-bangladesh.html (mybd.py from the Canada/Australia template); in footers and sitemap. Checked 390/1440, JSON-LD valid.
 - New tool: qaidah-progress-chart.html (pupils x lessons tick chart for any Qaidah, A4 landscape one page). In footers, templates page, sitemap. Checked 390/1440.
 - New guide: how-to-run-a-hifz-class.html (session plan, sabaq/sabqi/manzil balance, daily records, parents; links to the Hifz tools). In footers, templates page, sitemap and related lists.
+- New guide: how-to-teach-qaidah.html (grouping, lesson pattern, hearing each child, moving on, records, parents). In footers, templates page, sitemap; linked from the Qaidah chart.
