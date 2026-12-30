@@ -83,3 +83,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 
 ## 30 Dec 2026 (evening)
 - New free tool: hifz-calculator.html (how long Hifz will take at a given daily amount, with weeks off and a likely finish month; 15-line or 13-line mushaf). WebApplication and FAQPage structured data. Linked from every footer's "Free guides and templates" list and from free-madrasa-templates.html; in the sitemap. Checked locally at 320, 390 and 1440: no sideways scrolling, no console errors, results update as inputs change.
+- New guide: madrasah-ramadan-timetable.html (expected Ramadan 2027 dates, ways to adjust classes, a fill-in timetable that prints on one A4 page with the Bismillah, and a parents' message to copy). Article and FAQPage structured data. In the sitemap, every footer's free guides list and free-madrasa-templates.html. Checked at 390 and 1440 (no sideways scrolling, no console errors) and as a print PDF (one page).
