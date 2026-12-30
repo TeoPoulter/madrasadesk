@@ -100,3 +100,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - New guide: how-to-run-a-hifz-class.html (session plan, sabaq/sabqi/manzil balance, daily records, parents; links to the Hifz tools). In footers, templates page, sitemap and related lists.
 - New guide: how-to-teach-qaidah.html (grouping, lesson pattern, hearing each child, moving on, records, parents). In footers, templates page, sitemap; linked from the Qaidah chart.
 - New tool: juz-amma-chart.html (37 surahs An-Naba to An-Nas with Arabic names, either order, memorised and revised boxes, one A4 page per pupil). In footers, templates page, sitemap. Checked 390/1440; 3 names print 3 pages.
+- New templates page: madrasah-parent-letters.html (7 copyable parent messages). In footers, templates page, sitemap. Checked 390/1440.
