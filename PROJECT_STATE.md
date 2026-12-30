@@ -91,3 +91,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - README.md added (public repo page now describes the site and links the free tools; repo homepage/topics could not be set from here).
 - New search pages: madrasah-software-south-africa.html and islamiyya-school-software-nigeria.html (same template as India/Pakistan, built by /home/claude/seo/africa.py outside the repo). In the sitemap and every footer's "For your setting" list. Checked at 390 and 1440, structured data parses, internal links resolve.
 - clients/ayahlink: call banner added (Saturday 2 January, 6:00 pm Pakistan / 1:00 pm UK, Google Meet link), matching the Haafiz page. Checked at 390 and 1440.
+- New tool: manzil-revision-planner.html (shares memorised juz over a revision cycle by pages or whole juz; printable plan with the Bismillah). WebApplication and FAQPage data; in footers, templates page and sitemap. Checked at 390 and 1440 and as a one-page print.
