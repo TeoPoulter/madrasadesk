@@ -80,3 +80,6 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - clients/haafiz: the fee card links to the new At a glance page in the portal (kept the 3-by-3 grid).
 - Share page: three feature reels added to md › Reels (Who has paid this month, Hifz records, WhatsApp fee reminders), all Unreviewed. Footage from the local made-up Noor Academy sample, not from a prospect's portal.
 - madrasadesk-source main is behind this repo for the site pages (26 pages differ). Not mirrored tonight.
+
+## 30 Dec 2026 (evening)
+- New free tool: hifz-calculator.html (how long Hifz will take at a given daily amount, with weeks off and a likely finish month; 15-line or 13-line mushaf). WebApplication and FAQPage structured data. Linked from every footer's "Free guides and templates" list and from free-madrasa-templates.html; in the sitemap. Checked locally at 320, 390 and 1440: no sideways scrolling, no console errors, results update as inputs change.
