@@ -103,3 +103,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - New templates page: madrasah-parent-letters.html (7 copyable parent messages). In footers, templates page, sitemap. Checked 390/1440.
 - New page: madrasa-app.html (parents and teachers on any phone, nothing to install). In footers (For your setting) and sitemap. Checked 390/1440.
 - 31 Dec 2026: Added madrasah-lesson-plan.html (free weekly lesson plan maker, one line per lesson, A4 landscape print plus blank version); linked from every footer, free templates page, Qaidah guide; sitemap updated. Checked 390/1440, no overflow, names escaped, 1-page print.
+- 31 Dec 2026: Added madrasah-teacher-job-description.html (guide: copyable job description, person spec, safer recruitment, interview questions, trial lesson); footer link 'Hiring a teacher' on all pages, card on free templates page, sitemap. Checked 390/1440.
