@@ -1,0 +1,48 @@
+/* Shared by the free makers. Everything stays in this browser: nothing is sent anywhere. */
+var Maker=(function(){'use strict';
+var P='md_maker_'+location.pathname.split('/').pop().replace('.html',''),CL='md_class_list';
+var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}},put=function(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del=function(k){try{localStorage.removeItem(k)}catch(e){}};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+/* A row of boxes for each class or lesson, kept as JSON in a hidden field. */
+function rows(box,field,cols,word,blank,change){
+ var read=function(){try{var a=JSON.parse(field.value);return Array.isArray(a)?a:[]}catch(e){return []}};
+ var write=function(a){field.value=JSON.stringify(a);field.dispatchEvent(new Event('change',{bubbles:true}));change(a)};
+ function draw(){var a=read();box.innerHTML='<div class="mk-rows">'+a.map(function(r,i){var n=esc(r[cols[0].k]&&typeof r[cols[0].k]==='string'&&r[cols[0].k]||word+' '+(i+1));
+  return '<div class="mk-row" role="group" aria-label="'+esc(word)+' '+(i+1)+'">'+cols.map(function(c){var id=c.k+'-'+i,v=r[c.k];
+   if(c.t==='days')return '<fieldset class="full"><legend>'+c.l+'</legend><div class="mk-days">'+DAYS.map(function(d){return '<button type="button" data-i="'+i+'" data-day="'+d+'" aria-pressed="'+((v||[]).indexOf(d)>=0)+'">'+d+'</button>'}).join('')+'</div></fieldset>';
+   return '<div class="'+(c.w||'')+'"><label for="'+id+'">'+c.l+'</label><input id="'+id+'" data-i="'+i+'" data-k="'+c.k+'" type="'+(c.t||'text')+'" value="'+esc(v)+'" placeholder="'+esc(c.p||'')+'" autocomplete="off"></div>'}).join('')+
+  '<div class="full"><button type="button" class="mk-del" data-i="'+i+'">Remove '+n+'</button></div></div>'}).join('')+'</div><button type="button" class="mk-add">+ Add a '+esc(word.toLowerCase())+'</button>'}
+ box.addEventListener('input',function(e){var t=e.target;if(!t.dataset.k)return;var a=read();a[+t.dataset.i][t.dataset.k]=t.value;write(a)});
+ box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=read();
+  if(b.dataset.day){var r=a[+b.dataset.i],l=r.days||[],k=l.indexOf(b.dataset.day);k<0?l.push(b.dataset.day):l.splice(k,1);r.days=l;b.setAttribute('aria-pressed',k<0);write(a)}
+  else if(b.className==='mk-del'){a.splice(+b.dataset.i,1);write(a);draw();box.querySelector('.mk-add').focus()}
+  else if(b.className==='mk-add'){a.push(blank(a[a.length-1]||{}));write(a);draw();var f=box.querySelectorAll('.mk-row');f=f[f.length-1].querySelector('input,button');f.focus()}});
+ field.addEventListener('mk-load',function(){draw();change(read())});
+ draw();change(read())}
+/* Rows stretch to fill the sheet, and the letters get bigger when there are fewer of them. */
+function fit(){document.querySelectorAll('.sheet').forEach(function(s){var land=/landscape/.test(s.dataset.page||''),n=s.querySelectorAll('table:not(.tg) tbody tr').length,room=land?(s.classList.contains('qg')?104:118):212;if(!n)return;
+ var most=land?20:20,h=Math.max(5.9,Math.min(most,room/n));s.style.setProperty('--ph',h+'mm');s.style.setProperty('--pf',(h>=11?14:h>=8.5?12.5:11)+'pt')})}
+addEventListener('beforeprint',fit);
+document.addEventListener('DOMContentLoaded',function(){var form=document.querySelector('form.calc');if(!form)return;
+ var els=[].slice.call(form.querySelectorAll('input[id],select[id],textarea[id]')).filter(function(e){return e.type!=='file'&&!e.dataset.k});
+ var first={};els.forEach(function(e){first[e.id]=e.value});
+ var tell=function(e){['input','change'].forEach(function(n){e.dispatchEvent(new Event(n,{bubbles:true}))});e.dispatchEvent(new Event('mk-load'))};
+ var names=form.querySelector('#names,#pp'),note=document.createElement('p');note.className='mk-saved';note.hidden=true;
+ note.innerHTML='<span></span><button type="button" class="mk-clear">Clear and start again</button>';form.after(note);
+ var say=function(t){note.hidden=false;note.firstChild.textContent=t};
+ var busy=true,saved=null;try{saved=JSON.parse(get(P)||'null')}catch(e){}
+ if(saved){els.forEach(function(e){if(typeof saved[e.id]==='string')e.value=saved[e.id]});els.forEach(tell);say('Your last entries are back. They are saved on this device only.')}
+ var cls=get(CL);
+ if(names&&cls&&!saved&&cls!==names.value){var u=document.createElement('button');u.type='button';u.className='mk-add';u.textContent='Use my class list ('+cls.split('\n').length+' names)';u.onclick=function(){names.value=cls;tell(names);u.remove()};names.after(u)}
+ busy=false;
+ var keep=function(e){if(busy||!e.isTrusted&&e.target.type!=='hidden')return;var v={};els.forEach(function(x){v[x.id]=x.value});if(put(P,JSON.stringify(v)))say('Saved on this device only.');
+  if(names&&e.target===names){var l=names.value.split('\n').map(function(x){return x.trim()}).filter(Boolean);if(l.length>1)put(CL,l.join('\n'))}};
+ form.addEventListener('input',keep);form.addEventListener('change',keep);
+ note.querySelector('button').onclick=function(){busy=true;del(P);if(names)del(CL);els.forEach(function(e){e.value=first[e.id]});els.forEach(tell);busy=false;note.hidden=true};
+ var pr=document.getElementById('pr'),sheet=document.querySelector('.sheet,.certs,.sheets');
+ if(pr&&sheet){var bar=document.createElement('div');bar.className='mk-bar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Your sheet');bar.innerHTML='<button type="button">See it</button><button type="button" class="go">Print or save as PDF</button>';
+  bar.firstChild.onclick=function(){sheet.scrollIntoView({block:'start',behavior:'smooth'})};bar.lastChild.onclick=function(){pr.click()};document.body.append(bar);document.body.classList.add('has-mk');
+  if('IntersectionObserver' in window){var seen={};var io=new IntersectionObserver(function(l){l.forEach(function(x){seen[x.target.tagName]=x.isIntersecting});bar.hidden=!!seen.FOOTER||!!seen.ASIDE});var f=document.querySelector('footer'),a=document.querySelector('aside.end');if(f)io.observe(f);if(a)io.observe(a)}}
+});
+return {rows:rows,esc:esc,DAYS:DAYS,fit:fit}})();
