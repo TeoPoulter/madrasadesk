@@ -92,3 +92,5 @@ body[data-style=classic] .role-strip button{background:#ffffff26;color:var(--on-
 /* The smallest phones: names and marks stay whole, and the top buttons clear the edge. */
 @media(max-width:350px){.studio-bar{padding:8px 10px;gap:6px}body:not(.in-lesson) .studio-bar button,body:not(.in-lesson) .studio-bar .primary{padding:8px}.mark-row{gap:8px}.marks{gap:4px}.marks button{width:40px}.stats .stat{padding:12px 6px}.stats .stat strong{font-size:17px;overflow-wrap:normal}.stats .stat span{font-size:13px!important;letter-spacing:-.01em}}
 @media(max-width:400px){.card .stats{grid-template-columns:1fr 1fr}}
+
+.marks.wide button{width:auto;padding:0 14px}.student-row strong small{font-size:14px;color:#526477;margin-top:2px}.fold{border-top:1px solid #e8edf2}.fold summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:48px}.main-content .student-row:not(.mark-row) .pill{white-space:normal}
