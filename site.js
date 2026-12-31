@@ -11,6 +11,10 @@ if(h&&b){const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expande
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.classList.contains('open')){set(false);b.focus()}});
  document.addEventListener('click',e=>{if(!h.contains(e.target))set(false)});}
 
+/* Who it's for */
+const fb=$('.for-b');if(fb){const show=o=>fb.setAttribute('aria-expanded',o);fb.onclick=()=>show(fb.getAttribute('aria-expanded')!=='true');
+ document.addEventListener('click',e=>{if(!e.target.closest('.for'))show(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fb.getAttribute('aria-expanded')==='true'){show(false);fb.focus()}})}
+
 /* The visitor's design: kept in this tab only, shared with the sample lesson and offered with the enquiry. */
 const KEY='md_design';
 const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))||{}}catch(e){return {}}};
