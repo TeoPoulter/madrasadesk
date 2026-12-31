@@ -17,7 +17,7 @@ function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'
 function go(){var rows=blank?[['','','',''],['','','',''],['','','',''],['','','',''],['','','',''],['','','','']]:$('rows').value.split(/\n/).map(function(l){var p=l.split(',').map(function(x){return x.trim()});return [p[0]||'',p[1]||'',p[2]||'',p.slice(3).join(', ')]}).filter(function(r){return r.join('')});
 $('s-t').textContent=($('nm').value.trim()||'Our madrasah')+': lesson plan';
 $('s-sub').textContent=blank?'Class: ____________   Teacher: ____________   Week: ____________':[$('cl').value.trim(),$('te').value.trim(),$('wk').value.trim()].filter(Boolean).join(' · ');
-var out='<div class="tscroll"><table class="lp"><thead><tr><th>Day</th><th>What we’ll learn</th><th>How</th><th>Homework</th><th>Done</th></tr></thead><tbody>'+rows.map(function(r){return '<tr'+(blank?' class="bk"':'')+'><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td class="tick"><span></span></td></tr>'}).join('')+'</tbody></table></div>';
+var out='<div class="tscroll" tabindex="0" role="region" aria-label="Lesson plan preview"><table class="lp"><thead><tr><th>Day</th><th>What we’ll learn</th><th>How</th><th>Homework</th><th>Done</th></tr></thead><tbody>'+rows.map(function(r){return '<tr'+(blank?' class="bk"':'')+'><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td class="tick"><span></span></td></tr>'}).join('')+'</tbody></table></div>';
 var nt=blank?'':$('nt').value.trim();out+='<p class="nts"><strong>Notes:</strong> '+(nt?esc(nt):'')+'</p>';
 $('s-body').innerHTML=rows.length?out:'<p>Add a lesson to see the plan.</p>'}
 ['nm','cl','te','wk','rows','nt'].forEach(function(i){$(i).addEventListener('input',go)});
