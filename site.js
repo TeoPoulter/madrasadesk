@@ -73,7 +73,7 @@ if(form){
    if(form.dataset.offer)notes.push('Offer: '+form.dataset.offer);
    if(v.package)notes.push('Plan: '+v.package);
    if(v.phone.trim())notes.push('Phone or WhatsApp: '+v.phone.trim());
-   if(v.when)notes.push('Best time for a call: '+v.when+' (UK time)');
+   if(v.when)notes.push('Best time for a call: '+v.when+(/local time/.test(v.when)?'':' (UK time)'));
    if(!/^\/(index\.html)?$/.test(location.pathname))notes.push('Sent from: '+location.pathname);
    if(v.discovery)notes.push('Found us via: '+v.discovery);
    if(cur!=='gbp')notes.push('Prices shown in: '+cur.toUpperCase());
@@ -91,7 +91,7 @@ if(form){
    ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply by email to agree a time for your walkthrough. If you don’t see it, please check your junk folder.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>.</p><p class="receipt"></p>';
    $('.receipt',ok).textContent='Your reference: '+r.reference;
    form.replaceChildren(ok);ok.focus({preventScroll:true});ok.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
-  }catch(err){status.className='error';status.textContent=err.shown?err.message:UNSURE;button.disabled=false;button.textContent='Request a demo';status.focus()}
+  }catch(err){status.className='error';status.textContent=err.shown?err.message:UNSURE;button.disabled=false;button.textContent='Ask for a call';status.focus()}
  });
 }
 /* The film loads only when asked for; phones get the upright one. Without this script the link opens the film. */
