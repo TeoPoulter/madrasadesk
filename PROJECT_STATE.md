@@ -87,7 +87,7 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 - Internal links to the new tools: hifz-tracker and how-to-start-a-madrasah (a line above the closing call to action), hifz-class-records and madrasa-fee-records (in "You might also need").
 - README.md added (public repo page now describes the site and links the free tools; repo homepage/topics could not be set from here).
 - New search pages: madrasah-software-south-africa.html and islamiyya-school-software-nigeria.html (same template as India/Pakistan, built by /home/claude/seo/africa.py outside the repo). In the sitemap and every footer's "For your setting" list. Checked at 390 and 1440, structured data parses, internal links resolve.
-- clients/ayahlink: call banner added (Saturday 2 January, 6:00 pm Pakistan / 1:00 pm UK, Google Meet link), matching the Haafiz page. Checked at 390 and 1440.
+- Prospect page: call banner added. Checked at 390 and 1440.
 - New tool: manzil-revision-planner.html (shares memorised juz over a revision cycle by pages or whole juz; printable plan with the Bismillah). WebApplication and FAQPage data; in footers, templates page and sitemap. Checked at 390 and 1440 and as a one-page print.
 - New search page: madrasah-software-singapore.html (mosque weekend and weekday classes, fees with bank/PayNow details; built by /home/claude/seo/sg.py). In sitemap and footers. Checked at 390 and 1440.
 - New tool: madrasah-timetable-maker.html (classes typed one per line become a weekly timetable by day and time; printable with the Bismillah; input escaped). WebApplication and FAQPage data; in footers, templates page and sitemap. Checked at 390 and 1440.
