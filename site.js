@@ -11,6 +11,13 @@ if(h&&b){const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expande
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.classList.contains('open')){set(false);b.focus()}});
  document.addEventListener('click',e=>{if(!h.contains(e.target))set(false)});}
 
+/* Long lists are open on wide screens and folded on phones. Without this script everything simply shows. */
+const mobs=$$('details.mob'),narrow=matchMedia('(max-width:620px)');
+if(mobs.length){const set=()=>mobs.forEach(d=>d.open=!narrow.matches);set();narrow.addEventListener('change',set);
+ addEventListener('beforeprint',()=>mobs.forEach(d=>d.open=true));addEventListener('afterprint',set);
+ const jump=()=>{let t;try{t=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)))}catch(e){}if(t){const m=t.closest('details.mob');if(m)m.open=true;t.scrollIntoView()}};
+ if(narrow.matches)jump()}
+
 /* Who it's for */
 const fb=$('.for-b');if(fb){const show=o=>fb.setAttribute('aria-expanded',o);fb.onclick=()=>show(fb.getAttribute('aria-expanded')!=='true');
  document.addEventListener('click',e=>{if(!e.target.closest('.for'))show(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fb.getAttribute('aria-expanded')==='true'){show(false);fb.focus()}})}

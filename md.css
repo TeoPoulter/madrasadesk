@@ -169,5 +169,45 @@ body{font-size:17px}.wrap{width:calc(100% - 36px)}.brand{font-size:18px;gap:6px}
 .price-line{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:26px 0 0;font-size:18px}.price-line b{font-family:Outfit,sans-serif;font-size:22px}
 @media(max-width:620px){.duo .b{display:none}.lesson>div:nth-child(2) .scr{display:none}.lesson{gap:26px}}
 .mini{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;align-items:center;margin:18px 0 10px}@media(max-width:700px){.mini{grid-template-columns:1fr;gap:18px}.mini .scr{max-width:360px}}
-@media(max-width:620px){.lesson>div:nth-child(1) .scr{display:none}.styles3 .lay.side{display:none}}
+@media(max-width:620px){.lesson>div:nth-child(1) .scr{display:none}}
 .header nav a,.for-b,.header .button{white-space:nowrap}@media(max-width:1060px) and (min-width:821px){.header nav{gap:16px;font-size:15px}.header .in{gap:14px}.header nav a[href="about.html"]{display:none}}
+/* lists that fold on phones only */
+.mob>summary{display:none}.ticks.first{margin-bottom:0}
+@media(max-width:620px){
+.mob>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;min-height:48px;padding:10px 0;font-weight:600;font-size:16px;line-height:1.35;color:var(--navy)}.mob>summary::-webkit-details-marker{display:none}.mob>summary:after{content:'';flex:none;width:9px;height:9px;margin-right:5px;border-right:2.5px solid var(--steel);border-bottom:2.5px solid var(--steel);transform:rotate(45deg) translate(-3px,-3px)}.mob[open]>summary:after{transform:rotate(225deg) translate(-3px,-3px)}
+.contact-form .opt{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:0 0 16px}.contact-form .opt[open]{padding-bottom:4px}.contact-form .f{margin-bottom:14px}
+.footer{padding:36px 0 28px}.footer .cols{gap:18px!important}.footer .mob>summary{font-weight:500;color:var(--slate)}
+.home .sec{padding:38px 0}.home .sec.tight{padding:32px 0}.home .sec-head{margin-bottom:16px}.home .sec-head h2{margin-bottom:8px}.home .eyebrow{margin-bottom:8px}
+.home .hero{padding:20px 0 34px}.home .hero .in{gap:22px}.home .duo .scr .row:nth-of-type(n+4){display:none}
+.home .lesson{gap:16px}.home .lesson>div>p{margin-bottom:10px}
+.home #who .grid3{gap:0;background:#fff;border:1px solid var(--line);border-radius:16px}.home #who .card{border:0;border-radius:0;background:none;padding:16px 18px}.home #who .card+.card{border-top:1px solid var(--line)}.home #who .card h3{font-size:19px;margin-bottom:4px}.home #who .card p{font-size:16px;line-height:1.5;margin-bottom:4px}.home #who br{display:none}.home #who .text-link{margin-right:16px}
+.home .plan{padding:18px 20px}.home .plan-grid{gap:14px}.home .plan .for{margin-bottom:10px}.home .plan .year{margin-bottom:10px;padding-bottom:10px}.home .plan .mob{margin-bottom:12px}.home .plan .big{font-size:38px}.home .plan .ticks{margin-bottom:0}.home .plan .ticks li{padding-top:5px;padding-bottom:5px}
+.home .yours{gap:24px}.home .yl li{padding:10px 0}.home .steps{gap:12px}.home .real{gap:16px}.home .watch picture,.home .watch img{display:block}.home .watch img{height:320px;object-fit:cover;object-position:top}
+.home .ba td,.home .ba th{padding:10px 9px;font-size:15px;line-height:1.35}
+.home .hadith{padding:30px 0!important}
+}
+@media(max-width:620px){
+.home{font-size:16px}.home .lead{font-size:17px;line-height:1.5}.home p{margin-bottom:10px}
+.home .sec{padding:32px 0}.home .sec.tight{padding:28px 0}.home main h2{font-size:27px}
+.home .duo .scr .row:nth-of-type(n+3){display:none}.home .scr-body{padding-bottom:12px}
+.home .lesson{gap:10px}.home .lesson>div>h3{font-size:19px;margin-bottom:2px}.home .lesson>div>p{margin-bottom:6px}
+.home .watch img{height:265px}.home .watch .button{bottom:12px}
+.home .plan .setup{font-size:15px;margin-top:8px}.home .plan h3{font-size:22px}.home .plan .big{font-size:34px}.home .plan .ticks li{font-size:15.5px;line-height:1.4}
+.home .note{padding:14px 16px;margin:16px 0 6px;font-size:15.5px;line-height:1.5}.home #pricing .small{margin-top:0!important}
+.home #pricing .actions{gap:0 18px}.home .steps li{padding-top:9px}.home .steps{gap:8px}
+.styles-d>summary{color:#fff}.home .styles-d>summary:after{border-color:#c3d0dd}.home .yours{gap:8px}.home .yl span{font-size:15.5px;line-height:1.45}
+.home #trust .ticks li{padding-top:4px;padding-bottom:4px}.home .faq{gap:10px}.home details.q summary{padding:11px 0;min-height:48px;font-size:17px}
+.home .contact-form{padding:18px 16px}.home .contact-form .f{margin-bottom:11px}.home .contact-form fieldset{margin-bottom:12px}
+.home .price-line{margin-top:12px;gap:2px 12px;font-size:16px}
+}
+@media(max-width:620px){
+.home .hero .actions{grid-template-columns:1fr 1.25fr;gap:10px}.home .hero .actions .button{padding-inline:8px}
+.home #yours .actions{flex-wrap:nowrap;gap:10px;margin-top:6px}.home #yours .actions .button{padding-inline:12px;flex:1;text-align:center}
+.home #who .text-link{display:inline-block;margin:0 14px 0 0;padding:6px 0;font-size:15.5px}.home #who .card{padding:14px 16px}
+.home .cap{margin:6px 0 10px;font-size:14px}.home #lesson .actions{margin-top:4px}.home #lesson .cap{margin-bottom:4px}
+.home #getting-started .cap{margin-top:14px;margin-bottom:0}.home .hadith{padding:24px 0!important}
+.home .contact>.contact-form{margin-bottom:14px}.home #enquire .small{margin-bottom:0}
+.footer .cols>div>p{margin-top:8px}.footer .cols{gap:12px!important}.footer li a{padding:6px 0}
+}
+@media(max-width:350px){.home .hero .actions{grid-template-columns:1fr}.home #yours .actions{flex-wrap:wrap}}
+@media(max-width:620px){.home .sec{padding:28px 0}.home .sec.tight{padding:26px 0}.home .hero{padding-bottom:24px}}
