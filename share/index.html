@@ -68,6 +68,19 @@ form{width:100%}
 .tab{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);color:var(--mute);font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px;transition:background .2s,color .2s,border-color .2s}
 .tab small{font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
 .tab[aria-selected=true]{background:var(--ivory);color:var(--night);border-color:var(--ivory)}
+/* brand categories (e.g. Furqan: Institute, Academy, Lessons, Iqra Qaidah) */
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 22px}
+@media(min-width:700px){.cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+.cat{position:relative;min-height:74px;padding:13px 44px 13px 15px;border-radius:18px;border:1.5px solid var(--line);background:rgba(19,40,63,.55);text-align:left;display:flex;flex-direction:column;justify-content:flex-start;gap:3px;transition:background .2s,color .2s,border-color .2s}
+.cat b{font-size:17px;font-weight:600;line-height:1.2;letter-spacing:-.005em}
+.cat span{font-size:13.5px;color:var(--mute);line-height:1.3}
+.cat small{position:absolute;right:13px;top:13px;font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.cat:hover{border-color:rgba(247,244,238,.4)}
+.cat[aria-current=true]{background:var(--ivory);color:var(--night);border-color:var(--ivory)}
+.cat[aria-current=true] span,.cat[aria-current=true] small{color:#3d5269}
+.catx{grid-column:1/-1;justify-self:start;height:36px;padding:0 14px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute);font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.catx small{font-size:12px;opacity:.75}
+.catx[aria-current=true]{border-style:solid;background:var(--panel);color:var(--ivory);border-color:rgba(247,244,238,.5)}
 main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
 .intro{color:var(--mute);font-size:16px;line-height:1.5;max-width:60ch;margin-bottom:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px 14px}
@@ -360,6 +373,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
   <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
  </header>
  <main>
+  <nav class="cats" id="cats" aria-label="Categories" hidden></nav>
   <p class="intro" id="intro"></p>
   <div class="flt" id="flt" role="group" aria-label="Show"></div>
   <div id="grid"></div>
@@ -467,7 +481,7 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();const v=pw.value.
  $('#go').style.opacity=.5;$('#msg').textContent='';
  try{const raw=await unwrap(v);KEY=await importKey(raw);if($('#keep').checked)store.set('mdk',ub64(raw));await open(true)}
  catch(err){$('#go').style.opacity=1;$('#gin').classList.remove('shake');void $('#gin').offsetWidth;$('#gin').classList.add('shake');lightMark(0);$('#msg').textContent='That password didn’t open the files. Check it and try again.';pw.select()}});
-async function open(animate){DATA=JSON.parse(new TextDecoder().decode(await getEnc('m')));buildLib();
+async function open(animate){DATA=JSON.parse(new TextDecoder().decode(await getEnc('m')));sortIn();buildLib();
  if(animate){lightMark(8,true);await new Promise(r=>setTimeout(r,650));$('#gate').classList.add('opening');await new Promise(r=>setTimeout(r,1100))}
  $('#gate').hidden=true;$('#lib').hidden=false;document.title='Shared files · Madrasa Desk';route()}
 (async()=>{const s=store.get('mdk');if(s){try{KEY=await importKey(b64(s));await open(false);return}catch(e){store.del('mdk')}}
@@ -477,12 +491,26 @@ $('#lockbtn').onclick=()=>{store.del('mdk');location.hash='';location.reload()};
 /* ---- library ---- */
 let cur='';const thumbs=new Map();
 function fmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function buildLib(){const tabs=$('#tabs');tabs.innerHTML='';$('#count').textContent='';$('#unrev').hidden=true;
- DATA.sections.forEach(s=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.dataset.id=s.id;b.innerHTML=`<span></span> <small>${DATA.items.filter(i=>i.s===s.id).length}</small>`;b.querySelector('span').textContent=s.name;b.onclick=()=>{location.hash=s.id};tabs.append(b)});AP.tab();Rv.init()}
+/* sections that share a brand (e.g. Furqan) sit under one top tab, with their categories shown as cards */
+const FQMAP={'Furqan Institute':['fq','Reels'],'Furqan Academy':['fa','Reels'],'Stories':['fa','Stories'],'Furqan lessons':['fl','Reels'],'Furqan Lessons':['fl','Reels'],'Lessons':['fl','Reels'],'For the team':['ft','For the team'],'Iqra Qaidah':['iq','Reels'],'Iqra Qaidah reels':['iq','Reels']};
+function sortIn(){const has=id=>DATA.sections.some(s=>s.id===id);if(!has('fa'))return;
+ DATA.items.forEach(it=>{if(it.s!=='fq')return;const m=FQMAP[it.g];if(m&&has(m[0])){it.s=m[0];it.g=m[1]}})}
+const secOf=id=>DATA.sections.find(s=>s.id===id);
+const brandOf=id=>{const s=secOf(id);return s&&s.brand||''};
+const nOf=id=>DATA.items.filter(i=>i.s===id).length;
+function buildLib(){const tabs=$('#tabs');tabs.innerHTML='';$('#count').textContent='';$('#unrev').hidden=true;const seen=new Set();
+ DATA.sections.forEach(s=>{if(s.brand&&seen.has(s.brand))return;const b=document.createElement('button');b.className='tab';b.role='tab';b.dataset.id=s.id;
+  let name=s.name,n=nOf(s.id);if(s.brand){seen.add(s.brand);b.dataset.brand=s.brand;name=s.brand;n=DATA.sections.filter(x=>x.brand===s.brand).reduce((a,x)=>a+nOf(x.id),0);
+   b.onclick=()=>{const l=store.get('mdtab-'+s.brand);location.hash=l&&brandOf(l)===s.brand?l:s.id}}else b.onclick=()=>{location.hash=s.id};
+  b.innerHTML=`<span></span> <small>${n}</small>`;b.querySelector('span').textContent=name;tabs.append(b)});AP.tab();Rv.init()}
+function cats(){const c=$('#cats'),br=brandOf(cur);c.innerHTML='';c.hidden=!br;if(!br)return;
+ DATA.sections.filter(s=>s.brand===br).forEach(s=>{const b=document.createElement('button');b.className=s.minor?'catx':'cat';b.setAttribute('aria-current',s.id===cur);
+  b.innerHTML=s.minor?'<span></span> <small></small>':'<b></b><span></span><small></small>';const t=b.querySelector(s.minor?'span':'b');t.textContent=s.name;
+  if(!s.minor)b.querySelector('span').textContent=s.sub||'';b.querySelector('small').textContent=nOf(s.id);b.onclick=()=>{location.hash=s.id};c.append(b)})}
 function route(){const h0=location.hash.slice(1).split('/')[0];
  if(AP.ready()&&(h0==='ap'||(!h0&&!cur&&store.get('mdtab')==='ap'))){if(!V.hidden)hide(true);cur='ap';store.set('mdtab','ap');AP.show();return}
  AP.hide();if(cur==='ap'){cur=DATA.sections[0].id;$('#grid').innerHTML=''}
- if(!cur){const l=store.get('mdtab');cur=DATA.sections.some(s=>s.id===l)?l:DATA.sections[0].id}const h=location.hash.slice(1).split('/');const hs=DATA.sections.find(s=>s.id===h[0]);const sec=hs?h[0]:cur;if(sec!==cur||!$('#grid').children.length){cur=sec;render()}store.set('mdtab',cur);
+ if(!cur){const l=store.get('mdtab');cur=DATA.sections.some(s=>s.id===l)?l:DATA.sections[0].id}const h=location.hash.slice(1).split('/');const hs=DATA.sections.find(s=>s.id===h[0]);let sec=hs?h[0]:cur;if(h[1]!==undefined&&DATA.items[+h[1]])sec=DATA.items[+h[1]].s;if(sec!==cur||!$('#grid').children.length){cur=sec;render()}store.set('mdtab',cur);if(brandOf(cur))store.set('mdtab-'+brandOf(cur),cur);
  if(h[1]!==undefined){const i=+h[1];if(DATA.items[i])show(i)}else if(!$('#view').hidden)hide(true)}
 addEventListener('hashchange',()=>DATA&&route());
 const STL={u:'Unreviewed',c:'Needs changes',a:'Approved',p:'Posted'},STC={u:'#d39b4a',c:'#e58a72',a:'#7fd3a1',p:'#7fa3c2'};
@@ -491,7 +519,7 @@ function filters(){const f=$('#flt'),l=DATA.items.filter(it=>it.s===cur&&it.t===
  f.innerHTML='';[['all','All'],...Object.entries(STL)].forEach(([k,t])=>{const b=document.createElement('button');b.setAttribute('aria-pressed',k===FLT);b.innerHTML=(k==='all'?'':`<i style="background:${STC[k]}"></i>`)+'<span></span> <small>'+n[k]+'</small>';b.querySelector('span').textContent=t;
   b.onclick=()=>{FLT=k;store.set('mdflt',k);render(true)};f.append(b)});f.hidden=!l.length}
 function badge(it){if(it.t!=='v')return'';const st=Rv.status(it.k),n=Rv.count(it.k);return `<span class="ub st-${st}">${STL[st]}</span>${n?`<span class="cc">${n}</span>`:''}`}
-function render(keep){const y=scrollY;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id===cur));
+function render(keep){const y=scrollY,br=brandOf(cur);document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id===cur||(!!br&&t.dataset.brand===br)));cats();
  const s=DATA.sections.find(x=>x.id===cur);$('#intro').textContent=s.intro;const g=$('#grid');g.innerHTML='';
  const groups=[];filters();DATA.items.forEach((it,i)=>{if(it.s!==cur)return;if(FLT!=='all'&&(it.t!=='v'||Rv.status(it.k)!==FLT))return;let gr=groups.find(x=>x.n===it.g);if(!gr)groups.push(gr={n:it.g,l:[]});gr.l.push(i)});
  groups.forEach(gr=>{const h=document.createElement('h2');h.className='gh';h.innerHTML='<span></span> <small>'+gr.l.length+'</small>';h.querySelector('span').textContent=gr.n||'';g.append(h);
@@ -720,7 +748,7 @@ const AP=(()=>{
  function tab(){if(!ready())return;prep();const b=document.createElement('button');b.className='tab ap';b.role='tab';b.dataset.id='ap';b.innerHTML='<span>Approve posts</span> <small></small>';b.onclick=()=>{location.hash='ap'};$('#tabs').append(b);count()}
 
  function show(){if(!ready())return false;if(!Q.length)prep();shown=true;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id==='ap'));
-  ['#intro','#flt','#grid','#unrev'].forEach(s=>$(s).hidden=true);const tb=document.querySelector('.tab.ap');tb&&tb.scrollIntoView({inline:'nearest',block:'nearest'});const A=$('#ap');A.hidden=false;
+  ['#cats','#intro','#flt','#grid','#unrev'].forEach(s=>$(s).hidden=true);const tb=document.querySelector('.tab.ap');tb&&tb.scrollIntoView({inline:'nearest',block:'nearest'});const A=$('#ap');A.hidden=false;
   if(!A.children.length)frame();if(pos>=Q.length||(st(Q[pos])&&!A.dataset.kept)){const n=Q.findIndex(p=>!st(p));pos=n<0?0:n}A.dataset.kept='';
   paintAll();scrollTo(0,0);return true}
  function hide(){if(!shown)return;shown=false;stopVid();$('#ap').hidden=true;$('#intro').hidden=$('#grid').hidden=false}
