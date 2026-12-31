@@ -154,3 +154,9 @@ body{font-size:17px}.wrap{width:calc(100% - 36px)}.brand{font-size:18px;gap:6px}
 @media (max-width:640px){.xlist li{grid-template-columns:1fr;gap:10px;padding:20px 18px}.xl-price{text-align:left}.xl-price b{white-space:normal}}
 .document ul.xlist{padding:0;margin:18px 0 34px}
 .document .xlist li{margin:0}
+
+/* 31 Dec 2026: form first on phones and tablets, before/after table, two-column ticks */
+.ticks.two{columns:2;column-gap:40px}.ticks.two li,.document .ticks.two li{break-inside:avoid;margin:0}
+.ba{border-radius:18px;overflow:hidden;border-collapse:separate;border-spacing:0;font-size:17px;margin:8px 0 22px}.ba th,.ba td{padding:18px 22px}.ba thead th{background:#eef1f3;font-size:15px;color:#4b5f73}.ba thead th:last-child{background:var(--navy);color:#fff}.ba td:nth-child(2){color:var(--slate)}.ba td:last-child{font-weight:600;color:var(--navy)}.ba tbody tr:last-child>*{border-bottom:0}
+@media(max-width:1000px){.contact{display:flex;flex-direction:column;gap:0;align-items:stretch}.contact>div{display:contents}.contact>div>*{order:2}.contact>div>.eyebrow,.contact>div>h2,.contact>div>.lead{order:0}.contact>.contact-form{order:1;margin:6px 0 34px}}
+@media(max-width:640px){.cmp .dup{display:none}.ticks.two{columns:1}.ba th,.ba td{padding:13px 11px;font-size:15.5px;overflow-wrap:normal}}
