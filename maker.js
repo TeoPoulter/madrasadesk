@@ -28,6 +28,7 @@ function rows(box,field,cols,word,blank,change){
  draw();change(read())}
 /* Rows stretch to fill the sheet, and the letters get bigger when there are fewer of them. */
 function fit(){document.querySelectorAll('.sheet').forEach(function(s){var land=/landscape/.test(s.dataset.page||''),n=s.querySelectorAll('table:not(.tg) tbody tr').length,room=land?(s.classList.contains('qg')?96:118):212;if(!n)return;
+ var extra=0;if(s.classList.contains('qg'))s.querySelectorAll('td.nm').forEach(function(d){extra+=(Math.ceil((d.textContent.length||1)/24)-1)*5});room-=extra;
  var most=land?20:20,h=Math.max(5.9,Math.min(most,room/n));s.style.setProperty('--ph',h+'mm');s.style.setProperty('--pf',(h>=11?14:h>=8.5?12.5:11)+'pt')})}
 addEventListener('beforeprint',fit);
 document.addEventListener('DOMContentLoaded',function(){var form=document.querySelector('form.calc');if(!form)return;
@@ -40,12 +41,18 @@ document.addEventListener('DOMContentLoaded',function(){var form=document.queryS
  var busy=true,saved=null;try{saved=JSON.parse(get(P)||'null')}catch(e){}
  if(saved){els.forEach(function(e){if(typeof saved[e.id]==='string')e.value=saved[e.id]});els.forEach(tell);say('Your last entries are back. They are saved on this device only.')}
  var cls=get(CL);
- if(names&&cls&&!saved&&cls!==names.value){var u=document.createElement('button');u.type='button';u.className='mk-add';u.textContent='Use my class list ('+cls.split('\n').length+' names)';u.onclick=function(){names.value=cls;tell(names);u.remove()};names.after(u)}
+ if(names&&cls&&!saved&&cls!==names.value){var u=document.createElement('button');u.type='button';u.className='mk-add';u.textContent='Use my class list ('+cls.split('\n').length+' names)';u.onclick=function(){names.value=cls;tell(names);keep({isTrusted:true,target:names});u.remove()};names.after(u)}
  busy=false;
  var keep=function(e){if(busy||!e.isTrusted&&e.target.type!=='hidden')return;var v={};els.forEach(function(x){v[x.id]=x.value});if(put(P,JSON.stringify(v)))say('Saved on this device only.');
   if(names&&e.target===names){var l=names.value.split('\n').map(function(x){return x.trim()}).filter(Boolean);if(l.length>1)put(CL,l.join('\n'))}};
  form.addEventListener('input',keep);form.addEventListener('change',keep);
  note.querySelector('button').onclick=function(){busy=true;del(P);if(names)del(CL);els.forEach(function(e){e.value=first[e.id]});els.forEach(tell);busy=false;note.hidden=true};
+ /* Nothing to print yet: say so, and go to the box that needs filling. */
+ var page=location.pathname.split('/').pop().replace('.html',''),need={'class-khatm-planner':['#names','Add your pupils first.',function(){return names.value.trim()}],'manzil-revision-planner':['#juz','Add the juz first.',function(){return document.querySelector('#s-body tr')}],'madrasah-timetable-maker':['','Add a class with its name and days first.',function(){return document.querySelector('.tb')}],'madrasah-lesson-plan':['','Add what you’ll teach first.',function(){return document.querySelector('#s-body tbody tr')}]}[page];
+ if(need)document.addEventListener('click',function(e){var b=e.target.closest('#pr,#prd');if(!b||need[2]())return;e.preventDefault();e.stopPropagation();
+  var at=need[0]?document.querySelector(need[0]):document.querySelector('.mk-row input');if(!at){var o=document.querySelector('.mk-fold')||document.querySelector('.mk-top .mk-add');o.click();at=document.querySelector('.mk-row input')}
+  var m=document.getElementById('mk-need');if(!m){m=document.createElement('p');m.id='mk-need';m.setAttribute('role','alert')}
+  at.after(m);m.textContent=need[1];at.focus();at.addEventListener('input',function(){m.textContent=''},{once:true})},true);
  var pr=document.getElementById('pr'),sheet=document.querySelector('.sheet,.certs,.sheets');
  if(pr&&sheet){var bar=document.createElement('div');bar.className='mk-bar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Your sheet');bar.innerHTML='<button type="button">See it</button><button type="button" class="go">Print or save as PDF</button>';
   bar.children[0].onclick=function(){sheet.scrollIntoView({block:'start',behavior:'smooth'})};bar.lastChild.onclick=function(){pr.click()};var add=document.querySelector('.mk-top .mk-add');if(add){var w=document.createElement('button');w.type='button';w.textContent=add.textContent.replace(/ a /,' ');w.onclick=function(){document.querySelector('.mk-top .mk-add').click()};bar.prepend(w);bar.lastChild.textContent='Print or PDF'}document.body.append(bar);document.body.classList.add('has-mk');

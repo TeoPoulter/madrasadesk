@@ -20,7 +20,7 @@ body[data-font=system] .portal{font-family:Arial,Helvetica,sans-serif}body[data-
 
 .person{min-width:0;display:flex;align-items:center;gap:14px}.person>div{min-width:0}.person strong{display:block;line-height:1.35;overflow-wrap:anywhere}.person small{display:block!important;text-transform:none!important;letter-spacing:0!important;line-height:1.5!important;font-size:13px!important;margin-top:5px!important;white-space:normal!important}.person .avatar{flex-shrink:0}.student-row{gap:16px;min-width:0}.student-row .pill{flex-shrink:0}.sample-presets{margin-top:24px;padding:18px;background:#f3f5f9;border-radius:14px}.sample-presets .segmented{flex-wrap:wrap}.settings .segmented{flex-wrap:wrap}.settings>small{display:block;margin:10px 0}.settings #remove-logo{display:block;margin:14px 0 24px} @media(max-width:600px){.student-row{flex-wrap:wrap}.person{gap:10px}}
 
-@media(max-width:760px){.school-topnav{flex-wrap:wrap;overflow:visible;row-gap:4px}#toast{top:12px;bottom:auto}}
+@media(max-width:760px){.school-topnav{flex-wrap:wrap;overflow:visible;row-gap:4px}#toast{top:12px;bottom:auto}body:not(.in-lesson) #toast{top:auto;bottom:18px}}
 .student-row:last-child .picker .choices,.student-row:nth-last-child(2) .picker .choices{top:auto;bottom:calc(100% + 4px)}
 
 dialog form>.actions{margin-top:22px}

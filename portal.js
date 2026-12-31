@@ -39,7 +39,7 @@ state.selected='s1';state.register=LESSON;state.homework=Array.from({length:clas
 
 function localISO(n=0){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const initials=n=>n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
-function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),4500)}
+function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),Math.max(2200,String(t).length*65))}
 function log(t){state.activity.unshift(t);state.activity=state.activity.slice(0,8);toast(t)}
 function pupil(){return state.students.find(s=>s.id===state.selected)||state.students[0]}
 function staff(){return ['teacher','admin'].includes(state.role)}
