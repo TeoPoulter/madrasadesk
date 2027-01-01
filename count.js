@@ -24,11 +24,11 @@ let off=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||navig
 const f=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');
 const page=f==='index'&&/^\/(index\.html)?$/.test(location.pathname)?'home':/^demo/.test(f)?'demo':f==='service'?'pricing':['extras','trust','about','offer','privacy'].includes(f)?f:f==='integrations'?'extras':
  /india|pakistan|bangladesh|malaysia|singapore|south-africa|nigeria|usa|canada/.test(f)?'countries':/calculator|planner|maker|timetable|tracker|chart|template|form$|register|letters|checklist|lesson-plan/.test(f)?'tools':/^(how-to|choosing|collecting)|guide|description/.test(f)?'guides':/^(madrasa|maktab|quran|online|hifz|islamic)/.test(f)?'settings':'other';
+if(off)return;
 let vid=get('md_vid');if(!/^[a-z0-9]{12}$/.test(vid||'')){vid=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');set('md_vid',vid)}
 const dev=/iPad|Tablet/i.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'tablet':/Mobi|Android|iPhone/i.test(navigator.userAgent)?'phone':'computer';
 const sent=new Set();
 function send(e,again){if(off||!again&&sent.has(e))return;sent.add(e);const i=Number(get('md_seq')||0)+1;set('md_seq',i);post('/api/count',{e,s:src,p:page,v:vid,i,d:dev})}
-if(off)return;
 if(fresh)send('visit');send('view');if(f==='demo'){send('demo_opened');document.querySelector('main')?.addEventListener('click',()=>send('demo_used'),{once:true})}
 let shown=0,since=document.hidden?0:performance.now();const tick=()=>{const t=(shown+(since?performance.now()-since:0))/1000;[10,30,60,180].forEach(s=>t>=s&&send('stay_'+s))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)since=performance.now();else if(since){shown+=performance.now()-since;since=0;tick()}});setInterval(()=>since&&tick(),5000);
