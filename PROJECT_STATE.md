@@ -8,6 +8,7 @@ Baseline checked on 14 December 2026: main includes the integrations page, the r
 
 Use this section for a public-safe task being handed between maintainers. At setup there is no application feature change in this branch.
 
+- 1 Jan 2027, demo home screens show today in both calendars (portal.js `bothDates`, worked out with Umm al-Qura, with a one-day adjustment under Design, Islamic date). Checked locally in Chromium at 320, 390 and 1280 px in all three layouts and four roles: no overflow or script errors. Not checked in Safari.
 - Task and intended result: fix demo friction from a 13 Dec 2026 phone review (stale homework due date, whole classes seeded complete, toast covering content on phones, top nav cut off on phones, attendance drop-down clipped on the last rows).
 - Working branch and most recent application commit: `fix/demo-phone-review-dec13`, rebuilt on main at 519a526 on 14 Dec (see pull request #1).
 - What was changed and tested: studio.js (due date defaults to today + 7 by local calendar, editable, min today; seeded tasks dated by local calendar; about a third of each class seeded complete, first pupil incomplete), studio.css (phone nav wraps, toast at top on phones, last two attendance drop-downs open upwards), demo.html asset versions. Tested locally in headless Chrome at 390 px: six date cases, editing the date, default pupil incomplete, nav on screen, last-row attendance choices clickable, all four roles, no script errors.

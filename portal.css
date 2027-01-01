@@ -121,3 +121,4 @@ body[data-style=classic] .role-strip button{background:transparent;box-shadow:in
 .card-head>small{white-space:nowrap}
 .marks.wide button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
 .main-content .card{min-width:0;overflow-wrap:anywhere}.main-content .grid>*{min-width:0}.monogram{flex:none}
+.both-dates{margin:8px 0 0!important;font-size:13px!important;font-weight:600;line-height:1.5}.both-dates span{white-space:nowrap}.both-dates span::before{content:'·';margin:0 7px 0 3px;font-weight:400}
