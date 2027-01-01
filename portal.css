@@ -111,3 +111,6 @@ body[data-style=classic] .role-strip button{background:transparent;box-shadow:in
 /* Notices, results and messages. */
 .mark-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #e8edf2}.mark-in label{font-weight:600;min-width:0}.mark-in input{width:96px;min-height:48px;font-size:16px;padding:10px;text-align:right;border:1px solid #cfd8e1;border-radius:10px;background:#fff;color:#10243a}.wa p{background:#e9f3ec;color:#10243a;border-radius:4px 14px 14px 14px;padding:12px 14px;margin:8px 0 0;max-width:460px}
 .portal h1:focus{outline:none}
+
+/* One parent, more than one child */
+.kids{margin:0 0 20px}.kids small{display:block;margin:0 0 8px;font-size:14px}.kids .class-tabs{margin:0}
