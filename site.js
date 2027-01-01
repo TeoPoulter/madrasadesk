@@ -48,7 +48,8 @@ let cur='gbp';
 const PDF={'data-offer-pdf':['madrasa-desk-setup-offer','Setup offer'],'data-committee-pdf':['madrasa-desk-committee-guide','For your committee']};
 function money(c){cur=c;nodes.forEach(([n,t])=>n.nodeValue=t.replace(/£(?=\s?\d)/g,SYM[c]));
  $$('.cur-switch button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cur===c));
- for(const k in PDF)$$('['+k+']').forEach(a=>{const s=c==='gbp'?'':'-'+c;a.href='assets/'+PDF[k][0]+s+'.pdf';a.download='Madrasa Desk - '+PDF[k][1]+(s?' ('+c.toUpperCase()+')':'')+'.pdf'})}
+ for(const k in PDF)$$('['+k+']').forEach(a=>{const s=c==='gbp'?'':'-'+c;a.href='assets/'+PDF[k][0]+s+'.pdf';a.download='Madrasa Desk - '+PDF[k][1]+(s?' ('+c.toUpperCase()+')':'')+'.pdf'});
+ document.dispatchEvent(new Event('md:money'))}
 const found=detect(),anchor=$('.plan-grid,.price-table');
 /* UK visitors see pounds with no extra control; everyone else can switch. */
 if(anchor&&nodes.length&&found!=='gbp'||anchor&&get('md_cur')){const w=document.createElement('div');w.className='cur-switch';w.setAttribute('role','group');w.setAttribute('aria-label','Show prices in');
@@ -64,12 +65,41 @@ function bring(){const el=$('#bring');if(!el)return;const d=read(),plan=form.ele
  if(d.name||d.tried)parts.push('your design'+(d.name?' for '+d.name:''));
  el.hidden=!parts.length;el.textContent=parts.length?'We’ll include: '+parts.join(' and ')+'. ':'';
  if(parts.length){const x=document.createElement('button');x.type='button';x.textContent='Remove';x.onclick=()=>{form.elements.package.value='Not sure yet';form.dataset.plain='1';el.hidden=true};el.append(x)}}
+/* Small helps on every enquiry form. Nothing here is required. */
+const MAIL=['gmail.com','hotmail.com','hotmail.co.uk','outlook.com','yahoo.com','yahoo.co.uk','icloud.com','live.co.uk'],OTHER=['ymail.com','email.com','mail.com','live.com'];
+/* True when two addresses differ by one wrong, missing, extra or swapped letter. */
+function near(a,b){let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2)}
+function slip(email){const v=email.trim(),at=v.lastIndexOf('@'),d=v.slice(at+1).toLowerCase();if(at<1||MAIL.includes(d)||OTHER.includes(d))return '';const g=MAIL.find(x=>near(d,x));return g?v.slice(0,at+1)+g:''}
+const FIT={'Under 30':'Teaching on your own? The Teacher plan is £15 a month. With other teachers, Madrasa is £35 a month.','30–75':'The Madrasa plan is £35 a month, for up to 150 pupils and 10 staff.','76–150':'The Madrasa plan is £35 a month, for up to 150 pupils and 10 staff.','Over 150':'The Madrasa plan is £35 a month for 150 pupils, then £10 a month for each extra 100.'};
+function helps(){
+ const line=(el,cls)=>{const p=document.createElement('p');p.className='help '+cls;p.hidden=true;el.after(p);return p};
+ /* A mistyped address means our reply never arrives, so ask. The visitor decides. */
+ const mail=form.elements.email,tip=line(mail.closest('label'),'fix');tip.setAttribute('role','status');
+ mail.addEventListener('input',()=>{tip.hidden=true});
+ /* Shown once any tap in progress has finished, so the form never moves under a finger. */
+ let held=false,wait;addEventListener('pointerdown',()=>{held=true},true);['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{held=false},true));
+ const reveal=()=>{clearTimeout(wait);wait=setTimeout(()=>{if(held)return reveal();tip.hidden=!slip(mail.value)},300)};
+ mail.addEventListener('change',()=>{const s=slip(mail.value);if(!s){tip.hidden=true;return}const b=document.createElement('button');b.type='button';b.textContent=s+'?';b.onclick=()=>{mail.value=s;tip.hidden=true;mail.focus()};tip.replaceChildren('Did you mean ',b);reveal()});
+ /* The plan that size usually means, from the prices on service.html. */
+ const size=$('input[name=size]',form);
+ if(size){const fit=line(size.closest('.chips'),'fits');fit.setAttribute('role','status');const show=()=>{const x=$('input[name=size]:checked',form);fit.textContent=(x&&FIT[x.value]||'').replace(/£/g,SYM[cur]);fit.hidden=!fit.textContent};form.addEventListener('change',e=>{if(e.target.name==='size')show()});document.addEventListener('md:money',show)}
+ /* Call times are UK times on most pages: say what 6pm is where the visitor is. */
+ const when=$$('input[name=when]',form);
+ if(when.length&&!when.some(x=>/local time/.test(x.value)))try{const zone=Intl.DateTimeFormat().resolvedOptions().timeZone,clock=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hour12:false}).format(six),six=new Date();
+  six.setUTCHours(18,0,0,0);six.setUTCHours(36-parseInt(clock('Europe/London'),10));
+  if(zone&&clock(zone)!=='18:00'){const here=line(when[0].closest('.chips'),'here'),day=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,day:'numeric'}).format(six);here.textContent='6pm in the UK is '+new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'numeric',minute:'2-digit',hour12:true}).format(six).replace(':00','').replace(/\s/,'').replace(/^(0|12)am$/,'midnight').replace(/^(0|12)pm$/,'midday')+(day(zone)!==day('Europe/London')&&clock(zone)!=='00:00'&&clock(zone)!=='24:00'?' the next day':'')+' where you are. If that doesn’t suit, choose “Another time”.';here.hidden=false}}catch(e){}
+ const ease=line($('button[type=submit]',form),'ease');ease.textContent='No payment and no obligation. If it isn’t right for you, we’ll say so.';ease.hidden=false}
+/* If sending fails, the visitor can email the same answers in one tap. */
+function byEmail(){const v=Object.fromEntries(new FormData(form)),body=['Assalamu alaikum,','','Please contact me about a 15-minute call.','','Name: '+v.name,'Madrasa: '+v.organisation,'Pupils: '+v.size.replace('Under 30','Up to 30').replace('30–75','31–75')];
+ if(v.phone)body.push('Phone or WhatsApp: '+v.phone);if(v.when)body.push('Best time: '+v.when);if(v.message)body.push('',v.message);
+ const a=document.createElement('a');a.href='mailto:hello@madrasadesk.co.uk?subject='+encodeURIComponent('Madrasa Desk call')+'&body='+encodeURIComponent(body.join('\r\n'));a.textContent='Email your answers instead';return a}
 if(form){
  const began=Date.now(),status=$('#form-status'),button=$('button[type=submit]',form),plan=new URLSearchParams(location.search).get('plan');
  if(['Teacher','Madrasa','Tailored'].includes(plan))form.elements.package.value=plan;
  $$('[data-plan]').forEach(a=>a.addEventListener('click',()=>{form.elements.package.value=a.dataset.plan;delete form.dataset.plain;bring()}));
  if(start.name&&!form.elements.organisation.value)form.elements.organisation.value=start.name;
  bring();addEventListener('pageshow',bring);
+ helps();
  const UNSURE='We couldn’t confirm your enquiry. Your answers are still here. Please try again, or email hello@madrasadesk.co.uk.';
  /* An unchanged retry keeps its key, so nothing is saved twice; corrected details get a new one. */
  let key,last;
@@ -101,10 +131,10 @@ if(form){
    /* A copy for our own enquiry list, once the main receiver has it. */
    document.dispatchEvent(new CustomEvent('md:enquiry',{detail:{requestKey:v.requestKey,name:v.name,organisation:v.organisation,email:v.email,size:v.size,phone,message:v.message}}));
    const ok=document.createElement('div');ok.className='form-success';ok.tabIndex=-1;ok.setAttribute('role','status');
-   ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply by email to agree a time for your walkthrough. If you don’t see it, please check your junk folder.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>.</p><p class="receipt"></p>';
+   ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply from hello@madrasadesk.co.uk to agree a time for your walkthrough. If you don’t see it, please check your junk folder.</p><p>There’s nothing to prepare. If you know your class times and roughly how many pupils and teachers you have, that helps us show you the right thing.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>.</p><p class="receipt"></p>';
    $('.receipt',ok).textContent='Your reference: '+r.reference;
    form.replaceChildren(ok);ok.focus({preventScroll:true});ok.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
-  }catch(err){status.className='error';status.textContent=err.shown?err.message:UNSURE;button.disabled=false;button.textContent='Ask for a call';status.focus()}
+  }catch(err){status.className='error';status.replaceChildren((err.shown?err.message:UNSURE)+' ',byEmail());button.disabled=false;button.textContent='Ask for a call';status.focus()}
  });
 }
 /* The film loads only when asked for; phones get the upright one. Without this script the link opens the film. */
