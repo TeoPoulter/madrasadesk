@@ -136,3 +136,4 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 
 ## 1 Jan 2027: keyboard, contrast and phone fixes
 - md.css v=20270101b, portal.js and portal.css v=20270101e. The sample portal redraws the page on every change, so `keepFocus` puts the keyboard back on the same button, or on the heading if it has gone. Its dialogs are named, and the role buttons and number labels keep enough contrast in light colours. On the site: a clearer ring round the field being typed in, taller stand-alone links on phones, sizes on the template pictures so the page doesn't jump, and headings and table headers in order for screen readers. Checked with axe on all 55 pages at 390 and 1440 px.
+- Same day: offer.html now folds the optional form fields and the long footer lists on phones like every other page (about 1,300 px shorter at 390 px), and uses the shared footer. Form checked at 320, 390 and 1440 px with the receiver intercepted (nothing sent).
