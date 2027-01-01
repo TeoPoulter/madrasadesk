@@ -104,3 +104,5 @@ body[data-style=classic] .role-strip button{background:#ffffff26;color:var(--on-
 .hub-columns .progress-card p{font-size:15px}.hub-task strong{font-size:16px}.hub-task small{font-size:14px}.hub-task{flex-wrap:nowrap;margin-bottom:0;padding:16px 0}.hub-task>div{min-width:0}.hub-task .pill{flex:none}.hub-actions .actions{margin-top:18px}.hub-metrics .stat{background:#fff}
 @media(max-width:760px){.school-calendar{container-type:inline-size}.calendar-days,.calendar-grid{grid-template-columns:48px repeat(5,max(92px,calc((100cqw - 48px)/3)));min-width:0;width:max-content}.calendar-event{padding:4px 6px}}
 .calendar-times,.calendar-days>span{position:sticky;left:0;z-index:2;background:#fff}.calendar-days>span{background:#edf0f7}.school-sidebar-content>button:not(.primary){border:1px solid #dce3ee;background:#fff;width:auto;padding:9px 15px;margin:0}
+.portal .card.accent button{background:#fff;color:#10243a;border-color:#fff}.portal .card.accent button:hover{background:#eef2f6}
+@media(max-width:760px){.role-strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.role-strip button{padding:10px 4px}}
