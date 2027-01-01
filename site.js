@@ -91,7 +91,7 @@ function helps(){
  const ease=line($('button[type=submit]',form),'ease');ease.textContent='No payment and no obligation. If it isn’t right for you, we’ll say so.';ease.hidden=false}
 /* If sending fails, the visitor can email the same answers in one tap. */
 function byEmail(){const v=Object.fromEntries(new FormData(form)),body=['Assalamu alaikum,','','Please contact me about a 15-minute call.','','Name: '+v.name,'Madrasa: '+v.organisation,'Pupils: '+v.size.replace('Under 30','Up to 30').replace('30–75','31–75')];
- if(v.phone)body.push('Phone or WhatsApp: '+v.phone);if(v.when)body.push('Best time: '+v.when);if(v.message)body.push('',v.message);
+ if(v.package&&v.package!=='Not sure yet')body.push('Plan: '+v.package);if(v.phone)body.push('Phone or WhatsApp: '+v.phone);if(v.when)body.push('Best time: '+v.when);if(v.message)body.push('',v.message);
  const a=document.createElement('a');a.href='mailto:hello@madrasadesk.co.uk?subject='+encodeURIComponent('Madrasa Desk call')+'&body='+encodeURIComponent(body.join('\r\n'));a.textContent='Email your answers instead';return a}
 if(form){
  const began=Date.now(),status=$('#form-status'),button=$('button[type=submit]',form),plan=new URLSearchParams(location.search).get('plan');
@@ -131,7 +131,8 @@ if(form){
    /* A copy for our own enquiry list, once the main receiver has it. */
    document.dispatchEvent(new CustomEvent('md:enquiry',{detail:{requestKey:v.requestKey,name:v.name,organisation:v.organisation,email:v.email,size:v.size,phone,message:v.message}}));
    const ok=document.createElement('div');ok.className='form-success';ok.tabIndex=-1;ok.setAttribute('role','status');
-   ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply from hello@madrasadesk.co.uk to agree a time for your walkthrough. If you don’t see it, please check your junk folder.</p><p>There’s nothing to prepare. If you know your class times and roughly how many pupils and teachers you have, that helps us show you the right thing.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>.</p><p class="receipt"></p>';
+   ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply to <strong class="to"></strong> from hello@madrasadesk.co.uk to agree a time for your walkthrough. If you don’t see it, please check your junk folder. If that address isn’t right, <a class="wrong">email us</a> with the right one.</p><p>There’s nothing to prepare. If you know your class times and roughly how many pupils and teachers you have, that helps us show you the right thing.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>.</p><p class="receipt"></p>';
+   $('.to',ok).textContent=v.email;$('.to',ok).style.overflowWrap='anywhere';$('.wrong',ok).href='mailto:hello@madrasadesk.co.uk?subject='+encodeURIComponent('Corrected email address, reference '+r.reference);
    $('.receipt',ok).textContent='Your reference: '+r.reference;
    form.replaceChildren(ok);ok.focus({preventScroll:true});ok.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
   }catch(err){status.className='error';status.replaceChildren((err.shown?err.message:UNSURE)+' ',byEmail());button.disabled=false;button.textContent='Ask for a call';status.focus()}
