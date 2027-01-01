@@ -127,3 +127,4 @@ body[data-style=classic] .role-strip button{background:transparent;box-shadow:in
 dialog .picker+p{margin-top:16px}
 :is(#close-form,#leave-form) .choices:has([data-action=told-why]){top:auto;bottom:calc(100% + 4px)}
 .zone{margin-bottom:18px;gap:12px}
+@media(max-width:760px){.zone .choices{left:0;right:auto}}
