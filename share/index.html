@@ -379,6 +379,31 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
 .lgd .m em{font-style:normal;color:#ffb44c}
 .lgd time{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;padding-top:3px}
 .lgd .nw{background:#7fd3a1;color:#06281a;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px}
+.lgd li.can{cursor:pointer}
+.lgd h4 button{font:inherit;text-align:left;text-wrap:inherit;display:inline}
+.lgd .e{display:flex;align-items:flex-start;gap:9px;color:var(--mute)}
+.lgd .e svg{width:16px;height:16px;margin-top:5px;transition:transform .3s}
+.lgd li.can:hover .e{color:var(--ivory)}.lgd li.open .e svg{transform:rotate(180deg)}
+.lgb{grid-column:2/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.7,.2,1)}
+.lgb>div{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .32s;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
+.lgd li.open .lgb{grid-template-rows:1fr}.lgd li.open .lgb>div{visibility:visible}
+.lgb figure{min-width:0;padding-top:14px;display:grid;grid-template-rows:auto auto 1fr;grid-template-rows:subgrid;grid-row:span 3;align-items:start}
+.lgb figcaption{font-size:14px;font-weight:600;color:var(--mute)}
+.lgb figure+figure figcaption{color:var(--c)}
+.lgd .lgb p{margin-top:4px;font-size:15px}
+.lgb .ph{display:block;position:relative;width:100%;margin-top:9px;border-radius:12px;overflow:hidden;background:var(--panel);box-shadow:0 0 0 1px var(--line);cursor:zoom-in}
+.lgb .ph:hover{box-shadow:0 0 0 2px var(--c)}
+.lgb .ph img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}.lgb .ph img.ok{opacity:1}
+.lgb .ph.bad:after{content:'The picture didn’t load';position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px}
+.lgb .tall{max-width:300px}
+@media(max-width:640px){.lgb .wide{grid-template-columns:minmax(0,1fr)}}
+#lgz{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:rgba(4,11,19,.96);color:var(--ivory);padding:calc(14px + var(--safe-t)) 14px calc(14px + var(--safe-b))}
+#lgz[open]{display:flex;flex-direction:column;gap:12px}
+#lgz>div{display:flex;justify-content:center;gap:8px;position:relative;min-height:46px}
+#lgz .sw{height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:16px}
+#lgz .sw[aria-pressed=true]{background:var(--ivory);color:var(--night);border-color:var(--ivory)}
+#lgz .ic{position:absolute;right:0;top:0}
+#lgz img{flex:1;min-height:0;width:100%;object-fit:contain;cursor:pointer}
 .lgd li.in{animation:lgin 1.6s cubic-bezier(.2,.7,.2,1)}
 @keyframes lgin{from{opacity:0;transform:translateY(-14px);background:color-mix(in srgb,var(--c) 30%,transparent)}}
 .lgm{height:44px;padding:0 18px;margin-top:14px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;font-weight:600}
@@ -1000,18 +1025,19 @@ const LG=(()=>{
  const jobs=n=>n.toLocaleString('en-GB')+(n===1?' improvement':' improvements');
 
  /* each line is a batch locked to this page's key: a one-off public point, then the locked entries */
- async function unlock(line){const u=b64(line),pt=await crypto.subtle.importKey('raw',u.slice(0,65),{name:'ECDH',namedCurve:'P-256'},false,[]);
+ async function unlock(u){const pt=await crypto.subtle.importKey('raw',u.slice(0,65),{name:'ECDH',namedCurve:'P-256'},false,[]);
   const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pt},priv,256),h=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
   const k=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:new TextEncoder().encode('madrasadesk-changelog-v1')},h,{name:'AES-GCM',length:256},false,['decrypt']);
-  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(65,77)},k,u.slice(77))))}
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(65,77)},k,u.slice(77))}
  async function read(month,p){const path=month+'/'+p,r=await fetch('log/'+path+'.log',{cache:'no-cache'});if(r.status===404)return;if(!r.ok)throw new Error('http '+r.status);
   const lines=(await r.text()).split('\n').filter(Boolean),f=files.get(path)||{n:0,ops:[]};
-  const got=await Promise.all(lines.slice(f.n).map(l=>unlock(l).catch(()=>[])));files.set(path,{n:lines.length,ops:f.ops.concat(...got)})}
+  const got=await Promise.all(lines.slice(f.n).map(l=>unlock(b64(l)).then(b=>JSON.parse(new TextDecoder().decode(b))).catch(()=>[])));files.set(path,{n:lines.length,ops:f.ops.concat(...got)})}
  function months(){const o=[],end=today().slice(0,7);for(let m=FIRST;m<=end;){o.unshift(m);const [y,n]=m.split('-').map(Number);m=n===12?(y+1)+'-01':y+'-'+String(n+1).padStart(2,'0')}return o}
  function build(){const m=new Map();
   for(const p of PS){const ops=[...files].filter(([k])=>k.endsWith('/'+p)).sort((a,b)=>a[0]<b[0]?-1:1).flatMap(([,f])=>f.ops);
    for(const o of ops){if(!o.op){m.set(p+'/'+o.id,{...o,p,key:p+'/'+o.id,at:stamp(o.date,o.time)});continue}
-    const hit=[...m.values()].reverse().find(e=>e.p===p&&e.id.slice(11)===o.slug&&(o.op!=='live'||e.status==='waiting'));if(!hit)continue;m.delete(hit.key);
+    const hit=[...m.values()].reverse().find(e=>e.p===p&&e.id.slice(11)===o.slug&&(o.op!=='live'||e.status==='waiting')&&(o.op!=='proof'||!o.date||e.date===o.date));if(!hit)continue;
+    if(o.op==='proof'){for(const k of ['before','after','beforeShot','afterShot'])if(o[k])hit[k]=o[k];continue}m.delete(hit.key);
     if(o.op==='live'){const id=o.date+'/'+o.slug;m.set(p+'/'+id,{...hit,id,key:p+'/'+id,date:o.date,time:o.time,status:'done',note:undefined,at:stamp(o.date,o.time)})}}}
   const a=[...m.values()].map((e,i)=>(e.o=i,e)).sort((x,y)=>x.date!==y.date?(x.date<y.date?1:-1):(y.at-x.at)||x.o-y.o);
   const old=by,first=!old.size;by=new Map(a.map(e=>[e.key,e]));all=a;return first?[]:a.filter(e=>!old.has(e.key))}
@@ -1019,12 +1045,12 @@ const LG=(()=>{
  function load(){return busy||(busy=(async()=>{try{
    if(!priv)priv=await crypto.subtle.importKey('pkcs8',await dec(await (await fetch('log/key.bin')).arrayBuffer()),{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
    const ms=months(),want=state==='ok'?ms.slice(0,2):ms;await Promise.all(want.flatMap(m=>PS.map(p=>read(m,p))));
-   const was=state,news=build(),now=all.map(e=>e.key+e.status+e.title+(e.detail||'')+(e.note||'')+(e.link||'')).join('|');state='ok';if(was==='ok'&&now===sig){clock();return}sig=now;
+   const was=state,news=build(),now=all.map(e=>e.key+e.status+e.title+(e.detail||'')+(e.note||'')+(e.link||'')+(e.before||'')+(e.after||'')+[e.beforeShot,e.afterShot].map(x=>x?x.f:'')).join('|');state='ok';if(was==='ok'&&now===sig){clock();return}sig=now;
    if(was==='ok'){news.forEach(e=>fresh.add(e.key));if(shown){Sky.add(news)}}
    if(shown)mark();count();if(shown)paint()}catch(e){if(state!=='ok'){state='bad';if(shown)paint()}}finally{busy=null}})())}
  function mark(){const l=last();if(l){seen=l.at;store.set('lgseen',String(seen))}}
  function count(){const b=document.querySelector('.tab.lg small');if(b)b.textContent=shown||!seen?'':all.filter(e=>e.at>seen).length||''}
- const hit=e=>(!pick||e.p===pick)&&(!q||(P[e.p].name+' '+e.area+' '+e.title+' '+(e.detail||'')+' '+(e.note||'')).toLowerCase().includes(q));
+ const hit=e=>(!pick||e.p===pick)&&(!q||(P[e.p].name+' '+e.area+' '+e.title+' '+(e.detail||'')+' '+(e.note||'')+' '+(e.before||'')+' '+(e.after||'')).toLowerCase().includes(q));
 
  /* ---- the sky: one star for each job, stacked over its day, the newest one glowing ---- */
  const Sky=(()=>{let c,g,W=0,H=0,cols=[],stars=[],cell=8,cw=0,per=1,t0=0,raf=0,over=-1,falls=new Map(),back=[];
@@ -1060,7 +1086,22 @@ const LG=(()=>{
  function row(e){const li=el('li',fresh.delete(e.key)?'in':'');li.dataset.p=e.p;li.innerHTML=icon(e.p);const d=el('div'),h=el('h4',e.detail?'':'t',e.title),m=el('div','m');d.append(h);if(e.detail)d.append(el('p','',e.detail));
   if(since&&e.at>since)m.append(el('span','nw','New'));m.append(el('span','',P[e.p].name+', '+e.area));if(e.status==='waiting')m.append(el('em','',e.note||'Finished, not live yet'));
   if(/^https:\/\//.test(e.link||'')){const a=el('a','','See it');a.href=e.link;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','See it: '+e.title);m.append(a)}
-  d.append(m);li.append(d);if(e.time){const t=el('time','',e.time);t.dateTime=e.date+'T'+e.time;li.append(t)}return li}
+  d.append(m);li.append(d);const side=el('div','e');if(e.time){const t=el('time','',e.time);t.dateTime=e.date+'T'+e.time;side.append(t)}li.append(side);
+  if(e.before||e.after||e.beforeShot||e.afterShot){li.classList.add('can');side.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+   const b=el('button','',e.title),box=el('div','lgb'),flip=on=>{li.classList.toggle('open',on);b.setAttribute('aria-expanded',on);if(on&&!box.children.length)box.append(proof(e))};h.replaceChildren(b);li.append(box);flip(shownBA.has(e.key));
+   li.onclick=ev=>{if(ev.target.closest('a,.lgb')||String(getSelection()))return;const on=!shownBA.has(e.key);shownBA[on?'add':'delete'](e.key);if(on&&!box.children.length){box.append(proof(e));void box.offsetHeight}flip(on)}}
+  return li}
+ /* before and after: what it was, what it is now, and real pictures of both where there are any */
+ const shownBA=new Set(),shots=new Map();
+ function shot(s){if(!shots.has(s.f))shots.set(s.f,fetch('log/img/'+s.f+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>unlock(new Uint8Array(b))).then(b=>URL.createObjectURL(new Blob([b],{type:'image/webp'}))).catch(x=>{shots.delete(s.f);throw x}));return shots.get(s.f)}
+ function proof(e){const a=e.afterShot||e.beforeShot,w=el('div',a&&a.w>a.h?'wide':'');for(const [k,name] of [['before','Before'],['after','After']]){const f=el('figure'),s=e[k+'Shot'];f.append(el('figcaption','',name));if(e[k])f.append(el('p','',e[k]));
+   if(s){const b=el('button','ph'+(s.h>s.w?' tall':''));b.style.aspectRatio=s.w+'/'+s.h;b.setAttribute('aria-label',name+' picture: open larger');const i=el('img');i.alt=name+': '+(e[k]||e.title);b.append(i);b.onclick=()=>zoom(e,k);shot(s).then(u=>{i.onload=()=>i.classList.add('ok');i.src=u}).catch(()=>b.classList.add('bad'));f.append(b)}
+   w.append(f)}return w}
+ function zoom(e,k){let d=$('#lgz');if(!d){d=el('dialog');d.id='lgz';document.body.append(d);d.onclose=()=>d.replaceChildren()}
+  const both=['before','after'].filter(x=>e[x+'Shot']),bar=el('div'),img=el('img'),sw=both.map(x=>{const b=el('button','sw',x==='before'?'Before':'After');b.onclick=()=>go(x);return b}),x=el('button','ic');
+  const go=n=>{k=n;both.forEach((y,i)=>sw[i].setAttribute('aria-pressed',y===n));img.alt=(n==='before'?'Before: ':'After: ')+(e[n]||e.title);shot(e[n+'Shot']).then(u=>{if(k===n)img.src=u}).catch(()=>{})},other=()=>{if(both.length>1)go(k==='before'?'after':'before')};
+  x.setAttribute('aria-label','Close');x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.onclick=()=>d.close();img.onclick=other;d.onkeydown=ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight')other()};
+  bar.append(...sw,x);d.replaceChildren(bar,img);go(k);d.showModal()}
  function list(){const box=$('#lgdays'),g=new Map();all.filter(hit).forEach(e=>{if(!g.has(e.date))g.set(e.date,[]);g.get(e.date).push(e)});const ds=[...g];
   box.replaceChildren(...ds.slice(0,days).map(([d,l])=>{const s=el('section','lgd'),h=el('header'),u=el('ul'),w=el('div');s.id='lg-'+d;h.append(el('h3','',dayName(d)),el('p','',jobs(l.length)));
    const cut=!open.has(d)&&l.length>ROWS+3?ROWS:l.length;u.append(...l.slice(0,cut).map(row));w.append(u);
