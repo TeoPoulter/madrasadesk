@@ -8,6 +8,7 @@ Baseline checked on 14 December 2026: main includes the integrations page, the r
 
 Use this section for a public-safe task being handed between maintainers. At setup there is no application feature change in this branch.
 
+- 2 Jan 2027, demo notice: the "Half term" sample notice, dated Christmas Day, is now "Please come five minutes early" (portal.js v=20270102b), so it is never out of season.
 - 1 Jan 2027, demo home screens show today in both calendars (portal.js `bothDates`, worked out with Umm al-Qura, with a one-day adjustment under Design, Islamic date). Checked locally in Chromium at 320, 390 and 1280 px in all three layouts and four roles: no overflow or script errors. Not checked in Safari.
 - Task and intended result: fix demo friction from a 13 Dec 2026 phone review (stale homework due date, whole classes seeded complete, toast covering content on phones, top nav cut off on phones, attendance drop-down clipped on the last rows).
 - Working branch and most recent application commit: `fix/demo-phone-review-dec13`, rebuilt on main at 519a526 on 14 Dec (see pull request #1).
