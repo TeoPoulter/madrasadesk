@@ -128,3 +128,5 @@ dialog .picker+p{margin-top:16px}
 :is(#close-form,#leave-form) .choices:has([data-action=told-why]){top:auto;bottom:calc(100% + 4px)}
 .zone{margin-bottom:18px;gap:12px}
 @media(max-width:760px){.zone .choices{left:0;right:auto}}
+.ticks{border:0;padding:0;margin:18px 0 0}.ticks legend{padding:0;margin-bottom:6px;color:#526477}.ticks label{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;border-top:1px solid #e8edf2;font-weight:400;overflow-wrap:anywhere}.ticks input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
+.months{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0;padding:0;text-align:center}.months b,.months small{display:block;font-size:14px}.months span{display:flex;align-items:flex-end;justify-content:center;height:96px;margin:6px 0;border-bottom:1px solid #cfd8e1}.months i{display:block;width:24px;background:var(--accent);border-radius:4px 4px 0 0}
