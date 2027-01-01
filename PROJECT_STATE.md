@@ -145,3 +145,6 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 
 ## 1 Jan 2027 (evening): forms, notices and the committee page in the sample portal
 - portal.js and portal.css v=20270101h. A parent reads and signs the trip form (`signDialog`) and `tripCount` updates for staff; `noticeCard` shows the newest notice on a family's first screen; `FAMILY` holds the wording pupils and parents read on feature pages; `toPage` brings the opened page into view after a menu tap. The head's Reports page prints a one-page summary for the committee (`committeeDoc`), totals only, with fees only when fee records are switched on. Checked in Chromium at 320, 390 and 1440 px in every role and layout. Not checked: Safari, a real phone, a real printer.
+
+## 1 Jan 2027 (evening): enquiry form tries again after a dropped connection
+- site.js v=20270101c on every page. The receiver's host sometimes drops a connection (about 1 in 10 test requests on 1 January). The form already asked again after a holding page; it now does the same after a dropped connection, once, with the same key, so nothing is saved twice. A 15-second timeout still goes straight to the error message. Tested with the receiver replaced by a stand-in; no real enquiry was sent. In any test of a successful enquiry, also block admin.trymadrasadesk.co.uk: count.js passes it a copy.

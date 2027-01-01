@@ -123,8 +123,8 @@ if(form){
    v.message=notes.join('\n')+'\n\n'+(v.message.trim()||'(No message added.)');
    const details=JSON.stringify(v);if(details!==last){key=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));last=details}
    v.requestKey=key;v.elapsed=Math.floor((Date.now()-began)/1000);
-   let a=await send(v);
-   /* The server sometimes answers with a holding page: ask once more with the same key. */
+   let a;try{a=await send(v)}catch(e){if(e.name==='AbortError')throw e;a={ok:false,result:null}}
+   /* The server sometimes answers with a holding page or drops the connection: ask once more with the same key. */
    if(!a.result){await new Promise(r=>setTimeout(r,2500));a=await send(v)}
    const r=a.result;
    if(!a.ok||!r||typeof r.reference!=='string'||!r.reference.trim())throw Object.assign(new Error(!a.ok&&r&&typeof r.message==='string'&&r.message||UNSURE),{shown:true});
