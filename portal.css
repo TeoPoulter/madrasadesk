@@ -120,3 +120,4 @@ body[data-style=classic] .role-strip button{background:transparent;box-shadow:in
 @media(max-width:760px){.main-content .student-row:not(.mark-row){flex-wrap:nowrap}.main-content .student-row:not(.mark-row)>strong{min-width:0;flex:1}.main-content .student-row:not(.mark-row)>.pill{flex:none;max-width:55%;text-align:center}}
 .card-head>small{white-space:nowrap}
 .marks.wide button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.main-content .card{min-width:0;overflow-wrap:anywhere}.main-content .grid>*{min-width:0}.monogram{flex:none}
