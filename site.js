@@ -89,7 +89,7 @@ if(form){
    if(v.discovery)notes.push('Found us via: '+v.discovery);
    if(cur!=='gbp')notes.push('Prices shown in: '+cur.toUpperCase());
    if(!form.dataset.plain&&(d.name||d.tried))notes.push('Their design: '+[d.name,d.colour,d.layout&&d.layout+' layout',d.mode==='solo'?'one teacher':d.mode==='team'?'a team':'',d.features&&d.features.length&&'features: '+d.features.join(', ')].filter(Boolean).join(', '));
-   delete v.package;delete v.phone;delete v.when;delete v.discovery;
+   const phone=v.phone.trim();delete v.package;delete v.phone;delete v.when;delete v.discovery;
    v.message=notes.join('\n')+'\n\n'+(v.message.trim()||'(No message added.)');
    const details=JSON.stringify(v);if(details!==last){key=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));last=details}
    v.requestKey=key;v.elapsed=Math.floor((Date.now()-began)/1000);
@@ -98,6 +98,8 @@ if(form){
    if(!a.result){await new Promise(r=>setTimeout(r,2500));a=await send(v)}
    const r=a.result;
    if(!a.ok||!r||typeof r.reference!=='string'||!r.reference.trim())throw Object.assign(new Error(!a.ok&&r&&typeof r.message==='string'&&r.message||UNSURE),{shown:true});
+   /* A copy for our own enquiry list, once the main receiver has it. */
+   document.dispatchEvent(new CustomEvent('md:enquiry',{detail:{requestKey:v.requestKey,name:v.name,organisation:v.organisation,email:v.email,size:v.size,phone,message:v.message}}));
    const ok=document.createElement('div');ok.className='form-success';ok.tabIndex=-1;ok.setAttribute('role','status');
    ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply by email to agree a time for your walkthrough. If you don’t see it, please check your junk folder.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>.</p><p class="receipt"></p>';
    $('.receipt',ok).textContent='Your reference: '+r.reference;
