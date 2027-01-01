@@ -28,7 +28,7 @@ function rows(box,field,cols,word,blank,change){
  draw();change(read())}
 /* Rows stretch to fill the sheet, and the letters get bigger when there are fewer of them. */
 function fit(){document.querySelectorAll('.sheet').forEach(function(s){var land=/landscape/.test(s.dataset.page||''),n=s.querySelectorAll('table:not(.tg) tbody tr').length,room=land?(s.classList.contains('qg')?96:118):212;if(!n)return;
- var extra=0;if(s.classList.contains('qg'))s.querySelectorAll('td.nm').forEach(function(d){extra+=(Math.ceil((d.textContent.length||1)/24)-1)*5});room-=extra;
+ var extra=0;if(s.classList.contains('qg'))s.querySelectorAll('td.nm').forEach(function(d){extra+=(Math.ceil((d.textContent.length||1)/24)-1)*5});room-=extra;if(land&&s.querySelector('.nts'))room-=16;
  var most=land?20:20,h=Math.max(5.9,Math.min(most,room/n));s.style.setProperty('--ph',h+'mm');s.style.setProperty('--pf',(h>=11?14:h>=8.5?12.5:11)+'pt')})}
 addEventListener('beforeprint',fit);
 document.addEventListener('DOMContentLoaded',function(){var form=document.querySelector('form.calc');if(!form)return;
