@@ -106,3 +106,4 @@ body[data-style=classic] .role-strip button{background:#ffffff26;color:var(--on-
 .calendar-times,.calendar-days>span{position:sticky;left:0;z-index:2;background:#fff}.calendar-days>span{background:#edf0f7}.school-sidebar-content>button:not(.primary){border:1px solid #dce3ee;background:#fff;width:auto;padding:9px 15px;margin:0}
 .portal .card.accent button{background:#fff;color:#10243a;border-color:#fff}.portal .card.accent button:hover{background:#eef2f6}
 @media(max-width:760px){.role-strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.role-strip button{padding:10px 4px}}
+.end-offer{color:#10243a;font-size:17px;margin:0 0 12px}.end-offer a{display:inline-block;padding:10px 0;font-weight:600}
