@@ -9,14 +9,28 @@ When something is finished, add it straight away. You need this repository and n
 ```sh
 cd madrasadesk && git fetch origin main && git checkout origin/main -- share/log
 python3 share/log/add.py ac --push <<'JSON'
-[{"area": "Studio", "title": "Trim a recording", "detail": "Drag either end on the timeline, and the captions follow.", "link": "https://ayahcaptions.com/studio"}]
+[{"area": "Studio", "title": "Trim a recording", "detail": "Drag either end on the timeline, and the captions follow.", "link": "https://ayahcaptions.com/studio",
+  "before": "A recording was always used from start to finish.", "after": "Drag either end in to keep only the part you want.",
+  "before_image": "/tmp/before.png", "after_image": "/tmp/after.png"}]
 JSON
 ```
 
-- `area` and `title` are needed. `detail`, `link`, `date` and `time` are optional; without a date it is stamped with the UK time now.
+- `area`, `title`, `before` and `after` are needed. Tapping an entry opens its before and after. `detail`, `link`, `date` and `time` are optional; without a date it is stamped with the UK time now.
 - Finished but not live: add `"status": "waiting"` and, if useful, `"note": "Going live tonight"`. When it goes live: `python3 share/log/add.py ac --live "Trim a recording" --push`, with the same title.
 - Mistake: `--remove "Title"` takes the newest entry with that title away. Adding the same title again on the same day replaces it, so a repeated run does no harm.
 - `--push` publishes from a clean copy of `main` and touches only `share/log`. Open pages pick it up by themselves within a minute of the site updating.
+
+## Before and after
+
+The owner asked for this on 1 January 2027: "before and after, ideally screenshots, just evidence of what you've changed", in all three projects.
+
+- `before` and `after`: a short sentence each, up to 300 characters. What a person saw or had to do then, and what they see now.
+- `before_image` and `after_image`: the path of a screenshot of each. Add them whenever the change can be seen on a screen. A new page or feature has nothing to show before, so give `after_image` alone and say in `before` what was missing. Run `pip install cryptography pillow` once.
+- **Both pictures must be real.** Take the before picture while the old version is still up, before you put the change live. If it has gone, build the old version from the repository's history: `git worktree add /tmp/old <commit>^`, run it on this machine and take the same screen at the same size. Never draw one, edit one or use a picture of something else. If neither can be had, use words only.
+- Show the part that changed, in the same place and at the same width both times: 390 by 760 for phones (at double sharpness), 1280 by 800 for computers. Look at both before sending them.
+- **No private screens.** Use public pages, or an app on this machine with made-up data. Nothing from a signed-in or customer's area, and no name, photo, email address or number belonging to a customer, pupil, parent or member of staff.
+- The tool shrinks and locks the pictures and removes hidden details. They go in `img/`.
+- For an entry already on the page, use the same title: `add.py ac --proof --push` with `[{"title": "Trim a recording", "before": "…", "after": "…", "before_image": "…", "after_image": "…"}]`. Add `"date"` if the title was used on more than one day. Send several in one go.
 
 ## What to write
 
