@@ -107,3 +107,6 @@ body[data-style=classic] .role-strip button{background:#ffffff26;color:var(--on-
 .portal .card.accent button{background:#fff;color:#10243a;border-color:#fff}.portal .card.accent button:hover{background:#eef2f6}
 @media(max-width:760px){.role-strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.role-strip button{padding:10px 4px}}
 .end-offer{color:#10243a;font-size:17px;margin:0 0 12px}.end-offer a{display:inline-block;padding:10px 0;font-weight:600}
+
+/* Notices, results and messages. */
+.mark-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #e8edf2}.mark-in label{font-weight:600;min-width:0}.mark-in input{width:96px;min-height:48px;font-size:16px;padding:10px;text-align:right;border:1px solid #cfd8e1;border-radius:10px;background:#fff;color:#10243a}.wa p{background:#e9f3ec;color:#10243a;border-radius:4px 14px 14px 14px;padding:12px 14px;margin:8px 0 0;max-width:460px}

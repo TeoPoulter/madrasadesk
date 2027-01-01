@@ -130,3 +130,6 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 
 ## 1 Jan 2027: Changelogs on the share page
 - `share/` has a Changelogs tab (#log): everything finished on Āyah Captions, Furqan Institute and Madrasa Desk, updated by every run with `share/log/add.py` (see `share/log/README.md`). Entries are encrypted in this public repository and open only after signing in. Checked locally at 320, 390 and 1440 px: no overflow or script errors, other tabs unchanged.
+
+## 1 Jan 2027: sample portal shows more of what the plans include
+- portal.js and portal.css v=20270101d. New Notices page; parents can say a child won't be in and it shows on the register; the head sees who sent word, who has missed three lessons in a row, and can print or download term totals, fee receipts and a fee report. Four new choices under Design: Applications (Madrasa plan), Online lessons (every plan), Exams and report cards, and WhatsApp messages (both extras). Everything shown is already on service.html or extras.html; `PRICE` copies extras.html, so change them together. Print-outs open from a clean hidden page (`printDoc`). Checked in Chromium at 320, 390 and 1440 px in every role and layout, for a team and for one teacher.
