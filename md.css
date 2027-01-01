@@ -58,7 +58,7 @@ h1 em,h2 em{font-family:Gelasio,Georgia,serif;font-style:italic;font-weight:400;
 .dot{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:50%}.dot:before{content:'';width:28px;height:28px;border-radius:50%;background:var(--c)}.dot[aria-pressed=true]:before{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--navy)}
 input[type=text],input[type=email],input[type=tel],input:not([type]),select,textarea{width:100%;min-width:0;min-height:50px;padding:11px 14px;font-size:17px;border:1px solid #b9c3cd;border-radius:10px;background:#fff}
 textarea{resize:vertical;min-height:110px}
-input:focus,select:focus,textarea:focus{border-color:var(--navy);outline:3px solid #10243a22;outline-offset:0}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);outline:3px solid var(--bronze);outline-offset:1px}
 
 /* portal screens drawn in the visitor's own name and colour */
 .scr{background:#fff;border:1px solid #cfd8e1;border-radius:26px;overflow:hidden;color:var(--navy);font-size:15px;line-height:1.45;box-shadow:0 22px 50px #10243a1c}
@@ -222,3 +222,6 @@ body{font-size:17px}.wrap{width:calc(100% - 36px)}.brand{font-size:18px;gap:6px}
 @media(max-width:620px){.home .yw>div{padding:10px 14px}.home .yw h3{font-size:18px}.home #getting-started .sec-head{margin-bottom:8px}.home .terms{margin-top:10px}}
 
 .help{font-size:15px;line-height:1.5;color:#33475b;margin:10px 0 0}.help.fix{margin:-8px 0 16px}.help.fix button{border:0;background:none;padding:6px 2px;min-height:44px;font:inherit;font-weight:600;text-decoration:underline;color:var(--navy);cursor:pointer;overflow-wrap:anywhere;text-align:left}.help[hidden]{display:none}#form-status a{color:var(--navy);font-weight:600}
+
+/* Small links that stand alone are easy to tap. */
+.tpl-card p>a:not(.button),.price-line a{display:inline-flex;align-items:center;min-height:44px}
