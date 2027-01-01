@@ -126,3 +126,5 @@ body[data-style=classic] .role-strip button{background:transparent;box-shadow:in
 .time-off{border-top:1px solid #e8edf2;margin-top:18px;padding-top:16px}.ask+.ask{border-top:1px solid #e8edf2;margin-top:16px;padding-top:16px}.ask strong,.ask small{display:block}.ask p{margin:8px 0 12px}.ask .actions{align-items:center}
 dialog .picker+p{margin-top:16px}
 :is(#close-form,#leave-form) .choices:has([data-action=told-why]){top:auto;bottom:calc(100% + 4px)}
+.zone{margin-bottom:18px;gap:12px}
+@media(max-width:760px){.zone .choices{left:0;right:auto}}
