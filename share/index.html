@@ -406,6 +406,31 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
 #lgz img{flex:1;min-height:0;width:100%;object-fit:contain;cursor:pointer}
 .lgd li.in{animation:lgin 1.6s cubic-bezier(.2,.7,.2,1)}
 @keyframes lgin{from{opacity:0;transform:translateY(-14px);background:color-mix(in srgb,var(--c) 30%,transparent)}}
+/* ---------- bug finder: faults found by the tester, beside the changelogs ---------- */
+#lgsw{display:flex;gap:4px;width:max-content;max-width:100%;padding:4px;margin:0 0 24px;border-radius:999px;border:1.5px solid var(--line);background:rgba(8,21,35,.6)}
+#lgsw button{height:44px;padding:0 18px;border-radius:999px;color:var(--mute);font-size:16px;font-weight:600;white-space:nowrap}
+#lgsw button[aria-pressed=true]{background:var(--ivory);color:var(--night)}#lgsw small{font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
+#bf{--ac:#ff8163;--fq:#74abff;--md:#f2c14e;padding-bottom:60px}
+#bf [data-p=ac]{--c:var(--ac)}#bf [data-p=fq]{--c:var(--fq)}#bf [data-p=md]{--c:var(--md)}
+.bff{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bff button{height:44px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);color:var(--mute);font-size:15px;font-weight:600}
+.bff button[aria-pressed=true]{background:var(--ivory);color:var(--night);border-color:var(--ivory)}
+.bff .cp{margin-left:auto;color:var(--ivory);border-color:rgba(247,244,238,.45)}
+.bfl{list-style:none;margin-top:12px}
+.bfl>li{border-bottom:1px solid var(--line)}
+.bfl .h{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) 18px;gap:0 14px;text-align:left;padding:15px 0;align-items:start}
+.bfl .h>svg{width:22px;height:22px;color:var(--c);margin-top:1px}.bfl .h>svg:last-child{width:16px;height:16px;color:var(--mute);margin-top:5px;transition:transform .2s}
+.bfl .open .h>svg:last-child{transform:rotate(180deg)}
+.bfl b{font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.bfl .m{display:flex;flex-wrap:wrap;gap:5px 12px;color:var(--mute);font-size:14px;margin-top:6px;align-items:center}
+.bfl .lv{border-radius:999px;padding:2px 9px;font-weight:600;font-size:13px;border:1.5px solid var(--line);color:var(--ivory)}
+.bfl .lv.high{background:#e58a72;border-color:#e58a72;color:#2a0d06}.bfl .lv.medium{background:#d39b4a;border-color:#d39b4a;color:#0b1a2a}
+.bfl .lv.ok{background:#7fd3a1;border-color:#7fd3a1;color:#06281a}
+.bfd{padding:0 0 20px 36px;display:grid;gap:14px;max-width:76ch}.bfd h4{font-size:14px;color:var(--mute);font-weight:600;margin-bottom:3px}
+.bfd p{font-size:16px;line-height:1.5;color:#dbe3ea;white-space:pre-line;overflow-wrap:anywhere}
+.bfd img{display:block;max-width:100%;max-height:520px;width:auto;height:auto;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.bfd a{color:var(--ivory);text-underline-offset:3px;overflow-wrap:anywhere;padding:6px 0;display:inline-block}
+@media(max-width:760px){.bfd{padding-left:0}.bff .cp{margin-left:0;width:100%}#lgsw button{padding:0 15px;font-size:15px}}
 .lgm{height:44px;padding:0 18px;margin-top:14px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;font-weight:600}
 .lgm:hover{border-color:var(--steel)}
 @media(max-width:760px){.lgsky{height:215px}.lgp{gap:8px}.lgp button{grid-template-columns:auto minmax(0,1fr);padding:12px}.lgp strong{text-align:right;font-size:21px}.lgp b{grid-column:1/-1;grid-row:2;font-size:15px;margin-top:5px}.lgp span{grid-column:1/-1;font-size:13px}
@@ -450,7 +475,9 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
   <div class="flt" id="flt" role="group" aria-label="Show"></div>
   <div id="grid"></div>
   <section id="ap" hidden aria-label="Approve posts"></section>
+  <div id="lgsw" hidden role="group" aria-label="Show"><button data-v="">Finished work</button><button data-v="bugs">Bug Finder <small></small></button></div>
   <section id="lg" hidden aria-label="Changelogs"></section>
+  <section id="bf" hidden aria-label="Bug Finder"></section>
   <section id="unrev" hidden aria-labelledby="utitle">
    <div class="divider" role="separator"><span>Unreviewed</span></div>
    <h2 class="utitle" id="utitle">Not yet reviewed</h2>
@@ -581,8 +608,8 @@ function cats(){const c=$('#cats'),br=brandOf(cur);c.innerHTML='';c.hidden=!br;i
   b.innerHTML=s.minor?'<span></span> <small></small>':'<b></b><span></span><small></small>';const t=b.querySelector(s.minor?'span':'b');t.textContent=s.name;
   if(!s.minor)b.querySelector('span').textContent=s.sub||'';b.querySelector('small').textContent=nOf(s.id);b.onclick=()=>{location.hash=s.id};c.append(b)})}
 function route(){const h0=location.hash.slice(1).split('/')[0];
- if(h0==='log'||(!h0&&!cur&&store.get('mdtab')==='log')){if(!V.hidden)hide(true);AP.hide();cur='log';store.set('mdtab','log');LG.show();return}
- LG.hide();if(cur==='log'){cur=DATA.sections[0].id;$('#grid').innerHTML=''}
+ if(h0==='log'||(!h0&&!cur&&store.get('mdtab')==='log')){if(!V.hidden)hide(true);AP.hide();cur='log';store.set('mdtab','log');LG.show();BF.sub(location.hash.split('/')[1]==='bugs');return}
+ LG.hide();BF.hide();if(cur==='log'){cur=DATA.sections[0].id;$('#grid').innerHTML=''}
  if(AP.ready()&&(h0==='ap'||(!h0&&!cur&&store.get('mdtab')==='ap'))){if(!V.hidden)hide(true);cur='ap';store.set('mdtab','ap');AP.show();return}
  AP.hide();if(cur==='ap'){cur=DATA.sections[0].id;$('#grid').innerHTML=''}
  if(!cur){const l=store.get('mdtab');cur=DATA.sections.some(s=>s.id===l)?l:DATA.sections[0].id}const h=location.hash.slice(1).split('/');const hs=DATA.sections.find(s=>s.id===h[0]);let sec=hs?h[0]:cur;if(h[1]!==undefined&&DATA.items[+h[1]])sec=DATA.items[+h[1]].s;if(sec!==cur||!$('#grid').children.length){cur=sec;render()}store.set('mdtab',cur);if(brandOf(cur))store.set('mdtab-'+brandOf(cur),cur);
@@ -1125,7 +1152,43 @@ const LG=(()=>{
   const tb=document.querySelector('.tab.lg');tb&&tb.scrollIntoView({inline:'nearest',block:'nearest'});$('#lg').hidden=false;if(again)return;since=seen;if(state==='ok')mark();count();paint();Sky.size();Sky.replay();if(state==='ok')load();scrollTo(0,0)}
  function hide(){if(!shown)return;shown=false;$('#lg').hidden=true;$('#intro').hidden=$('#grid').hidden=false}
  setInterval(()=>{if(DATA&&!document.hidden)load()},60000);setInterval(clock,20000);addEventListener('focus',()=>{if(DATA)load()});
- return{tab,show,hide}})();
+ return{tab,show,hide,P,PS,icon,el,ago,open:async b=>{if(!priv)await load();if(!priv)throw new Error('locked');return unlock(b)}}})();
+
+/* ---- bug finder: what the tester found, and whether it has been fixed (see share/bugs/README.md) ---- */
+const BF=(()=>{const {P,PS,icon,el,ago}=LG,FIRST='2027-01',LV={high:'Stops people',medium:'Gets in the way',low:'Small'},RANK={high:0,medium:1,low:2};
+ const ST={open:['To fix',e=>e.st==='open'||e.st==='back'],fixed:['Fixed, to be checked',e=>e.st==='fixed'],confirmed:['Confirmed fixed',e=>e.st==='confirmed'],all:['All',()=>true]};
+ let on=false,all=[],passes={},state='loading',pick='',st='open',lim=40,busy=null,sig='';const files=new Map(),opened=new Set(),pics=new Map();
+ const month=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'}).slice(0,7);
+ function months(){const o=[];for(let m=FIRST;m<=month();){o.push(m);const [y,n]=m.split('-').map(Number);m=n===12?(y+1)+'-01':y+'-'+String(n+1).padStart(2,'0')}return o}
+ async function read(m,p){const k=m+'/'+p,r=await fetch('bugs/'+k+'.log',{cache:'no-cache'});if(r.status===404)return;if(!r.ok)throw new Error('http');const l=(await r.text()).split('\n').filter(Boolean),f=files.get(k)||{n:0,ops:[]};
+  const got=await Promise.all(l.slice(f.n).map(x=>LG.open(b64(x)).then(b=>JSON.parse(new TextDecoder().decode(b))).catch(()=>[])));files.set(k,{n:l.length,ops:f.ops.concat(...got)})}
+ function build(){all=[];passes={};for(const p of PS){const m=new Map();for(const k of [...files.keys()].filter(k=>k.endsWith('/'+p)).sort())for(const o of files.get(k).ops){
+   if(o.op==='add')m.set(o.id,{...o,p,st:'open',seen:o.at});else if(o.op==='pass')passes[p]=o;else{const e=m.get(o.id);if(e){e.st=o.to;e.note=o.note;e.seen=o.at}}}all.push(...m.values())}
+  all.sort((a,b)=>RANK[a.level]-RANK[b.level]||b.at-a.at)}
+ const load=()=>busy||(busy=(async()=>{try{const ms=months();await Promise.all((state==='ok'?ms.slice(-2):ms).flatMap(m=>PS.map(p=>read(m,p))));build();const was=state,now=all.map(e=>e.id+e.st+e.title).join()+JSON.stringify(passes);state='ok';if(now!==sig||was!=='ok'){sig=now;if(on)paint()}count()}catch(e){if(state!=='ok'){state='bad';if(on)paint()}}finally{busy=null}})());
+ const count=()=>{const n=all.filter(ST.open[1]).length;$('#lgsw small').textContent=n?n.toLocaleString('en-GB'):''};
+ const list=()=>all.filter(e=>(!pick||e.p===pick)&&ST[st][1](e));
+ const text=l=>l.map(e=>`${e.id} (${LV[e.level].toLowerCase()}) ${e.title}\nWhere: ${e.area}${e.link?', '+e.link:''}\nWhat happens: ${e.what}\nHow to see it: ${e.how}\nSuggested fix: ${e.fix}${e.st==='back'?'\nThis one came back: '+(e.note||''):''}`).join('\n\n');
+ function row(e){const li=el('li');li.dataset.p=e.p;const b=el('button','h'),d=el('div'),m=el('div','m');b.innerHTML=icon(e.p);d.append(el('b','',e.title));
+  const say=e.st==='back'?'Came back':e.st==='fixed'?'Fixed, to be checked':e.st==='confirmed'?'Confirmed fixed':e.st==='no'?'Not a fault':'';
+  m.append(el('span','lv '+(e.st==='confirmed'?'ok':e.level),say||LV[e.level]),el('span','',e.id),el('span','',P[e.p].name+', '+e.area),el('span','',ago(e.seen)));d.append(m);b.append(d);
+  b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');li.append(b);
+  const flip=o=>{li.classList.toggle('open',o);b.setAttribute('aria-expanded',o);li.querySelector('.bfd')?.remove();if(!o)return;const x=el('div','bfd');for(const [t,v] of [['What happens',e.what],['How to see it',e.how],['Suggested fix',e.fix],['Latest note',e.note]])if(v){const s=el('div');s.append(el('h4','',t),el('p','',v));x.append(s)}
+   if(e.shot){const i=el('img');i.alt='Picture of the fault: '+e.title;i.width=e.shot.w;i.height=e.shot.h;if(!pics.has(e.shot.f))pics.set(e.shot.f,fetch('bugs/img/'+e.shot.f+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>LG.open(new Uint8Array(a))).then(a=>URL.createObjectURL(new Blob([a],{type:'image/webp'}))));pics.get(e.shot.f).then(u=>i.src=u).catch(()=>{pics.delete(e.shot.f);i.replaceWith(el('p','','The picture didn’t load.'))});x.append(i)}
+   if(/^https:\/\//.test(e.link||'')){const a=el('a','','Open the page');a.href=e.link;a.target='_blank';a.rel='noopener noreferrer';const s=el('div');s.append(a);x.append(s)}li.append(x)};
+  b.onclick=()=>{const o=!opened.has(e.id);opened[o?'add':'delete'](e.id);flip(o)};flip(opened.has(e.id));return li}
+ function paint(){const box=$('#bf');if(state!=='ok'){box.replaceChildren(el('p','empty',state==='bad'?'Bug Finder didn’t load.':'Loading Bug Finder…'));if(state==='bad'){const b=el('button','lgm','Try again');b.onclick=()=>{state='loading';paint();load()};box.append(b)}return}
+  const act=document.activeElement?.dataset?.k,head=el('div','lgh'),n=all.filter(ST.open[1]).length,lastP=PS.map(p=>passes[p]&&{...passes[p],p}).filter(Boolean).sort((a,b)=>b.at-a.at)[0];
+  const h=el('h2'),b0=el('b','',n.toLocaleString('en-GB'));h.append(b0,n===1?' thing to fix':' things to fix');head.append(h);const now=el('div','lgnow');now.append(el('i'));const sp=el('span');if(lastP)sp.append('Last checked ',el('b','',ago(lastP.at)),': '+P[lastP.p].name+'. '+(lastP.note||''));else sp.textContent='The first check hasn’t finished yet.';now.append(sp);head.append(now);
+  const g=el('div','lgp'+(pick?' some':''));g.setAttribute('role','group');g.setAttribute('aria-label','Show one business');PS.forEach(p=>{const m=all.filter(e=>e.p===p),o=m.filter(ST.open[1]),b=el('button');b.dataset.p=p;b.dataset.k=p;b.setAttribute('aria-pressed',pick===p);b.innerHTML=icon(p);b.append(el('b','',P[p].name),el('strong','',String(o.length)),el('span','',passes[p]?'Checked '+ago(passes[p].at):'Not checked yet'));b.onclick=()=>{pick=pick===p?'':p;lim=40;paint()};g.append(b)});
+  const f=el('div','bff');Object.entries(ST).forEach(([k,[t,fn]])=>{const b=el('button','',t+' '+all.filter(e=>(!pick||e.p===pick)&&fn(e)).length);b.dataset.k='s'+k;b.setAttribute('aria-pressed',st===k);b.onclick=()=>{st=k;lim=40;paint()};f.append(b)});
+  const l=list(),cp=el('button','cp','Copy this list for Claude');cp.dataset.k='cp';cp.onclick=async()=>{try{await navigator.clipboard.writeText(text(l.slice(0,60)));cp.textContent=l.length>60?'Copied the first 60':'Copied'}catch(e){cp.textContent='Copying didn’t work here'}};if(l.length)f.append(cp);
+  const u=el('ul','bfl');u.append(...l.slice(0,lim).map(row));box.replaceChildren(head,g,f,l.length?u:el('p','empty','Nothing here.'));
+  if(l.length>lim){const b=el('button','lgm','Show more');b.onclick=()=>{lim+=60;paint()};box.append(b)}if(act)box.querySelector(`[data-k="${act}"]`)?.focus({preventScroll:true})}
+ document.querySelectorAll('#lgsw button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v?'log/bugs':'log'});
+ function sub(x){$('#lgsw').hidden=false;document.querySelectorAll('#lgsw button').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.v===x));$('#lg').hidden=x;$('#bf').hidden=!x;const was=on;on=x;if(x&&!was){paint();scrollTo(0,0)}load()}
+ setInterval(()=>{if(!document.hidden&&!$('#lgsw').hidden)load()},60000);
+ return{sub,hide(){on=false;$('#lgsw').hidden=$('#bf').hidden=true}}})();
 </script>
 </body>
 </html>
