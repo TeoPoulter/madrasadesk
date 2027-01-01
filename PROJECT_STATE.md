@@ -142,3 +142,6 @@ Keep this entry short. Fetch the latest remote branch and resolve any work in pr
 ## 1 Jan 2027: Ramadan plan page, and brothers and sisters in the sample portal
 - New madrasah-ramadan-plan.html (planning dates, weekly themes, a 30-day chart maker), linked from the templates page, the shared footer and the sitemap. The software page links all nine country pages. Live; checked at 390 and 1440 px, and the chart prints on one A4 or Letter page per child.
 - portal.js and portal.css v=20270101f. Sample pupils can share a `home` value; `childTabs` then shows the parent a button for each child. Live; checked in every layout at 390 and 1440 px. Not checked: Safari, a real phone.
+
+## 1 Jan 2027 (evening): forms, notices and the committee page in the sample portal
+- portal.js and portal.css v=20270101h. A parent reads and signs the trip form (`signDialog`) and `tripCount` updates for staff; `noticeCard` shows the newest notice on a family's first screen; `FAMILY` holds the wording pupils and parents read on feature pages; `toPage` brings the opened page into view after a menu tap. The head's Reports page prints a one-page summary for the committee (`committeeDoc`), totals only, with fees only when fee records are switched on. Checked in Chromium at 320, 390 and 1440 px in every role and layout. Not checked: Safari, a real phone, a real printer.
