@@ -66,7 +66,11 @@ function week(){const d=new Date(),m=new Date(d);m.setDate(d.getDate()-((d.getDa
 const brief=iso=>{const d=new Date(iso+'T12:00');return isNaN(d)?iso:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 const nice=iso=>{const d=new Date(iso+'T12:00');return isNaN(d)?iso:d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})};
 function person(s){return `<div class="person"><span class="avatar">${esc(initials(s.name))}</span><div><strong>${esc(s.name)}</strong><small>${esc(s.group)}</small></div></div>`}
-function heading(title,sub,action=''){return `<div class="page-heading"><div><span class="eyebrow">${esc(state.role==='admin'?'Head’s view':state.role==='student'?'Pupil’s view':state.role==='parent'?'Parent’s view':'Teacher’s view')}</span><h1>${title}</h1><p>${sub}</p></div>${action}</div>`}
+function heading(title,sub,action=''){return `<div class="page-heading"><div><span class="eyebrow">${esc(state.role==='admin'?'Head’s view':state.role==='student'?'Pupil’s view':state.role==='parent'?'Parent’s view':'Teacher’s view')}</span><h1>${title}</h1><p>${sub}</p>${state.page==='overview'?bothDates():''}</div>${action}</div>`}
+/* Today in both calendars. The Islamic date is worked out (Umm al-Qura), so a madrasa can move it a day to follow its own moon sighting. */
+const HIJRI=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab','Sha‘ban','Ramadan','Shawwal','Dhu al-Qa‘dah','Dhu al-Hijjah'];
+function hijri(d){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});if(!/^islamic/.test(f.resolvedOptions().calendar))return '';const o={};f.formatToParts(d).forEach(x=>o[x.type]=x.value);return HIJRI[o.month-1]&&o.day>0?`${+o.day} ${HIJRI[o.month-1]} ${o.year}`:''}catch(e){return ''}}
+function bothDates(){const d=new Date(),m=new Date();m.setDate(m.getDate()+(+state.moon||0));const h=hijri(m);return `<p class="both-dates">${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}${h?` <span>${h}</span>`:''}</p>`}
 const markOf=s=>s.attendance==='Not recorded'?'Not taken yet':s.attendance;
 const MARKS=[['Present','P'],['Late','L'],['Absent','A']];
 function markRow(s){return `<div class="student-row mark-row"><strong>${esc(s.name)}${toldText(s)&&!state.lesson?`<small>${esc(toldText(s))}</small>`:''}</strong><div class="marks" role="group" aria-label="${esc(s.name)}">${MARKS.map(([v,l])=>`<button type="button" class="m-${l}" data-action="attendance" data-id="${s.id}" data-value="${v}" aria-pressed="${s.attendance===v}" aria-label="${v}">${l}</button>`).join('')}</div></div>`}
@@ -174,6 +178,7 @@ $('#custom-colour').oninput=e=>{state.colour=e.target.value;render();keepDesign(
 $('#logo-upload').onchange=e=>readLogo(e.target.files[0]);$('#remove-logo').onclick=()=>{state.logo='';$('#logo-upload').value='';render()};
 for(const [id,key] of [['portal-font','font'],['portal-shape','shape'],['portal-density','density']])$('#'+id).onchange=e=>{state[key]=e.target.value;render()};
 for(const [id,key] of [['show-stats','showStats'],['show-activity','showActivity'],['show-progress','showProgress']])$('#'+id).onchange=e=>{state[key]=e.target.checked;render()};
+$('#moon').onchange=e=>{state.moon=+e.target.value;render()};
 
 /* ---------- design kept in this tab, shared with the enquiry form ---------- */
 const KEY='md_design';
