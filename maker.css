@@ -39,3 +39,5 @@ main.document{width:100%!important}
 .calc .mk-long,.calc .mk-row textarea{min-height:74px;line-height:1.4;resize:vertical;field-sizing:content}.lp td,.nts{white-space:pre-line}
 @media(max-width:640px){.calc .mk-long,.calc .mk-row textarea{min-height:98px}}
 .tg th small{display:block;font-weight:400;font-size:.85em}
+/* Undo, after a row is removed or a list is cleared. */
+.mk-gone{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:10px 0 0;font-size:16px;color:var(--navy)}.mk-undo{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--navy);background:#fff;color:var(--navy);font:600 16px/1.2 Inter,sans-serif;cursor:pointer}@media print{.mk-gone{display:none}}

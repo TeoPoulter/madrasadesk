@@ -10,14 +10,15 @@ var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 function rows(box,field,cols,word,blank,change){
  var read=function(){try{var a=JSON.parse(field.value);return Array.isArray(a)?a:[]}catch(e){return []}};
  var write=function(a){field.value=JSON.stringify(a);field.dispatchEvent(new Event('change',{bubbles:true}));change(a)};
- var open=-1,brief=function(r){return cols.filter(function(c,i){return i&&(c.t==='days'?(r.days||[]).length:r[c.k])}).slice(0,3).map(function(c){return c.t==='days'?r.days.join(' '):c.t==='time'?nice(r[c.k]):c.t==='date'?day(r[c.k]):r[c.k]}).join(', ').replace(/(\d{4}), (\d{1,2} \w{3} \d{4})/,'$1 to $2').replace(/([ap]m), (\d[\d:]*[ap]m)/,'$1 to $2')};
+ /* What was there before a row was removed, or the list was started again. */
+ var gone=null,open=-1,brief=function(r){return cols.filter(function(c,i){return i&&(c.t==='days'?(r.days||[]).length:r[c.k])}).slice(0,3).map(function(c){return c.t==='days'?r.days.join(' '):c.t==='time'?nice(r[c.k]):c.t==='date'?day(r[c.k]):r[c.k]}).join(', ').replace(/(\d{4}), (\d{1,2} \w{3} \d{4})/,'$1 to $2').replace(/([ap]m), (\d[\d:]*[ap]m)/,'$1 to $2')};
  var timed=cols.some(function(c){return c.k=='from'&&c.t=='time'}),late=function(r){return timed&&r.from&&r.to&&r.to<=r.from?'This finishes before it starts. Please check am and pm.':''};
  /* The same teacher or room in two classes whose times overlap on a shared day: say so, and allow it. */
  var same=function(x,y){var n=function(v){return String(v||'').trim().replace(/\s+/g,' ').toLowerCase()};return n(x)&&n(x)===n(y)&&!/^(tbc|tba|[-–—?]+)$/.test(n(x))},end=function(r){return r.to||r.from+'~'};
  var clash=function(r,a){if(!timed||!r.from||late(r))return '';var out=[],said={};a.forEach(function(o){if(o===r||!o.from||late(o)||!(r.from<end(o)&&o.from<end(r)))return;
   var d=DAYS.filter(function(x){return (r.days||[]).indexOf(x)>=0&&(o.days||[]).indexOf(x)>=0});if(!d.length)return;var w=(o.name||'').trim()||'another class',at=' at this time'+(d.length<r.days.length?' on '+d.join(', ').replace(/, (\w+)$/,' and $1'):'')+'.';
   if(!said.t&&same(r.teacher,o.teacher))out.push(said.t=r.teacher.trim()+' is already teaching '+w+at);if(!said.r&&same(r.room,o.room))out.push(said.r=r.room.trim()+' is already used by '+w+at)});return out.join(' ')};
- function draw(){var a=read();box.innerHTML='<div class="mk-top"><button type="button" class="mk-add">+ Add a '+esc(word.toLowerCase())+'</button>'+(a.length?'<button type="button" class="mk-blank">Start with a blank one</button>':'')+'</div><div class="mk-rows">'+a.map(function(r,i){var n=esc(r[cols[0].k]&&typeof r[cols[0].k]==='string'&&r[cols[0].k]||word+' '+(i+1));
+ function draw(){var a=read();box.innerHTML='<div class="mk-top"><button type="button" class="mk-add">+ Add a '+esc(word.toLowerCase())+'</button>'+(a.length?'<button type="button" class="mk-blank">Start with a blank one</button>':'')+'</div>'+(gone?'<p class="mk-gone" role="status">'+gone.say+' <button type="button" class="mk-undo">Undo</button></p>':'')+'<div class="mk-rows">'+a.map(function(r,i){var n=esc(r[cols[0].k]&&typeof r[cols[0].k]==='string'&&r[cols[0].k]||word+' '+(i+1));
   if(i!==open)return '<button type="button" class="mk-fold" data-open="'+i+'"><span><b>'+n+'</b><small>'+esc(brief(r))+'</small>'+(late(r)||clash(r,a)?'<small class="mk-warn">'+esc(late(r)||clash(r,a))+'</small>':'')+'</span><i>Edit</i></button>';
   return '<div class="mk-row" role="group" aria-label="'+esc(word)+' '+(i+1)+'">'+cols.map(function(c){var id=c.k+'-'+i,v=r[c.k];
    if(c.t==='days')return '<fieldset class="full"><legend>'+c.l+'</legend><div class="mk-days">'+DAYS.map(function(d){return '<button type="button" data-i="'+i+'" data-day="'+d+'" aria-pressed="'+((v||[]).indexOf(d)>=0)+'">'+d+'</button>'}).join('')+'</div></fieldset>';
@@ -25,15 +26,18 @@ function rows(box,field,cols,word,blank,change){
    return '<div class="'+(c.w||'')+'"><label for="'+id+'">'+c.l+'</label><input id="'+id+'" data-i="'+i+'" data-k="'+c.k+'" type="'+(c.t||'text')+'" value="'+esc(v)+'" placeholder="'+esc(c.p||'')+'" autocomplete="off"></div>'+(timed&&c.k=='to'?'<p class="full mk-warn" role="alert">'+late(r)+'</p>':'')}).join('')+
   (timed?'<p class="full mk-warn mk-clash" role="status">'+esc(clash(r,a))+'</p>':'')+'<div class="full mk-end"><button type="button" class="mk-ok">Done</button><button type="button" class="mk-del" data-i="'+i+'">Remove '+n+'</button></div></div>'}).join('')+'</div>'}
  var warn=function(r,a){[['.mk-warn',late(r)],['.mk-clash',clash(r,a)]].forEach(function(x){var w=box.querySelector('.mk-row '+x[0]);if(w&&w.textContent!==x[1])w.textContent=x[1]})};
- box.addEventListener('input',function(e){var t=e.target;if(!t.dataset.k)return;var a=read();a[+t.dataset.i][t.dataset.k]=t.value;write(a);warn(a[+t.dataset.i],a)});
+ /* Once something new is typed after clearing the list, the old list can't come back over it. */
+ var kept=function(){if(!gone||gone.row)return;gone=null;var n=box.querySelector('.mk-gone');if(n)n.remove()};
+ box.addEventListener('input',function(e){var t=e.target;if(!t.dataset.k)return;kept();var a=read();a[+t.dataset.i][t.dataset.k]=t.value;write(a);warn(a[+t.dataset.i],a)});
  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=read();
-  if(b.dataset.day){var r=a[+b.dataset.i],l=r.days||[],k=l.indexOf(b.dataset.day);k<0?l.push(b.dataset.day):l.splice(k,1);r.days=l;b.setAttribute('aria-pressed',k<0);write(a);warn(r,a)}
+  if(b.dataset.day){kept();var r=a[+b.dataset.i],l=r.days||[],k=l.indexOf(b.dataset.day);k<0?l.push(b.dataset.day):l.splice(k,1);r.days=l;b.setAttribute('aria-pressed',k<0);write(a);warn(r,a)}
   else if(b.dataset.open){open=+b.dataset.open;draw();box.querySelector('.mk-row input').focus()}
   else if(b.className==='mk-ok'){var w=open;open=-1;draw();var q=box.querySelector('[data-open="'+w+'"]');if(q)q.focus()}
-  else if(b.className==='mk-blank'){open=0;write([blank({})]);draw();box.querySelector('.mk-row input').focus()}
-  else if(b.className==='mk-del'){a.splice(+b.dataset.i,1);open=-1;write(a);draw();box.querySelector('.mk-add').focus()}
-  else if(b.className==='mk-add'){a.push(blank(a[a.length-1]||{}));open=a.length-1;write(a);draw();box.querySelector('.mk-row input').focus()}});
- field.addEventListener('mk-load',function(){open=-1;draw();change(read())});
+  else if(b.className==='mk-undo'){var g=gone;gone=null;open=-1;if(g.row)a.splice(Math.min(g.at,a.length),0,g.row);else a=g.was;write(a);draw();box.querySelector('.mk-add').focus()}
+  else if(b.className==='mk-blank'){gone={was:a,say:'Your list is cleared.'};open=0;write([blank({})]);draw();box.querySelector('.mk-row input').focus()}
+  else if(b.className==='mk-del'){gone={at:+b.dataset.i,say:'Removed.'};gone.row=a.splice(+b.dataset.i,1)[0];open=-1;write(a);draw();box.querySelector('.mk-add').focus()}
+  else if(b.className==='mk-add'){gone=null;a.push(blank(a[a.length-1]||{}));open=a.length-1;write(a);draw();box.querySelector('.mk-row input').focus()}});
+ field.addEventListener('mk-load',function(){open=-1;gone=null;draw();change(read())});
  draw();change(read())}
 /* Rows stretch to fill the sheet, and the letters get bigger when there are fewer of them. */
 function fit(){document.querySelectorAll('.sheet').forEach(function(s){var land=/landscape/.test(s.dataset.page||''),n=s.querySelectorAll('table:not(.tg) tbody tr').length,room=land?(s.classList.contains('qg')?96:118):212;if(!n)return;var key=s.querySelector('.qkey');if(key)room-=Math.ceil(key.children.length/4)*5+6;
@@ -46,7 +50,9 @@ document.addEventListener('DOMContentLoaded',function(){var form=document.queryS
  var tell=function(e){['input','change'].forEach(function(n){e.dispatchEvent(new Event(n,{bubbles:true}))});e.dispatchEvent(new Event('mk-load'))};
  var names=form.querySelector('#names,#pp'),note=document.createElement('p');note.className='mk-saved';note.hidden=true;
  note.innerHTML='<span></span><button type="button" class="mk-clear">Clear and start again</button>';form.after(note);
- var say=function(t){note.hidden=false;note.firstChild.textContent=t};
+ var clear=note.lastChild,was=null,say=function(t){note.hidden=false;was=null;note.firstChild.textContent=t;clear.textContent='Clear and start again'};
+ /* Puts saved answers into the boxes. */
+ var fill=function(v){busy=true;els.forEach(function(e){if(typeof v[e.id]==='string')e.value=v[e.id]});els.forEach(tell);busy=false};
  var busy=true,saved=null;try{saved=JSON.parse(get(P)||'null')}catch(e){}
  if(saved){els.forEach(function(e){if(typeof saved[e.id]==='string'&&!(e.placeholder&&/^Ustadh/.test(e.placeholder)&&saved[e.id]===e.placeholder))e.value=saved[e.id]});els.forEach(tell);say('Your last entries are back. They are saved on this device only.')}
  var cls=get(CL);
@@ -55,7 +61,10 @@ document.addEventListener('DOMContentLoaded',function(){var form=document.queryS
  var keep=function(e){if(busy||!e.isTrusted&&e.target.type!=='hidden')return;var v={};els.forEach(function(x){if(!('today' in x.dataset&&x.value===first[x.id]))v[x.id]=x.value});if(put(P,JSON.stringify(v)))say('Saved on this device only.');
   if(names&&e.target===names){var l=names.value.split('\n').map(function(x){return x.trim()}).filter(Boolean);if(l.length>1)put(CL,l.join('\n'))}};
  form.addEventListener('input',keep);form.addEventListener('change',keep);
- note.querySelector('button').onclick=function(){form.querySelectorAll('.mk-set').forEach(function(x){x.remove()});busy=true;del(P);if(names)del(CL);els.forEach(function(e){e.value=first[e.id]});els.forEach(tell);busy=false;note.hidden=true};
+ clear.onclick=function(){if(was){var w=was;fill(w.v);if(w.p)put(P,w.p);if(w.c)put(CL,w.c);say('Your entries are back.');return}
+  var old={p:get(P),c:names?get(CL):null,v:{}};els.forEach(function(e){old.v[e.id]=e.value});form.querySelectorAll('.mk-set').forEach(function(x){x.remove()});busy=true;del(P);if(names)del(CL);els.forEach(function(e){e.value=first[e.id]});els.forEach(tell);busy=false;say('Cleared.');was=old;clear.textContent='Undo'};
+ /* The same page open in another tab: take its changes, so this tab can't save an older copy over them. */
+ addEventListener('storage',function(e){if(e.key!==P)return;var v=null;try{v=JSON.parse(e.newValue||'null')}catch(x){}fill(v?Object.assign({},first,v):first);if(v)say('Updated from your other tab. Saved on this device only.');else note.hidden=true});
  /* Long lists print in batches, and a number outside the range is changed in its box, with a word about it. */
  var page0=location.pathname.split('/').pop().replace('.html',''),most=page0=='class-khatm-planner'?200:60;
  ['names','pp','ls'].forEach(function(i){var t=form.querySelector('textarea#'+i);if(!t)return;var m=document.createElement('p');m.className='mk-warn';m.setAttribute('role','status');t.after(m);
