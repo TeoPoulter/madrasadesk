@@ -176,3 +176,5 @@ html:has(body.in-lesson:not(.in-start)){scroll-padding:90px 0 120px}
 /* The words keep a readable width; the pill or button moves underneath when there isn't room */
 .hz-part{display:flex;flex-wrap:wrap}.hz-part>small{flex:1 0 100%}.hz-part>strong{flex:1 1 8em;min-width:0}
 .main-content .mark-row:has([data-action^=stone],[data-action^=print-stone],[data-action^=slip]){flex-wrap:wrap!important}.main-content .mark-row:has([data-action^=stone],[data-action^=print-stone],[data-action^=slip])>strong{flex:1 1 7em;min-width:0}
+.qpage.joined{grid-template-columns:repeat(3,1fr);font-size:36px}
+@media(max-width:350px){.qpage.joined{font-size:31px;gap:8px}}
