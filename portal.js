@@ -3,7 +3,7 @@ let domainEdited=false;function followDomain(name,sel){if(domainEdited)return;co
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const styles=[['modern','Simple','A side menu and a clear view of today.'],['classic','School dashboard','Top menu, class cards and a weekly timetable.'],['focus','Learning hub','Progress and next actions first.']];
 let state={style:'modern',logo:'',font:'inter',shape:'soft',density:'comfortable',showStats:true,showActivity:true,showProgress:true,colour:'#1f5c4a',features:['hifz'],register:'',lesson:null,brand:'Noor Academy',domain:'portal.nooracademy.co.uk',mode:'team',role:'teacher',page:'overview',selected:'s1',students:[],homework:[],activity:[]};
-function samples(plan=state.samplePlan||'Madrasa'){const presets={Teacher:[16,2],Madrasa:[48,6],Tailored:[240,12]};state.samplePlan=presets[plan]?plan:'Madrasa';const [count,classes]=presets[state.samplePlan];seedRecords(count,classes)}
+function samples(plan=state.samplePlan||'Madrasa'){const presets={Teacher:[16,2],Madrasa:[48,6],Tailored:[240,12]};state.samplePlan=presets[plan]?plan:'Madrasa';const [count,classes]=presets[state.samplePlan];seedRecords(count,classes);state.madeFor=state.mode}
 const LESSON='Qaidah, Group B';
 /* Made-up teachers, rooms and times for each class. */
 const INFO={'Qaidah, Group B':['Ustadh Bilal','Room 1','5:00 to 6:00 pm'],'Qur’an Reading':['Ustadha Sana','Room 2','5:00 to 6:00 pm'],'Tajweed':['Ustadh Hamza','Room 3','5:00 to 6:00 pm'],'Hifz Circle':['Ustadh Bilal','Room 4','6:15 to 7:45 pm'],'Qaidah, Group A':['Ustadha Maryam','Room 1','4:00 to 4:50 pm'],'Islamic Studies':['Ustadh Yahya','Main hall','5:00 to 6:00 pm']};
