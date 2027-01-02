@@ -37,7 +37,7 @@ function alts(list){$('#alts').replaceChildren(...list.filter(x=>x!==shown).slic
 $('#unsure').onclick=()=>answer({q:'Nothing prepared for this one',say:'That’s a good question. I’ll check it and confirm it in writing today, in sha Allah.',tag:'',care:'',links:[]});
 function pin(on){pinned=on;$('#pin').setAttribute('aria-pressed',on);$('#pin').textContent=on?'Held. Press to follow again':'Hold this answer';}
 $('#pin').onclick=()=>pin(!pinned);
-function match(english,final,raw=''){if(!find)return;const got=find(english),top=quick(raw+' '+english),list=got.map(x=>x.e),strong=got.length&&got[0].strong;
+function match(english,final,raw='',now=english){if(!find)return;const got=find(english),top=quick(raw+' '+now),list=got.map(x=>x.e),strong=got.length&&got[0].strong;
  if(!pinned&&top){if(shown!==top)answer(top,list);else{mark(false);alts(list);}return;}
  if(!pinned&&strong){if(shown!==got[0].e)answer(got[0].e,list);else{mark(false);alts(list);}}
  else if(final){if(!pinned&&english.split(/\s+/).length>=4)mark(true);if(got.length)alts(list);}}
@@ -53,7 +53,7 @@ function choose(c){client=c;const list=entries(c);find=build(list);quick=instant
  $('#lines').replaceChildren(...(c.client.urdu||[]).map(([en,ro])=>{const d=el('div',null,'ur-say');d.append(el('small',en),el('span',ro));return d;}));
  showStep();if(listening){rec&&rec.abort();}}
 $('#more').onclick=()=>{const m=$('#drawer');m.hidden=!m.hidden;$('#more').setAttribute('aria-pressed',!m.hidden);if(!m.hidden)m.scrollIntoView({behavior:'smooth'});};
-$('#close').onclick=()=>{$('#box').hidden=true;pin(false);};
+$('#close').onclick=()=>{$('#box').hidden=true;shown=null;pin(false);};
 $('#type').addEventListener('keydown',async e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;let en=v;try{en=(await translate(v,'en')).out||v;}catch(_){}
  const got=find(en+' '+v);if(got.length){pin(false);answer(got[0].e,got.map(x=>x.e));}else $('#unsure').click();e.target.select();});
 
@@ -68,11 +68,11 @@ async function heard(text,final){const n=++seq;
  try{const t=await translate(text,'en');if(n<matched&&!final)return;
   if(n>=matched){matched=n;$('#en').textContent=t.out;$('#ro').textContent=t.fromRoman;
    // A question is often split by a pause, so a short piece is matched together with the one before it.
-   match(final&&t.out.split(/\s+/).length<5?prev+' '+t.out:t.out,final,text);}
+   match(final&&t.out.split(/\s+/).length<5?prev+' '+t.out:t.out,final,text,t.out);}
   if(final){prev=t.out;const li=el('li',t.out);li.append(el('small',t.fromRoman||text));$('#log').prepend(li);while($('#log').children.length>60)$('#log').lastChild.remove();}
  }catch(e){$('#en').textContent='(Translation didn’t load. Ask Mu’izz.)';$('#ro').textContent='';}}
 let busy=false,waiting='';
-async function partial(text){waiting=text;if(busy)return;busy=true;while(waiting){const t=waiting;waiting='';await heard(t,false);}busy=false;}
+async function partial(text){waiting=text;if(busy)return;busy=true;while(waiting){const t=waiting;waiting='';await heard(t,false);await new Promise(r=>setTimeout(r,300));}busy=false;}
 function run(){if(!listening)return;const r=new SR();rec=r;r.lang=$('#lang').value;r.continuous=true;r.interimResults=true;
  r.onresult=ev=>{if(r!==rec)return;if(mine){r.skip=ev.results.length;return;}fails=0;let mid='';for(let i=Math.max(ev.resultIndex,r.skip||0);i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal){const t=x[0].transcript.trim();if(t){waiting='';$('#ur').textContent=t;pop(t);heard(t,true);}}else mid+=x[0].transcript;}
   mid=mid.trim();if(mid){$('#ur').textContent=mid;pop(mid);partial(mid);}};

@@ -31,7 +31,7 @@ export function entries({L,client:c}){const out=[];
 // This runs on the raw speech, so the box is up before the translation is back. The first that fits wins; price is last.
 const TOPICS=[
  [/whats ?app|واٹس|वाट्स|व्हाट्स|वॉट्स/i,/whatsapp/i],
- [/holiday|vacation|\beid\b|ramadan|ramzan|چھٹی|چھٹیوں|چھٹیاں|تعطیل|छुट्टी|छुट्टियों|छुट्टियां/i,/holiday/i],
+ [/holiday|vacation|\beid\b|ramadan|ramzan|چھٹی(?! (جماعت|کلاس))|چھٹیوں|چھٹیاں|تعطیل|छुट्टी|छुट्टियों|छुट्टियां/i,/holiday/i],
  [/discount|ڈسکاؤنٹ|رعایت|डिस्काउंट|रियायत/i,/give us a discount/i],
  [/back ?up|بیک ?اپ|बैकअप|बैक अप/i,/backed up|back ?up/i],
  [/\bbranch|برانچ|شاخ|ब्रांच|शाखा/i,/branch/i],
@@ -39,11 +39,11 @@ const TOPICS=[
  [/hostel|ہاسٹل|ہوسٹل|हॉस्टल|होस्टल/i,/hostel/i],
  [/\bgames?\b|گیم|गेम/i,/anything fun|\bgames?\b/i],
  [/tajweed|تجوید|तजवीद/i,/tajweed/i],
- [/\ba\.?i\b|artificial|اے ?آئی|آرٹیفیشل|एआई|ए आई/i,/do you have ai|just ask it a question/i],
+ [/\ba\.?i\b|artificial|آرٹیفیشل|(^|\s)(اے ?آئی|एआई|ए आई)(?=\s|$|[،۔؟?.,।])/i,/do you have ai|just ask it a question/i],
  [/online (fee|payment|pay)|pay (fees? )?online|آن ?لائن (فیس|ادائیگی|پیمنٹ)|فیس آن ?لائن|ऑनलाइन (फीस|पेमेंट)|फीस ऑनलाइन/i,/pay online|pay by card/i],
  [/\bapp\b|ایپ|ऐप|एप\b/i,/is there an app/i],
 ];
-const PRICE=/how much|price|\bcost|charge|قیمت|خرچ|پیسے|پیسہ|کتنے (کا|کی|میں)|کتنا (ہوگا|ہو گا|لگے)|कीमत|क़ीमत|पैसे|खर्च|कितने (का|की|में)|कितना (होगा|लगेगा)/i;
+const PRICE=/how much(?! (time|notice|longer|work|data))|price|\bcost|(?<!in )\bcharge|قیمت|خرچ|پیسے|پیسہ|کتنے (کا|کی|میں)|کتنا (ہوگا|ہو گا|لگے)|कीमत|क़ीमत|पैसे|खर्च|कितने (का|की|में)|कितना (होगा|लगेगा)/i;
 export function instant(list){
  const found=TOPICS.map(([heard,title])=>[heard,list.find(e=>title.test(e.q))]),price=list.find(e=>e.q==='How much is it?');
  return text=>{const hit=found.find(([heard,e])=>e&&heard.test(text));return hit?hit[1]:PRICE.test(text)?price||null:null;};
