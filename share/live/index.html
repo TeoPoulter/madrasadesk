@@ -20,19 +20,26 @@ button,select,.lk{cursor:pointer}button[aria-pressed=true]{background:var(--ink)
 #state{margin-left:auto;color:var(--soft);font-size:14px;display:flex;gap:8px;align-items:center}
 #dot{width:10px;height:10px;border-radius:50%;background:#55697f}#dot.on{background:var(--ok)}#dot.bad{background:var(--bad)}
 #meter{width:60px;height:8px;border-radius:4px;background:var(--in);overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--ok)}
-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;padding:12px;max-width:1500px;margin:0 auto}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1100px;margin:0 auto;padding:16px;min-height:calc(100svh - 70px);display:flex;flex-direction:column;gap:16px}
+#heard{text-align:center;padding:2vh 0}
+#en{font-size:clamp(28px,4.6vw,52px);line-height:1.18;font-weight:600;overflow-wrap:anywhere}
+#ro{font-size:clamp(19px,2.6vw,30px);color:var(--gold);margin-top:8px;overflow-wrap:anywhere}
+#ur{font-size:18px;color:var(--soft);margin-top:4px}#hint{color:var(--soft);margin-top:10px}#mine{margin-top:10px}
+#box{background:var(--ink);color:#0c1c2e;border-radius:24px;padding:18px 24px 20px;box-shadow:0 18px 60px #0008}
+#box.pop{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(14px) scale(.97);opacity:0}}
+@media(prefers-reduced-motion:reduce){#box.pop{animation:none}}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:center}
+#q{font-size:17px;color:#7a5a1c;font-weight:600}
+#price{font-size:clamp(24px,3.4vw,38px);font-weight:700;color:#0e5c4a;margin-top:6px}#price:empty,#care:empty{display:none}
+#say{font-size:clamp(24px,3.4vw,40px);line-height:1.25;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
+#care{color:#8a4b12;margin-top:10px;font-size:15px}#tag{color:#0e5c4a;font-weight:600;align-self:center}
+#box button,#box .lk{color:#0c1c2e;background:transparent;border-color:#c9c2b4}#box button[aria-pressed=true]{background:#0c1c2e;color:var(--ink)}
+#drawer{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 h2{font-size:13px;color:var(--soft);font-weight:600;margin-bottom:8px}
 .col{display:flex;flex-direction:column;gap:12px}
-#en{font-size:clamp(26px,3.2vw,42px);line-height:1.2;font-weight:600;min-height:2.4em;overflow-wrap:anywhere}
-#ro{font-size:clamp(19px,2vw,26px);color:var(--gold);margin-top:10px;overflow-wrap:anywhere}
-#ur{font-size:22px;line-height:2;color:var(--soft);margin-top:4px}
 #log{list-style:none;max-height:34vh;overflow:auto}#log li{border-top:1px solid var(--line);padding:8px 0}#log small{display:block;color:var(--soft)}
-#q{font-size:17px;color:var(--gold);font-weight:600}
-#say{font-size:clamp(24px,2.7vw,36px);line-height:1.28;font-weight:600;margin:8px 0;overflow-wrap:anywhere}
 .ur-say{background:var(--in);border-radius:12px;padding:10px 12px;font-size:19px;margin-top:8px}.ur-say small{display:block;color:var(--soft);font-size:13px}
-#care{color:#f0c58a;margin-top:10px}#tag{display:inline-block;margin-top:6px;color:var(--ok);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lk{text-decoration:none;display:inline-flex;align-items:center}
 .alt button{font-weight:500;text-align:left}
 input{width:100%;font-weight:400}
@@ -52,30 +59,31 @@ input{width:100%;font-weight:400}
  <button id="stop" class="stop" hidden>Stop</button>
  <select id="lang" aria-label="Language they speak"><option value="ur-IN">Urdu (India)</option><option value="ur-PK">Urdu (Pakistan)</option><option value="hi-IN">Hindi</option><option value="en-GB">English</option></select>
  <span id="state" role="status"><span id="meter" hidden><i></i></span><span id="dot"></span><span id="status">Not listening</span></span>
+ <button id="more" aria-pressed="false">More</button>
 </header>
 <main>
- <div class="col">
-  <section class="card"><h2>They are saying</h2><p id="en">Press “Listen to the Meet tab”.</p><p id="ro" lang="ur-Latn"></p><p id="ur" dir="auto"></p>
-   <div class="row"><button id="mine" hidden aria-pressed="false">I'm talking (hold Space)</button></div></section>
-  <section class="card"><h2>Type it instead</h2><input id="type" placeholder="A word or a question, then Enter: holiday, price, backup…" autocomplete="off"></section>
-  <section class="card"><h2>Said so far (not saved)</h2><ol id="log"></ol></section>
-  <section class="card note"><p><b>Set up.</b> Join Google Meet in Chrome. Press “Listen to the Meet tab”, pick the Meet tab and keep “Also share tab audio” on. Headphones are fine this way.</p>
-   <p style="margin-top:8px"><b>Microphone instead:</b> play the call out loud, without headphones, and hold Space while you or Mu’izz talk.</p>
-   <p style="margin-top:8px">Put this page in its own window and share only the portal tab with them. Their speech goes to Google to be written down and translated. Nothing is recorded or saved here.</p>
-   <p style="margin-top:8px"><b>Say at the start:</b> “I’m using a live translation tool so I don’t miss anything. Nothing is recorded.”<br><span lang="ur-Latn">“Main samajhne ke liye live tarjuma tool istemal kar raha hoon. Kuch record nahin hota.”</span></p>
-   <div class="row"><label class="lk">Test with a recording<input id="file" type="file" accept="audio/*" hidden></label></div></section>
- </div>
- <div class="col">
-  <section class="card" aria-live="polite"><h2>Say this</h2><p id="q">The answer appears here when they ask something.</p><p id="say"></p><span id="tag"></span>
-   <div class="ur-say" id="sayur" hidden><small>In Urdu (machine translation, Mu’izz’s wording wins)</small><span id="sayro" lang="ur-Latn"></span></div>
-   <p id="care"></p><div class="row" id="links"></div>
-   <div class="row"><button id="pin" aria-pressed="false">Hold this answer</button><button id="unsure">Not sure</button></div>
-   <div class="row alt" id="alts"></div></section>
-  <section class="card"><h2>Script</h2><p id="stepname" class="note"></p><p id="step"></p><div class="ur-say" hidden id="stepur"><small>In Urdu (machine translation)</small><span></span></div>
-   <div class="row" id="steplinks"></div><div class="row"><button id="prev">Back</button><button id="next">Next step</button></div></section>
-  <section class="card"><h2>Lines to read out</h2><div id="lines"></div></section>
- </div>
+ <section id="heard" aria-live="polite"><p id="en">Ready when you are.</p><p id="ro" lang="ur-Latn"></p><p id="ur" dir="auto"></p>
+  <p id="hint">Press “Listen to the Meet tab”, pick the Meet tab and keep “Also share tab audio” on.</p>
+  <button id="mine" hidden aria-pressed="false">I'm talking (hold Space)</button></section>
+ <section id="box" hidden aria-live="assertive">
+  <div class="top"><p id="q"></p><button id="close" aria-label="Close this answer">✕</button></div>
+  <p id="price"></p><p id="say"></p><p id="care"></p>
+  <div class="row"><span id="tag"></span><span id="links" class="row"></span><button id="pin" aria-pressed="false">Hold this answer</button></div>
+ </section>
 </main>
+<div id="drawer" hidden>
+ <section class="card"><h2>Type it instead</h2><input id="type" placeholder="A word or a question, then Enter: holiday, price, backup…" autocomplete="off">
+  <div class="row"><button id="unsure">Not sure</button></div><div class="row alt" id="alts"></div>
+  <div class="ur-say" id="sayur" hidden><small>The answer in Urdu (machine translation)</small><span id="sayro" lang="ur-Latn"></span></div></section>
+ <section class="card"><h2>Script</h2><p id="stepname" class="note"></p><p id="step"></p><div class="ur-say" hidden id="stepur"><small>In Urdu (machine translation)</small><span></span></div>
+  <div class="row" id="steplinks"></div><div class="row"><button id="prev">Back</button><button id="next">Next step</button></div></section>
+ <section class="card"><h2>Said so far (not saved)</h2><ol id="log"></ol></section>
+ <section class="card"><h2>Lines to read out</h2><div id="lines"></div></section>
+ <section class="card note"><p><b>Microphone instead:</b> play the call out loud, without headphones, and hold Space while you or Mu’izz talk.</p>
+  <p style="margin-top:8px">Share only the portal tab with them. Their speech goes to Google to be written down and translated. Nothing is recorded or saved here.</p>
+  <p style="margin-top:8px"><b>Say at the start:</b> “I’m using a live translation tool so I don’t miss anything. Nothing is recorded.”<br><span lang="ur-Latn">“Main samajhne ke liye live tarjuma tool istemal kar raha hoon. Kuch record nahin hota.”</span></p>
+  <div class="row"><label class="lk">Test with a recording<input id="file" type="file" accept="audio/*" hidden></label></div></section>
+</div>
 </div>
 <script type="module" src="live.js"></script>
 </body>
