@@ -22,7 +22,7 @@ const W={
  waNote:['Examples of what families would get. The wording is in English.','یہ مثالیں ہیں کہ خاندانوں کو کس طرح کے پیغامات ملیں گے۔ الفاظ انگریزی میں ہیں۔'],
  fromPrice:['starting price','ابتدائی قیمت'],
  langs:['The AI tools work in English, Urdu, Hindi and other languages. English has the fullest support.','اے آئی کے اوزار انگریزی، اردو، ہندی اور دوسری زبانوں میں کام کرتے ہیں۔ سب سے مکمل سہولت انگریزی میں ہے۔'],
- zaydLang:['Zayd listens to the Qur’an itself, so a child’s home language does not matter for reciting. His spoken commands are in English today.','زید قرآن کی تلاوت سنتا ہے، اس لیے تلاوت کے لیے بچے کی گھریلو زبان سے فرق نہیں پڑتا۔ بولی جانے والی ہدایات فی الحال انگریزی میں ہیں۔'],
+ zaydLang:['Zayd listens to the Qur’an itself, so a child’s home language does not matter for reciting. Murājaʿah and Zayd’s screens and buttons can be shown in Urdu or Hindi, as well as English. Spoken commands and replies are English only.','زید قرآن کی تلاوت سنتا ہے، اس لیے تلاوت کے لیے بچے کی گھریلو زبان سے فرق نہیں پڑتا۔ مراجعہ اور زید کی سکرینیں اور بٹن انگریزی کے علاوہ اردو یا ہندی میں بھی دکھائے جا سکتے ہیں۔ بول کر دی جانے والی ہدایات اور زید کے بولے گئے جواب صرف انگریزی میں ہیں۔'],
  monthlyH:['Every month','ہر ماہ'],
  monthTotal:['Monthly total','ماہانہ کل'],
  onceH:['Once, to set up','ایک بار، سیٹ اپ کے لیے'],
