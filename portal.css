@@ -183,3 +183,5 @@ html:has(body.in-lesson:not(.in-start)){scroll-padding:90px 0 120px}
 .main-content .mark-row:has(.pair){flex-wrap:wrap!important}.main-content .mark-row:has(.pair)>strong{flex:1 1 7em;min-width:0}
 
 @media(max-width:760px){body[data-style=classic] .sidebar:has(.family-side){display:none}}
+@media(max-width:320px){.months{gap:3px}.months b,.months small{font-size:12px}}
+.calendar-days.fit,.calendar-grid.fit{grid-template-columns:45px repeat(5,var(--day))!important;min-width:0;width:max-content}
