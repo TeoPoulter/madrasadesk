@@ -37,7 +37,7 @@ const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))||{}}catch(e){
 const save=d=>{try{sessionStorage.setItem(KEY,JSON.stringify({...read(),...d}))}catch(e){}};
 const ink=hex=>{const v=hex.slice(1).match(/../g).map(x=>{const c=parseInt(x,16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});return v[0]*.2126+v[1]*.7152+v[2]*.0722>.215?'#10243a':'#ffffff'};
 function paint(d){const n=(d.name||'').trim();
- $$('[data-bn]').forEach(e=>e.textContent=n||'Noor Academy');$$('[data-bi]').forEach(e=>e.textContent=(n||'N').slice(0,1).toUpperCase());
+ $$('[data-bn]').forEach(e=>e.textContent=n||'Noor Academy');$$('[data-bi]').forEach(e=>e.textContent=((n||'N').match(/[\p{L}\p{N}]/u)||['M'])[0].toUpperCase());
  if(/^#[0-9a-f]{6}$/i.test(d.colour||'')){const s=document.documentElement.style;s.setProperty('--p',d.colour);s.setProperty('--pt',ink(d.colour));$$('.dot').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===d.colour))}}
 const start=read();paint(start);
 const name=$('#bname');if(name){name.value=start.name||'';name.oninput=()=>{save({name:name.value.trim()});paint(read());bring()}}
@@ -90,6 +90,10 @@ function extras(){const box=$('details.opt',form),when=$('input[name=when]',form
  const g=document.createElement('fieldset');g.innerHTML='<legend>What should we show you first? <small>(optional, pick any)</small></legend><div class="chips two">'+sees.map(x=>`<label><input type="checkbox" data-see="${x}"><span>${x}</span></label>`).join('')+'</div><input type="hidden" name="see">';
  at.after(f,g);const title=$('summary',box);if(title)title.textContent='Add your number, a good time or what you’d like to see (optional)';
  g.addEventListener('change',()=>{form.elements.see.value=$$('[data-see]:checked',g).map(x=>x.dataset.see).join(', ')})}
+/* Near the end of a box, say how much room is left. Something pasted that doesn't fit is cut short by the browser, so say that too. */
+function room(el){const most=el.maxLength;if(!(most>0))return;const p=document.createElement('p');p.className='help';p.hidden=true;p.setAttribute('role','status');el.after(p);let cut=false;
+ el.addEventListener('paste',e=>{const t=(e.clipboardData||{getData:()=>''}).getData('text').replace(/\r\n/g,'\n');cut=el.value.length-(el.selectionEnd-el.selectionStart)+t.length>most});
+ el.addEventListener('input',()=>{const left=most-el.value.length;p.textContent=cut?'That was too long, so the end was left out. There is room for '+most+' characters.':left<=100?left+(left===1?' character':' characters')+' left.':'';p.hidden=!p.textContent;cut=false})}
 function helps(){
  const line=(el,cls)=>{const p=document.createElement('p');p.className='help '+cls;p.hidden=true;el.after(p);return p};
  /* A mistyped address means our reply never arrives, so ask. The visitor decides. */
@@ -99,6 +103,9 @@ function helps(){
  let held=false,wait;addEventListener('pointerdown',()=>{held=true},true);['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{held=false},true));
  const reveal=()=>{clearTimeout(wait);wait=setTimeout(()=>{if(held)return reveal();tip.hidden=!slip(mail.value)},300)};
  mail.addEventListener('change',()=>{const s=slip(mail.value);if(!s){tip.hidden=true;return}const b=document.createElement('button');b.type='button';b.textContent=s+'?';b.onclick=()=>{mail.value=s;tip.hidden=true;mail.focus()};tip.replaceChildren('Did you mean ',b);reveal()});
+ $$('textarea[maxlength]',form).forEach(room);
+ /* A number we couldn't ring back: ask, and never stop the form. */
+ const ring=form.elements.phone;if(ring){const q=document.createElement('p');q.className='help fix';q.hidden=true;q.setAttribute('role','status');(ring.closest('label')||ring).after(q);q.textContent='Is this number complete? We’d need it to ring you back.';ring.addEventListener('input',()=>{q.hidden=true});ring.addEventListener('change',()=>{const v=ring.value.trim();q.hidden=!v||(v.match(/\p{Nd}/gu)||[]).length>=7})}
  /* The plan that size usually means, from the prices on service.html. */
  const size=$('input[name=size]',form);
  if(size){const fit=line(size.closest('.chips'),'fits');fit.setAttribute('role','status');const show=()=>{const x=$('input[name=size]:checked',form);fit.textContent=(x&&FIT[x.value]||'').replace(/£/g,SYM[cur]);fit.hidden=!fit.textContent};form.addEventListener('change',e=>{if(e.target.name==='size')show()});document.addEventListener('md:money',show)}
