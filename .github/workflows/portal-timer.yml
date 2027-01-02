@@ -13,7 +13,10 @@ jobs:
     steps:
       - name: Ask each portal
         run: |
+          bad=0
           for portal in haafiz ayahlink; do
-            printf '%s ' "$portal"
-            curl -sS -m 90 -o /dev/null -w '%{http_code}\n' "https://portal.madrasadesk.co.uk/$portal/modules/Madrasa%20Desk/wacron.php" || true
+            code=$(curl -sS -m 90 -o /dev/null -w '%{http_code}' "https://portal.madrasadesk.co.uk/$portal/modules/Madrasa%20Desk/wacron.php") || code=failed
+            echo "$portal $code"
+            [ "$code" = 200 ] || bad=1
           done
+          exit $bad
