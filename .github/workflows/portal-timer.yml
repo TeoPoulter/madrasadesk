@@ -1,0 +1,22 @@
+name: Portal timer
+# Every 10 minutes in the daytime, asks each portal to send any WhatsApp messages that are due.
+# The page takes no input and does nothing unless that madrasa has switched automatic messages on.
+on:
+  schedule:
+    - cron: '3-59/10 1-21 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask each portal
+        run: |
+          bad=0
+          for portal in haafiz ayahlink; do
+            code=$(curl -sS -m 90 -o /dev/null -w '%{http_code}' "https://portal.madrasadesk.co.uk/$portal/modules/Madrasa%20Desk/wacron.php") || code=failed
+            echo "$portal $code"
+            [ "$code" = 200 ] || bad=1
+          done
+          exit $bad
