@@ -21,8 +21,8 @@ button,select,.lk{cursor:pointer}button[aria-pressed=true]{background:var(--ink)
 #dot{width:10px;height:10px;border-radius:50%;background:#55697f}#dot.on{background:var(--ok)}#dot.bad{background:var(--bad)}
 #meter{width:60px;height:8px;border-radius:4px;background:var(--in);overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--ok)}
 main{max-width:1100px;margin:0 auto;padding:16px;min-height:calc(100svh - 70px);display:flex;flex-direction:column;gap:16px}
-#heard{text-align:center;padding:2vh 0}
-#en{font-size:clamp(28px,4.6vw,52px);line-height:1.18;font-weight:600;overflow-wrap:anywhere}
+#heard{text-align:center;padding:4px 0}
+#en{font-size:clamp(26px,3.4vw,40px);line-height:1.18;font-weight:600;overflow-wrap:anywhere}
 #ro{font-size:clamp(19px,2.6vw,30px);color:var(--gold);margin-top:8px;overflow-wrap:anywhere}
 #ur{font-size:18px;color:var(--soft);margin-top:4px}#hint{color:var(--soft);margin-top:10px}#mine{margin-top:10px}
 #box{background:var(--ink);color:#0c1c2e;border-radius:24px;padding:18px 24px 20px;box-shadow:0 18px 60px #0008}
@@ -30,10 +30,16 @@ main{max-width:1100px;margin:0 auto;padding:16px;min-height:calc(100svh - 70px);
 @media(prefers-reduced-motion:reduce){#box.pop{animation:none}}
 .top{display:flex;gap:10px;justify-content:space-between;align-items:center}
 #q{font-size:17px;color:#7a5a1c;font-weight:600}
-#price{font-size:clamp(24px,3.4vw,38px);font-weight:700;color:#0e5c4a;margin-top:6px}#price:empty,#care:empty{display:none}
-#say{font-size:clamp(24px,3.4vw,40px);line-height:1.25;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
+#price{font-size:clamp(22px,2.6vw,30px);font-weight:700;color:#0e5c4a;margin-top:6px}#price:empty,#care:empty{display:none}
+#say{font-size:clamp(22px,2.6vw,32px);line-height:1.25;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
 #care{color:#8a4b12;margin-top:10px;font-size:15px}#tag{color:#0e5c4a;font-weight:600;align-self:center}
 #box button,#box .lk{color:#0c1c2e;background:transparent;border-color:#c9c2b4}#box button[aria-pressed=true]{background:#0c1c2e;color:var(--ink)}
+#box.held{outline:5px solid var(--gold)}
+#stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;align-items:start}#stack:empty{display:none}
+.mini{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.mini .open{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:none;border:0;padding:14px 52px 14px 16px;border-radius:18px;font-weight:500}
+.mini .mq{color:var(--gold);font-size:14px;font-weight:600}.mini strong{color:var(--ok);font-size:18px}.mini .ms{font-size:18px;line-height:1.35}
+.mini .shut{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 11px;background:none}
 #drawer{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 h2{font-size:13px;color:var(--soft);font-weight:600;margin-bottom:8px}
@@ -68,8 +74,9 @@ input{width:100%;font-weight:400}
  <section id="box" hidden aria-live="assertive">
   <div class="top"><p id="q"></p><button id="close" aria-label="Close this answer">✕</button></div>
   <p id="price"></p><p id="say"></p><p id="care"></p>
-  <div class="row"><span id="tag"></span><span id="links" class="row"></span><button id="pin" aria-pressed="false">Hold this answer</button></div>
+  <div class="row"><span id="tag"></span><span id="links" class="row"></span><button id="pin" aria-pressed="false">Hold (H)</button></div>
  </section>
+ <section id="stack" aria-label="Other answers"></section>
 </main>
 <div id="drawer" hidden>
  <section class="card"><h2>Type it instead</h2><input id="type" placeholder="A word or a question, then Enter: holiday, price, backup…" autocomplete="off">

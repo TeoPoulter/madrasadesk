@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>Call document</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Outfit;src:url(../outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#081523;color:#f7f4ee;font:17px/1.6 Outfit,system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:760px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:30px;line-height:1.2}h2{font-size:23px;margin-top:34px;color:#e3bf6d}h3{font-size:19px;margin-top:26px}
+a{color:#e3bf6d}li{margin:7px 0}blockquote{margin:0;padding:2px 16px;border-left:3px solid #e3bf6d;color:#f0c58a}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #27405a;padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+</style>
+</head>
+<body>
+<main id="doc"><p>Opening…</p></main>
+<script type="module">
+// Shows one document from the locked docs.bin, opened with the share page's key. Nothing about any client is here.
+const doc=document.getElementById('doc');
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const get=async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw new Error('missing');return new Uint8Array(await r.arrayBuffer());};
+async function open(){const raw=localStorage.getItem('mdk');if(!raw)throw new Error('signin');
+ const key=await crypto.subtle.importKey('raw',b64(raw),'AES-GCM',false,['decrypt']);
+ const k=await get('../log/key.bin');let pk;try{pk=await crypto.subtle.decrypt({name:'AES-GCM',iv:k.slice(0,12)},key,k.slice(12));}catch(e){throw new Error('signin');}
+ const priv=await crypto.subtle.importKey('pkcs8',pk,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+ const u=await get('docs.bin'),pub=await crypto.subtle.importKey('raw',u.slice(0,65),{name:'ECDH',namedCurve:'P-256'},false,[]);
+ const h=await crypto.subtle.importKey('raw',await crypto.subtle.deriveBits({name:'ECDH',public:pub},priv,256),'HKDF',false,['deriveKey']);
+ const aes=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:new TextEncoder().encode('madrasadesk-changelog-v1')},h,{name:'AES-GCM',length:256},false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(65,77)},aes,u.slice(77))));}
+async function show(){try{const d=(await open())[location.hash.slice(1)];if(!d)throw new Error('missing');document.title=d.title;
+  // The words are escaped when the file is made (share-calls.py in the private repository), which only the owner can run.
+  doc.innerHTML=d.html;}
+ catch(e){doc.innerHTML=e.message==='signin'?'<p>Sign in on the share page first (keep “Keep me signed in” ticked), then open this again.</p><p><a href="../#calls">Sign in</a></p>':'<p>This document didn’t load. Refresh to try again.</p>';}}
+addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>
