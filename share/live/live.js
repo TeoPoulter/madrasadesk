@@ -30,23 +30,25 @@ const STATE=(text,cls='')=>{$('#status').textContent=text;$('#dot').className=cl
 const ext=u=>/^https:\/\/(portal\.)?madrasadesk\.co\.uk\//.test(u)?'client-show':'_blank';
 const links=(box,list)=>box.replaceChildren(...list.map(([label,who,url])=>{const a=el('a',label+(who?' · '+who:''),'lk');a.href=url;a.target=ext(url);if(a.target==='_blank')a.rel='noopener';return a;}));
 async function urdu(text,box,span,still){box.hidden=true;try{const t=await translate(text,'ur');if(!still())return;span.textContent=t.toRoman||t.out;box.hidden=false;}catch(e){}}
-function answer(x,others=[]){shown=x;$('#q').textContent=x.q;$('#say').textContent=x.say;
+function answer(x,others=[]){shown=x;$('#say').style.opacity=$('#sayur').style.opacity='1';$('#q').textContent=x.q;$('#say').textContent=x.say;
  const tag=client.client.tags[x.tag]||'';$('#tag').textContent=tag+(x.price?': '+x.price:'');$('#care').textContent=x.care?'Careful: '+x.care:'';links($('#links'),x.links);
  urdu(x.say,$('#sayur'),$('#sayro'),()=>shown===x);alts(others);}
 function alts(list){$('#alts').replaceChildren(...list.filter(x=>x!==shown).slice(0,3).map(x=>{const b=el('button',x.q);b.onclick=()=>answer(x,list);return b;}));}
 $('#unsure').onclick=()=>answer({q:'Nothing prepared for this one',say:'That’s a good question. I’ll check it and confirm it in writing today, in sha Allah.',tag:'',care:'',links:[]});
 function pin(on){pinned=on;$('#pin').setAttribute('aria-pressed',on);$('#pin').textContent=on?'Held. Press to follow again':'Hold this answer';}
 $('#pin').onclick=()=>pin(!pinned);
-function match(english,final){if(!find)return;const got=find(english),list=got.map(x=>x.e);
- if(!got.length)return;
- if(!pinned&&got[0].strong){if(shown!==got[0].e)answer(got[0].e,list);else alts(list);}else if(final)alts(list);}
+function match(english,final){if(!find)return;const got=find(english),list=got.map(x=>x.e),strong=got.length&&got[0].strong;
+ if(!pinned&&strong){if(shown!==got[0].e)answer(got[0].e,list);else{mark(false);alts(list);}}
+ else if(final){if(!pinned&&english.split(/\s+/).length>=4)mark(true);if(got.length)alts(list);}}
+// An answer left over from an earlier question is dimmed and says so.
+function mark(old){if(!shown)return;$('#say').style.opacity=$('#sayur').style.opacity=old?'.35':'1';$('#q').textContent=(old?'EARLIER question, not this one: ':'')+shown.q;}
 function showStep(){const r=client.client.run[step];$('#stepname').textContent='Step '+(step+1)+' of '+client.client.run.length+': '+r.t;$('#step').textContent=r.say;
- links($('#steplinks'),r.links.map(k=>client.L[k]));const at=step;urdu(r.say,$('#stepur'),$('#stepur span'),()=>step===at);}
+ links($('#steplinks'),r.links.map(k=>client.L[k]));const at=step,c=client;urdu(r.say,$('#stepur'),$('#stepur span'),()=>step===at&&client===c);}
 $('#prev').onclick=()=>{step=Math.max(0,step-1);showStep();};$('#next').onclick=()=>{step=Math.min(client.client.run.length-1,step+1);showStep();};
 function choose(c){client=c;find=build(entries(c));step=0;shown=null;pin(false);
  for(const b of $('#clients').children)b.setAttribute('aria-pressed',b.dataset.id===c.id);
  $('#q').textContent='The answer appears here when they ask something.';for(const s of ['#say','#tag','#care'])$(s).textContent='';$('#sayur').hidden=true;$('#links').replaceChildren();$('#alts').replaceChildren();
- $('#lang').value=/Pakistan|Lahore/.test(c.client.line)?'ur-PK':'ur-IN';
+ $('#lang').value=/India/.test(c.client.line)?'ur-IN':'ur-PK';
  $('#lines').replaceChildren(...(c.client.urdu||[]).map(([en,ro])=>{const d=el('div',null,'ur-say');d.append(el('small',en),el('span',ro));return d;}));
  showStep();if(listening){rec&&rec.abort();}}
 $('#type').addEventListener('keydown',async e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;let en=v;try{en=(await translate(v,'en')).out||v;}catch(_){}
@@ -54,7 +56,7 @@ $('#type').addEventListener('keydown',async e=>{if(e.key!=='Enter')return;const 
 
 /* ---- hearing ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,track=null,stream=null,mine=false,seq=0,lastInterim=0,prev='',fails=0,audio=null,ctx=null;
+let rec=null,listening=false,track=null,stream=null,mine=false,seq=0,matched=0,lastInterim=0,prev='',fails=0,audio=null,ctx=null;
 // Chrome before it could listen to a chosen track ignores the argument and uses the microphone, so check first.
 function canTakeTrack(){const f=document.createElement('iframe');f.hidden=true;document.body.append(f);
  try{const R=f.contentWindow.SpeechRecognition||f.contentWindow.webkitSpeechRecognition;if(!R)return false;const r=new R();try{r.start(0);r.abort();return false;}catch(e){return e.name==='TypeError';}}finally{f.remove();}}
@@ -62,11 +64,11 @@ async function heard(text,final){const n=++seq;$('#ur').textContent=text;
  try{const t=await translate(text,'en');if(n!==seq&&!final)return;
   if(n===seq){$('#en').textContent=t.out;$('#ro').textContent=t.fromRoman;}
   // A question is often split by a pause, so a short piece is matched together with the one before it.
-  match(final&&t.out.split(/\s+/).length<5?prev+' '+t.out:t.out,final);
+  if(n>=matched){matched=n;match(final&&t.out.split(/\s+/).length<5?prev+' '+t.out:t.out,final);}
   if(final){prev=t.out;const li=el('li',t.out);li.append(el('small',t.fromRoman||text));$('#log').prepend(li);while($('#log').children.length>60)$('#log').lastChild.remove();}
  }catch(e){$('#en').textContent='(Translation didn’t load. Ask Mu’izz.)';$('#ro').textContent='';}}
 function run(){if(!listening)return;const r=new SR();rec=r;r.lang=$('#lang').value;r.continuous=true;r.interimResults=true;
- r.onresult=ev=>{if(mine||r!==rec)return;fails=0;let mid='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal){const t=x[0].transcript.trim();if(t)heard(t,true);}else mid+=x[0].transcript;}
+ r.onresult=ev=>{if(r!==rec)return;if(mine){r.skip=ev.results.length;return;}fails=0;let mid='';for(let i=Math.max(ev.resultIndex,r.skip||0);i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal){const t=x[0].transcript.trim();if(t)heard(t,true);}else mid+=x[0].transcript;}
   mid=mid.trim();if(mid&&Date.now()-lastInterim>600){lastInterim=Date.now();heard(mid,false);}};
  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;fails++;
   if(['not-allowed','service-not-allowed','language-not-supported','audio-capture'].includes(e.error)){stop();STATE('Can’t listen ('+e.error+'). Type instead.','bad');}else STATE('Trouble hearing ('+e.error+'), trying again','bad');};
@@ -75,7 +77,7 @@ function run(){if(!listening)return;const r=new SR();rec=r;r.lang=$('#lang').val
  try{track?r.start(track):r.start();}catch(e){stop();STATE('Couldn’t start listening. Press the button again.','bad');}}
 function meter(s){try{ctx=new AudioContext();const a=ctx.createAnalyser();a.fftSize=512;ctx.createMediaStreamSource(s).connect(a);const d=new Uint8Array(a.fftSize),bar=$('#meter i');$('#meter').hidden=false;
   const draw=()=>{if(!ctx||ctx.state==='closed')return;a.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));bar.style.width=Math.min(100,m*1.6)+'%';setTimeout(draw,90);};draw();}catch(e){}}
-function stop(){listening=false;const r=rec;rec=null;try{r&&r.abort();}catch(e){}stream&&stream.getTracks().forEach(t=>t.stop());stream=null;track=null;
+function stop(){talking(false);listening=false;const r=rec;rec=null;try{r&&r.abort();}catch(e){}stream&&stream.getTracks().forEach(t=>t.stop());stream=null;track=null;
  if(audio){audio.pause();audio=null;}ctx&&ctx.close();ctx=null;$('#meter').hidden=true;$('#mine').hidden=true;$('#stop').hidden=true;$('#tab').hidden=$('#mic').hidden=false;STATE('Not listening');}
 function start(){listening=true;fails=0;$('#stop').hidden=false;$('#tab').hidden=$('#mic').hidden=true;$('#en').textContent='Listening…';$('#ro').textContent=$('#ur').textContent='';run();}
 $('#stop').onclick=stop;$('#lang').onchange=()=>{rec&&rec.abort();};
