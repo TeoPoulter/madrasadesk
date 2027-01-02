@@ -234,4 +234,4 @@ body{font-size:17px}.wrap{width:calc(100% - 36px)}.brand{font-size:18px;gap:6px}
 .footer .cols>*,.faq>*{min-width:0}a[href^="mailto:"]{overflow-wrap:anywhere}@media(max-width:620px){table.ba{table-layout:fixed;width:100%}.ba :is(th,td){overflow-wrap:break-word}h1{overflow-wrap:break-word}.lay .bits{grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5em),1fr))}}
 @media(max-width:340px){.home .ba :is(th,td){font-size:14px;padding-inline:6px}}
 @media(max-width:620px){.home #lesson p.cap+.actions{margin-top:20px}}.chips.two{grid-template-columns:1fr 1fr}.chips.two span{display:flex;align-items:center;justify-content:center;height:100%}.chips input[type=checkbox]:checked+span::before{content:"✓";margin-right:6px}
-@media print{main h2,main h3{break-after:avoid}main table{break-inside:avoid}}
+@media print{main h2,main h3{break-after:avoid}main tr{break-inside:avoid}}
