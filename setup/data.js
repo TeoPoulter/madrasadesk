@@ -1,13 +1,39 @@
 /* Words and choices for the portal designer. Every pair is [English, Urdu]. */
 'use strict';
+/* One entry per client: everything about them lives here, nothing about them in setup.js. Open as /setup/?for=<key>.
+   login.pass is PBKDF2-SHA256 (600,000 rounds, salt "md-setup-<key>") of the password in lower case.
+   progs and people: what starts switched on. grow: what we have agreed about adding more later. */
 const SCHOOLS={
- haafiz:{name:'Haafiz Academy',place:['Solapur','شولاپور'],cur:'$',logo:'/clients/haafiz/logo-96.png',main:'#0e6b52',accent:'#c9a24a',progs:['school','deeniyat','naazera','tajweed','hifz','hostel'],packs:{exams:true},
+ haafiz:{name:'Haafiz Academy',place:['Solapur','شولاپور'],cur:'$',feeCur:'₹',logo:'/clients/haafiz/logo-96.png',main:'#0e6b52',accent:'#c9a24a',
+  progs:['hifz'],people:['head','mhead','office','accounts','teacher','parent','pupil'],pupils:30,size:'30–75',packs:{exams:true},firstFree:['exams'],
+  grow:['Starting with Hifz. You can add more classes after Ramadan at no extra charge. A second branch is free for you (normally $35 a month), added when we agree it with you.','ابھی صرف حفظ۔ رمضان کے بعد مزید کلاسیں بغیر اضافی خرچ کے شامل کی جا سکتی ہیں۔ دوسری شاخ آپ کے لیے مفت ہے (عام قیمت $35 ماہانہ)، جو ہم آپ سے طے کر کے شامل کریں گے۔'],
   /* A soft lock on an unlisted page: only the fingerprint of the password is kept here. */
-  login:{user:'haafiz.academy',pass:'ef1f92fc0ebf023fbf800b62f0ddf37ea1f62f8ba26bfa0ab42b64e99c03dafa'},
+  login:{user:'haafiz.academy',pass:'78e6181deb653a210cb6def3aca3d01d6638f887d0df74c4a7918e4db8ab9c59'},
   ai:'https://portal.madrasadesk.co.uk/haafiz/modules/Madrasa%20Desk/qwrite.php'}
 };
 
 const W={
+ grow:['More classes and branches can be added later, by agreement.','مزید کلاسیں اور شاخیں بعد میں باہمی طے سے شامل کی جا سکتی ہیں۔'],
+ waText:['With this added, messages like these go to each family’s WhatsApp by themselves, so nobody has to type them or run a group chat.','اسے شامل کرنے پر ایسے پیغامات ہر گھرانے کے واٹس ایپ پر خود پہنچتے ہیں، نہ کسی کو لکھنے پڑیں نہ گروپ چلانا پڑے۔'],
+ wa1:['A child is marked absent','بچہ غیر حاضر ہو'],
+ wa2:['Today’s homework','آج کا ہوم ورک'],
+ wa3:['A fee reminder','فیس کی یاد دہانی'],
+ wa4:['Exam results are published','امتحان کا نتیجہ'],
+ waNote:['Sample messages. The portal’s own wording is in English.','یہ نمونہ پیغامات ہیں۔ پورٹل کے اپنے الفاظ انگریزی میں ہیں۔'],
+ fromPrice:['starting price','ابتدائی قیمت'],
+ langs:['The AI tools work in English, Urdu, Hindi and other languages. English has the fullest support.','اے آئی کے اوزار انگریزی، اردو، ہندی اور دوسری زبانوں میں کام کرتے ہیں۔ سب سے مکمل سہولت انگریزی میں ہے۔'],
+ zaydLang:['Zayd listens to the Qur’an itself, so a child’s home language does not matter for reciting. His spoken commands are in English today.','زید قرآن کی تلاوت سنتا ہے، اس لیے تلاوت کے لیے بچے کی گھریلو زبان سے فرق نہیں پڑتا۔ بولی جانے والی ہدایات فی الحال انگریزی میں ہیں۔'],
+ monthlyH:['Every month','ہر ماہ'],
+ monthTotal:['Monthly total','ماہانہ کل'],
+ onceH:['Once, to set up','ایک بار، سیٹ اپ کے لیے'],
+ portalSetup:['Setting up your portal','آپ کا پورٹل تیار کرنا'],
+ free:['Free','مفت'],
+ onceTotal:['One-off total','ایک بار کا کل'],
+ usageH:['Charged by others, as you use it','دوسری کمپنیوں کے چارجز، استعمال کے مطابق'],
+ useWhats:['WhatsApp charges for each message it delivers. We pass that on at cost, and confirm the rates before you add it.','واٹس ایپ ہر پیغام کی اپنی فیس لیتا ہے۔ ہم وہ بغیر منافع کے آگے دیتے ہیں، اور شامل کرنے سے پہلے نرخ بتائیں گے۔'],
+ useCard:['The payment company takes a fee from each card payment. It is passed on at cost.','ادائیگی کمپنی ہر کارڈ ادائیگی سے اپنی فیس لیتی ہے۔ وہ بغیر منافع کے آگے دی جاتی ہے۔'],
+ firstFree:['First month free','پہلا مہینہ مفت'],
+ signedIn:['Welcome','خوش آمدید'],
  aiBusyWait:['That is a lot of sets for now. Try again a little later.','ابھی کافی سیٹ بن چکے ہیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔'],
  aiNone:['It couldn’t write questions on that. Try wording the topic another way.','اس موضوع پر سوال نہیں بن سکے۔ موضوع دوسرے الفاظ میں لکھیں۔'],
  plain:['White','سفید'],
