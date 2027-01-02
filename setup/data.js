@@ -14,7 +14,7 @@ const SCHOOLS={
 
 const W={
  grow:['More classes and branches can be added later, by agreement.','مزید کلاسیں اور شاخیں بعد میں باہمی طے سے شامل کی جا سکتی ہیں۔'],
- waText:['Adding it here does not switch it on: we set it up with you first. Once it is running, messages like these go to each family’s WhatsApp by themselves, so nobody has to type them or run a group chat.','یہاں شامل کرنے سے یہ چالو نہیں ہوتا: پہلے ہم اسے آپ کے ساتھ مل کر تیار کرتے ہیں۔ چالو ہونے کے بعد ایسے پیغامات ہر گھرانے کے واٹس ایپ پر خود پہنچتے ہیں، نہ کسی کو لکھنے پڑیں نہ گروپ چلانا پڑے۔'],
+ waText:['Adding it here does not switch it on: we set it up with you first. These are examples of the messages families could get on WhatsApp. Nothing is sent until we have set it up with you.','یہاں شامل کرنے سے یہ چالو نہیں ہوتا: پہلے ہم اسے آپ کے ساتھ مل کر تیار کرتے ہیں۔ یہ اُن پیغامات کی مثالیں ہیں جو گھرانوں کو واٹس ایپ پر مل سکتے ہیں۔ جب تک ہم آپ کے ساتھ اسے تیار نہ کر لیں، کچھ نہیں بھیجا جاتا۔'],
  wa1:['A child is marked absent','بچہ غیر حاضر ہو'],
  wa2:['Today’s homework','آج کا ہوم ورک'],
  wa3:['A fee reminder','فیس کی یاد دہانی'],
