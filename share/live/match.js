@@ -42,9 +42,17 @@ const TOPICS=[
  [/\ba\.?i\b|artificial|آرٹیفیشل|(^|\s)(اے ?آئی|एआई|ए आई)(?=\s|$|[،۔؟?.,।])/i,/do you have ai|just ask it a question/i],
  [/online (fee|payment|pay)|pay (fees? )?online|آن ?لائن (فیس|ادائیگی|پیمنٹ)|فیس آن ?لائن|ऑनलाइन (फीस|पेमेंट)|फीस ऑनलाइन/i,/pay online|pay by card/i],
  [/\bapp\b|ایپ|ऐप|एप\b/i,/is there an app/i],
+ [/\bhifz\b|\bsabaq|\bsabq|memori[sz]|(hifz|health|hafiz) tracking|حفظ|سبق|हिफ़?ज़?|हिफ्ज़|सबक/i,/how does a teacher record hifz|how is hifz/i],
+ [/progress|falling behind|پروگریس|پیش ?رفت|कमज़ोर|کمزور|प्रोग्रेस|प्रगति/i,/see a pupil.s progress|monthly progress/i],
+ [/\bid ?cards?\b|شناختی کارڈ|آئی ?ڈی کارڈ|आईडी कार्ड|आई डी कार्ड/i,/id cards/i],
+ [/\bexams?\b|امتحان|इम्तिहान|परीक्षा|एग्ज़ाम|एग्जाम/i,/which exams|tests and report/i],
+ [/report ?cards?|رپورٹ کارڈ|मार्कशीट|रिपोर्ट कार्ड|مارک ?شیٹ/i,/report cards carry|tests and report/i],
+ [/receipt|رسید|रसीद/i,/are receipts|hasn.t paid/i],
+ [/unpaid|not paid|haven.t paid|بقایا|बकाया/i,/hasn.t paid/i],
 ];
 const PRICE=/how much(?! (time|notice|longer|work|data))|price|\bcost|(?<!in )\bcharge|قیمت|خرچ|پیسے|پیسہ|کتنے (کا|کی|میں)|کتنا (ہوگا|ہو گا|لگے)|कीमत|क़ीमत|पैसे|खर्च|कितने (का|की|में)|कितना (होगा|लगेगा)/i;
 export function instant(list){
  const found=TOPICS.map(([heard,title])=>[heard,list.find(e=>title.test(e.q))]),price=list.find(e=>e.q==='How much is it?');
- return text=>{const hit=found.find(([heard,e])=>e&&heard.test(text));return hit?hit[1]:PRICE.test(text)?price||null:null;};
+ // Every subject in what was said, each once. The price sheet only when no subject was named.
+ return text=>{const hits=[...new Set(found.filter(([heard,e])=>e&&heard.test(text)).map(([,e])=>e))];return hits.length?hits:PRICE.test(text)&&price?[price]:[];};
 }

@@ -25,37 +25,54 @@ function translate(text,to){const id=to+'|'+text;if(!cache.has(id)){const p=(asy
   p.catch(()=>cache.delete(id));cache.set(id,p);}return cache.get(id);}
 
 /* ---- what is on screen ---- */
-let client=null,all=[],find=null,quick=null,pinned=false,shown=null,step=0;
+let client=null,all=[],find=null,quick=null,shown=null,step=0;
 const STATE=(text,cls='')=>{$('#status').textContent=text;$('#dot').className=cls;};
-const ext=u=>/^https:\/\/(portal\.)?madrasadesk\.co\.uk\//.test(u)?'client-show':'_blank';
+const ext=u=>/^https:\/\/(portal\.)?madrasadesk\.co\.uk\/(?!share\/)/.test(u)?'client-show':'_blank';
 const links=(box,list)=>box.replaceChildren(...list.map(([label,who,url])=>{const a=el('a',label+(who?' · '+who:''),'lk');a.href=url;a.target=ext(url);if(a.target==='_blank')a.rel='noopener';return a;}));
 async function urdu(text,box,span,still){box.hidden=true;try{const t=await translate(text,'ur');if(!still())return;span.textContent=t.toRoman||t.out;box.hidden=false;}catch(e){}}
-function answer(x,others=[]){const box=$('#box');if(shown!==x||box.hidden){box.hidden=false;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');}shown=x;$('#price').textContent=x.price||'';$('#say').style.opacity=$('#sayur').style.opacity='1';$('#q').textContent=x.q;$('#say').textContent=x.say;
- const tag=client.client.tags[x.tag]||'';$('#tag').textContent=tag;$('#care').textContent=x.care?'Careful: '+x.care:'';links($('#links'),x.links);
- urdu(x.say,$('#sayur'),$('#sayro'),()=>shown===x);alts(others);}
-function alts(list){$('#alts').replaceChildren(...list.filter(x=>x!==shown).slice(0,3).map(x=>{const b=el('button',x.q);b.onclick=()=>answer(x,list);return b;}));}
+// The answers on screen, newest first. The big box is the held one, or else the newest; the rest sit under it.
+let cards=[],held=null;
+const MAIN=()=>held||cards[0]||null;
+function render(){const x=MAIN(),box=$('#box');
+ if(!x){box.hidden=true;shown=null;}
+ else if(x!==shown||box.hidden){box.hidden=false;box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');shown=x;$('#price').textContent=x.price||'';$('#say').style.opacity=$('#sayur').style.opacity='1';$('#q').textContent=x.q;$('#say').textContent=x.say;
+  $('#tag').textContent=client.client.tags[x.tag]||'';$('#care').textContent=x.care?'Careful: '+x.care:'';links($('#links'),x.links);urdu(x.say,$('#sayur'),$('#sayro'),()=>shown===x);}
+ box.classList.toggle('held',!!held);$('#pin').setAttribute('aria-pressed',!!held);$('#pin').textContent=held?'Held (H to let go)':'Hold (H)';
+ $('#stack').replaceChildren(...cards.filter(c=>c!==x).slice(0,3).map(c=>{const d=el('article',null,'mini');
+  const open=el('button',null,'open');open.append(el('span',c.q,'mq'));if(c.price)open.append(el('strong',c.price));open.append(el('span',c.say,'ms'));
+  // Opening a small box moves the hold to it, if something was held.
+  open.onclick=()=>{if(held)held=c;cards=[c,...cards.filter(y=>y!==c)];render();};
+  const shut=el('button','✕','shut');shut.setAttribute('aria-label','Remove: '+c.q);shut.onclick=()=>drop(c);d.append(open,shut);return d;}));}
+// Puts these at the front. Hearing the same words again doesn't shuffle or flash them.
+function push(list){if(!list.length)return;const front=cards.slice(0,list.length);if(list.every(x=>x===held||front.includes(x))){mark(false);return;}
+ cards=[...list,...cards.filter(c=>!list.includes(c))].slice(0,6);if(held&&!cards.includes(held))cards.push(held);render();}
+function drop(x){cards=cards.filter(c=>c!==x);if(held===x)held=null;render();}
+function clearCards(){cards=[];held=null;render();}
+function hold(){held=held?null:MAIN();if(held)mark(false);render();}
+function answer(x,others=[]){push([x]);alts(others);}
+function alts(list){$('#alts').replaceChildren(...list.filter(x=>x!==shown).slice(0,3).map(x=>{const b=el('button',x.q);b.onclick=()=>{if(held)held=x;cards=cards.filter(c=>c!==x);answer(x,list);};return b;}));}
 $('#unsure').onclick=()=>answer({q:'Nothing prepared for this one',say:'That’s a good question. I’ll check it and confirm it in writing today, in sha Allah.',tag:'',care:'',links:[]});
-function pin(on){pinned=on;$('#pin').setAttribute('aria-pressed',on);$('#pin').textContent=on?'Held. Press to follow again':'Hold this answer';}
-$('#pin').onclick=()=>pin(!pinned);
+$('#pin').onclick=hold;
+addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='h'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();hold();});
 function match(english,final,raw='',now=english){if(!find)return;const got=find(english),top=quick(raw+' '+now),list=got.map(x=>x.e),strong=got.length&&got[0].strong;
- if(!pinned&&top){if(shown!==top)answer(top,list);else{mark(false);alts(list);}return;}
- if(!pinned&&strong){if(shown!==got[0].e)answer(got[0].e,list);else{mark(false);alts(list);}}
- else if(final){if(!pinned&&english.split(/\s+/).length>=4)mark(true);if(got.length)alts(list);}}
+ if(top.length){push(top);alts(list);return;}
+ if(strong){push([got[0].e]);alts(list);}
+ else if(final){if(english.split(/\s+/).length>=4)mark(true);if(got.length)alts(list);}}
 // An answer left over from an earlier question is dimmed and says so.
-function mark(old){if(!shown)return;$('#say').style.opacity=$('#sayur').style.opacity=old?'.35':'1';$('#q').textContent=(old?'EARLIER question, not this one: ':'')+shown.q;}
+function mark(old){if(!shown||(old&&held))return;$('#say').style.opacity=$('#sayur').style.opacity=old?'.35':'1';$('#q').textContent=(old?'EARLIER question, not this one: ':'')+shown.q;}
 function showStep(){const r=client.client.run[step];$('#stepname').textContent='Step '+(step+1)+' of '+client.client.run.length+': '+r.t;$('#step').textContent=r.say;
  links($('#steplinks'),r.links.map(k=>client.L[k]));const at=step,c=client;urdu(r.say,$('#stepur'),$('#stepur span'),()=>step===at&&client===c);}
 $('#prev').onclick=()=>{step=Math.max(0,step-1);showStep();};$('#next').onclick=()=>{step=Math.min(client.client.run.length-1,step+1);showStep();};
-function choose(c){client=c;const list=entries(c);find=build(list);quick=instant(list);$('#box').hidden=true;step=0;shown=null;pin(false);
+function choose(c){client=c;const list=entries(c);find=build(list);quick=instant(list);clearCards();step=0;
  for(const b of $('#clients').children)b.setAttribute('aria-pressed',b.dataset.id===c.id);
  $('#q').textContent='The answer appears here when they ask something.';for(const s of ['#say','#tag','#care'])$(s).textContent='';$('#sayur').hidden=true;$('#links').replaceChildren();$('#alts').replaceChildren();
  $('#lang').value=/India/.test(c.client.line)?'ur-IN':'ur-PK';
  $('#lines').replaceChildren(...(c.client.urdu||[]).map(([en,ro])=>{const d=el('div',null,'ur-say');d.append(el('small',en),el('span',ro));return d;}));
  showStep();if(listening){rec&&rec.abort();}}
 $('#more').onclick=()=>{const m=$('#drawer');m.hidden=!m.hidden;$('#more').setAttribute('aria-pressed',!m.hidden);if(!m.hidden)m.scrollIntoView({behavior:'smooth'});};
-$('#close').onclick=()=>{$('#box').hidden=true;shown=null;pin(false);};
+$('#close').onclick=()=>drop(MAIN());
 $('#type').addEventListener('keydown',async e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;let en=v;try{en=(await translate(v,'en')).out||v;}catch(_){}
- const got=find(en+' '+v);if(got.length){pin(false);answer(got[0].e,got.map(x=>x.e));}else $('#unsure').click();e.target.select();});
+ const got=find(en+' '+v);if(got.length){held=null;answer(got[0].e,got.map(x=>x.e));}else $('#unsure').click();e.target.select();});
 
 /* ---- hearing ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -63,10 +80,10 @@ let rec=null,listening=false,track=null,stream=null,mine=false,seq=0,matched=0,p
 // Chrome before it could listen to a chosen track ignores the argument and uses the microphone, so check first.
 function canTakeTrack(){const f=document.createElement('iframe');f.hidden=true;document.body.append(f);
  try{const R=f.contentWindow.SpeechRecognition||f.contentWindow.webkitSpeechRecognition;if(!R)return false;const r=new R();try{r.start(0);r.abort();return false;}catch(e){return e.name==='TypeError';}}finally{f.remove();}}
-function pop(raw){if(pinned||!quick)return;const x=quick(raw);if(x){if(shown!==x)answer(x);else mark(false);}}
+function pop(raw){if(quick)push(quick(raw));}
 async function heard(text,final){const n=++seq;
  try{const t=await translate(text,'en');if(n<matched&&!final)return;
-  if(n>=matched){matched=n;$('#en').textContent=t.out;$('#ro').textContent=t.fromRoman;
+  if(n>=matched){matched=n;$('#en').textContent=t.out;$('#ro').textContent=t.fromRoman.toLowerCase()===t.out.toLowerCase()?'':t.fromRoman;if($('#ur').textContent.toLowerCase()===t.out.toLowerCase())$('#ur').textContent='';
    // A question is often split by a pause, so a short piece is matched together with the one before it.
    match(final&&t.out.split(/\s+/).length<5?prev+' '+t.out:t.out,final,text,t.out);}
   if(final){prev=t.out;const li=el('li',t.out);li.append(el('small',t.fromRoman||text));$('#log').prepend(li);while($('#log').children.length>60)$('#log').lastChild.remove();}
@@ -86,7 +103,7 @@ function meter(s){try{ctx=new AudioContext();const a=ctx.createAnalyser();a.fftS
 function stop(){talking(false);listening=false;const r=rec;rec=null;try{r&&r.abort();}catch(e){}stream&&stream.getTracks().forEach(t=>t.stop());stream=null;track=null;
  if(audio){audio.pause();audio=null;}ctx&&ctx.close();ctx=null;$('#meter').hidden=true;$('#mine').hidden=true;$('#stop').hidden=true;$('#tab').hidden=$('#mic').hidden=false;STATE('Not listening');}
 function start(){listening=true;fails=0;$('#stop').hidden=false;$('#tab').hidden=$('#mic').hidden=true;$('#en').textContent='Listening…';$('#hint').hidden=true;$('#ro').textContent=$('#ur').textContent='';run();}
-$('#stop').onclick=stop;$('#lang').onchange=()=>{rec&&rec.abort();};
+$('#stop').onclick=stop;$('#lang').onchange=e=>{e.target.blur();rec&&rec.abort();};
 $('#mic').onclick=()=>{if(!SR)return STATE('This browser can’t listen. Use Chrome.','bad');stop();$('#mine').hidden=false;start();};
 $('#tab').onclick=async()=>{if(!SR||!navigator.mediaDevices?.getDisplayMedia)return STATE('Use Chrome on the laptop for this.','bad');stop();
  if(!canTakeTrack())return STATE('This Chrome is too old to hear the tab. Update it, or use the microphone.','bad');
