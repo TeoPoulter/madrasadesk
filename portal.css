@@ -181,3 +181,5 @@ html:has(body.in-lesson:not(.in-start)){scroll-padding:90px 0 120px}
 .two-up{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.two-up input{width:100%;min-width:0}
 /* Two buttons beside a name go underneath it when there is no room. */
 .main-content .mark-row:has(.pair){flex-wrap:wrap!important}.main-content .mark-row:has(.pair)>strong{flex:1 1 7em;min-width:0}
+
+@media(max-width:760px){body[data-style=classic] .sidebar:has(.family-side){display:none}}
