@@ -159,3 +159,4 @@ body[data-pale=true] :is(.school-topnav button.active,.role-strip button.active,
 .two-dates{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}.two-dates label{flex:1 1 150px;max-width:220px;font-weight:600}.two-dates input{display:block;width:100%;min-height:48px;margin-top:6px}
 @media(max-width:760px){.main-content .stats{grid-template-columns:repeat(auto-fit,minmax(max(4.6em,30%),1fr))}.main-content button{max-width:100%}}
 @media(max-width:760px){.hz-row>span:first-child{min-width:0}.hz-row .pill{white-space:normal;text-align:center}}
+.main-content .mark-row:has([data-action=sign-dialog]){flex-wrap:wrap!important}.main-content .mark-row:has([data-action=sign-dialog])>strong{flex:1 1 7em}
