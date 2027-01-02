@@ -88,7 +88,7 @@ function extras(){const box=$('details.opt',form),when=$('input[name=when]',form
  const at=when.closest('fieldset'),starts=['As soon as we can'].concat(Date.now()<RAMADAN?['Before Ramadan']:[],['Later this year','Just looking']),sees=['Registers','Homework','Hifz records','What parents see','Fee records','New families joining'];
  const f=document.createElement('fieldset');f.innerHTML='<legend>When would you like to start? <small>(optional)</small></legend><div class="chips two">'+starts.map(x=>`<label><input type="radio" name="start" value="${x}"><span>${x}</span></label>`).join('')+'</div>';
  const g=document.createElement('fieldset');g.innerHTML='<legend>What should we show you first? <small>(optional, pick any)</small></legend><div class="chips two">'+sees.map(x=>`<label><input type="checkbox" data-see="${x}"><span>${x}</span></label>`).join('')+'</div><input type="hidden" name="see">';
- at.after(f,g);
+ at.after(f,g);const title=$('summary',box);if(title)title.textContent='Add your number, a good time or what you’d like to see (optional)';
  g.addEventListener('change',()=>{form.elements.see.value=$$('[data-see]:checked',g).map(x=>x.dataset.see).join(', ')})}
 function helps(){
  const line=(el,cls)=>{const p=document.createElement('p');p.className='help '+cls;p.hidden=true;el.after(p);return p};
