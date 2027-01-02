@@ -189,3 +189,4 @@ html:has(body.in-lesson:not(.in-start)){scroll-padding:90px 0 120px}
 .see-it{display:none}
 @media(max-width:760px){.see-it{display:block;position:sticky;bottom:0;width:100%;min-height:48px;margin-top:18px;background:#10243a;color:#fff;border:0;border-radius:10px;font:600 16px Inter,sans-serif}}
 @media(max-height:500px){.studio-bar{position:static}}
+@media(min-width:761px) and (max-width:1000px){.calendar-days:not(.fit),.calendar-grid:not(.fit){grid-template-columns:48px repeat(5,minmax(0,1fr));min-width:0;width:auto}.calendar-event{padding:2px 4px}.calendar-event strong{font-size:12px;line-height:1.2}.calendar-event small{font-size:11px}}
