@@ -160,3 +160,4 @@ body[data-pale=true] :is(.school-topnav button.active,.role-strip button.active,
 @media(max-width:760px){.main-content .stats{grid-template-columns:repeat(auto-fit,minmax(max(4.6em,30%),1fr))}.main-content button{max-width:100%}}
 @media(max-width:760px){.hz-row>span:first-child{min-width:0}.hz-row .pill{white-space:normal;text-align:center}}
 .main-content .mark-row:has([data-action=sign-dialog]){flex-wrap:wrap!important}.main-content .mark-row:has([data-action=sign-dialog])>strong{flex:1 1 7em}
+@media(max-width:760px){.main-content .student-row:not(.mark-row):not(:has(.nudge,button)):has(>strong):has(>.pill){flex-wrap:wrap}.main-content .student-row:not(.mark-row):not(:has(.nudge,button)):has(>strong):has(>.pill)>strong{flex:1 1 4.5em}}
