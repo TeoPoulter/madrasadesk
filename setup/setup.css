@@ -347,3 +347,24 @@ html[dir=rtl] .row small{line-height:1.9}
 .pcard.hello{border-inline-start:4px solid var(--pa)}
 .pcard.hello p{color:var(--txt);font-weight:600;margin:0;overflow-wrap:anywhere}
 @media(max-width:600px){.pair.three{grid-template-columns:1fr}.sets{grid-template-columns:1fr}}
+
+/* moving from one screen to the next */
+.gate,.reveal{animation:enter .6s ease both}
+.gate.leaving{animation:leave .55s ease forwards;pointer-events:none}
+@keyframes enter{from{opacity:0}to{opacity:1}}
+@keyframes leave{to{opacity:0;transform:scale(1.03)}}
+.gate .gbox{animation:in .6s ease both}
+.login.done-in{animation:pulse .6s ease}
+.login .btn.gold.ok{background:var(--g);border-color:var(--g);color:#fff}
+@keyframes pulse{40%{transform:scale(1.025);box-shadow:0 30px 70px #0008,0 0 0 4px var(--gold)}}
+
+.grow{background:var(--soft);border:1px solid #cfe2d9;border-radius:12px;padding:11px 14px;font-weight:600;font-size:14.5px}
+.wa{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0 8px;background:#ece5dc;border-radius:16px;padding:12px}
+.wa figure{margin:0}
+.wa figcaption{display:flex;gap:8px;align-items:center;font-weight:700;font-size:13.5px;margin-bottom:5px;color:#1c3a31}
+.wa blockquote{margin:0;background:#dcf8c6;border-radius:4px 14px 14px 14px;padding:9px 12px 5px;font:14px/1.45 Inter,system-ui,sans-serif;color:#14231d;box-shadow:0 1px 2px #0002;text-align:left}
+.wa time{display:block;text-align:right;color:#3b94c9;font-size:12px}
+.ph{margin:14px 0 2px;color:var(--g);font-size:15px}
+.usage{margin:4px 0 8px;padding-inline-start:18px;color:var(--mut);font-size:14px}
+.price td:last-child{white-space:nowrap}
+.price .tot td{border-top:2px solid var(--line)}

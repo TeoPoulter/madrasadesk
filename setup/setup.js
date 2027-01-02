@@ -13,15 +13,18 @@ const STEPS=['school','look','people','progs','mur','daily','games','ai','office
 function fresh(){
  const on=ids=>Object.fromEntries(ids.map(i=>[i,true]));
  return {v:2,welcome:'',size:'normal',cards:'lines',bar:'solid',lang:'en',stage:'gate',step:0,name:school?school.name:'',town:school?school.place[0]:'',motto:'',logo:school?school.logo:'',
-  theme:'emerald',main:school?school.main:'#0e6b52',accent:school?school.accent:'#c9a24a',head:'Outfit',body:'Inter',ur:'nastaliq',shape:'rounded',menu:'side',paper:'light',
-  people:on(PEOPLE.map(p=>p[0])),progs:on(school?school.progs:['deeniyat','naazera','tajweed','hifz']),hifz:on(HIFZ.map(h=>h[0])),
+  theme:'emerald',main:school?school.main:'#0e6b52',accent:school?school.accent:'#c9a24a',head:'Outfit',body:'Inter',ur:'nastaliq',shape:'rounded',menu:'top',paper:'light',
+  people:on(school&&school.people?school.people:PEOPLE.map(p=>p[0])),progs:on(school?school.progs:['deeniyat','naazera','tajweed','hifz']),hifz:on(HIFZ.map(h=>h[0])),
   daily:on(DAILY.concat(PARENTSEE).map(d=>d[0])),
   packs:Object.assign({exams:false,staff:false,family:false,mur:false,games:false,whats:false,online:false},school?school.packs:{}),
   games:on(GAMES.map(g=>g[0])),mins:30,from:'06:00',to:'20:00',lesson:true,sets:{islam:true},own:[],
-  ai:on([...AI.staff,...AI.pupil,...AI.parent].map(a=>a[0])),certs:on(CERTS.map(c=>c[0])),cur:school?school.cur:'£',notes:''};
+  ai:on([...AI.staff,...AI.pupil,...AI.parent].map(a=>a[0])),certs:on(CERTS.map(c=>c[0])),cur:school?school.feeCur||school.cur:'£',notes:''};
 }
+const SEED=2; /* raise when a client's starting choices change, so an earlier visit picks them up */
 let S=fresh();
-try{const kept=JSON.parse(localStorage.getItem(KEY));if(kept&&(kept.v===2||kept.v===1)){if(kept.v===1){kept.v=2;kept.sets={islam:true};kept.own=(kept.own||[]).filter(q=>q.length>=3);if(kept.step>4)kept.step=0}S=Object.assign(S,kept)}}catch(e){}
+S.seed=SEED;
+try{const kept=JSON.parse(localStorage.getItem(KEY));if(kept&&(kept.v===2||kept.v===1)){if(school&&kept.seed!==SEED){delete kept.progs;delete kept.people;delete kept.cur;kept.seed=SEED}if(kept.v===1){kept.v=2;kept.sets={islam:true};kept.own=(kept.own||[]).filter(q=>q.length>=3);if(kept.step>4)kept.step=0}S=Object.assign(S,kept)}
+ S.menu='top';if(S.paper==='dark')S.paper='light';if(S.bar==='plain')S.bar='solid';}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ur=()=>S.lang==='ur';
 const t=k=>W[k][ur()?1:0];
@@ -34,7 +37,7 @@ const sw=(group,id,label,sub)=>{const on=group?S[group][id]:S[id];return `<label
 const choice=(key,list,cls='')=>`<div class="chips ${cls}">${list.map(([v,label,style])=>`<button type="button" data-set="${key}" data-val="${esc(v)}" aria-pressed="${String(S[key])===String(v)}" ${style?`style="${style}"`:''}>${esc(label)}</button>`).join('')}</div>`;
 const field=(key,label,extra='',max=80)=>`<label class="field"><span>${esc(label)}</span><input data-in="${key}" value="${esc(S[key])}" maxlength="${max}" dir="auto" ${extra}></label>`;
 const block=(title,body,cls='')=>`<section class="card ${cls}">${title?`<h3>${esc(title)}</h3>`:''}${body}</section>`;
-const pack=(id,title,text,body,extra='')=>`<section class="card pack ${S.packs[id]?'on':''}"><header><div><small class="tag">${t('optional')}</small><h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}</div><div class="cost">${QUOTED.includes(id)?`<small>${t('quoted')}</small>`:`<b>${money(PRICE[id])}${id==='whats'?'+':''}</b><small>${t('perMonth')}</small>`}${extra?`<small>${extra}</small>`:''}<button type="button" data-pack="${id}" aria-pressed="${S.packs[id]}">${S.packs[id]?'✓ '+t('added'):t('addExtra')}</button></div></header>${body||''}</section>`;
+const pack=(id,title,text,body,extra='')=>`<section class="card pack ${S.packs[id]?'on':''}"><header><div><small class="tag">${t('optional')}</small><h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}</div><div class="cost">${QUOTED.includes(id)?`<small>${t('quoted')}</small>`:`<b>${money(PRICE[id])}</b><small>${t('perMonth')}</small>`}${extra?`<small>${extra}</small>`:''}<button type="button" data-pack="${id}" aria-pressed="${S.packs[id]}">${S.packs[id]?'✓ '+t('added'):t('addExtra')}</button></div></header>${body||''}</section>`;
 
 /* ---------- the customising steps ---------- */
 const PANEL={
@@ -42,26 +45,25 @@ const PANEL={
   `<div class="field"><span>${t('logo')}</span><div class="logo-row">${S.logo?`<img src="${esc(S.logo)}" alt="">`:''}<label class="btn ghost">${t('logoPick')}<input type="file" accept="image/*" data-logo></label>${S.logo?`<button type="button" class="link" data-act="nologo">${t('remove')}</button>`:''}</div><small>${t('logoNote')}</small></div>`),
  look:()=>block(t('theme'),`<div class="swatches">${THEMES.map(([id,n,a,b])=>`<button type="button" data-theme="${id}" aria-pressed="${S.theme===id}"><i style="background:linear-gradient(135deg,${a} 62%,${b} 62%)"></i>${esc(L(n))}</button>`).join('')}</div>
    <div class="colours"><label><input type="color" data-colour="main" value="${S.main}"><span>${t('main')}</span></label><label><input type="color" data-colour="accent" value="${S.accent}"><span>${t('accent')}</span></label></div>`)+
-  block(t('paper'),choice('paper',['light','cream','dark'].map(v=>[v,t(v)])))+
+  block(t('paper'),choice('paper',['light','cream'].map(v=>[v,t(v)])))+
   block(t('headFont'),choice('head',HEADS.map(([v,n])=>[v,n,`font-family:${v}`]),'fonts'))+
   block(t('bodyFont'),choice('body',BODIES.map(([v,n])=>[v,n,`font-family:${v}`]),'fonts'))+
   block(t('urFont'),choice('ur',URFONTS.map(([v,n])=>[v,L(n),`font-family:${v}`]),'fonts'))+
   block(t('shape'),choice('shape',['rounded','soft','square'].map(v=>[v,t(v)])))+
-  block(t('menu'),choice('menu',['side','top'].map(v=>[v,t(v)])))+
-  block(t('headStyle'),choice('bar',['solid','gradient','plain'].map(v=>[v,t(v)])))+
+  block(t('headStyle'),choice('bar',['solid','gradient'].map(v=>[v,t(v)])))+
   block(t('cardStyle'),choice('cards',['lines','shadow','flat'].map(v=>[v,t(v)])))+
   block(t('textSize'),choice('size',['normal','large'].map(v=>[v,t(v)]))),
  people:()=>block('',PEOPLE.map(([id,n,d])=>sw('people',id,L(n),L(d))).join('')),
- progs:()=>block('',PROGS.map(([id,n])=>sw('progs',id,L(n))).join(''),'two')+(S.progs.hifz?block(t('p_hifz'),HIFZ.map(([id,n])=>sw('hifz',id,L(n))).join('')):''),
+ progs:()=>`<p class="grow">${esc(school&&school.grow?L(school.grow):t('grow'))}</p>`+block('',PROGS.map(([id,n])=>sw('progs',id,L(n))).join(''),'two')+(S.progs.hifz?block(t('p_hifz'),HIFZ.map(([id,n])=>sw('hifz',id,L(n))).join('')):''),
  daily:()=>block('',DAILY.map(([id,n])=>sw('daily',id,L(n))).join(''))+block('',PARENTSEE.map(([id,n])=>sw('daily',id,L(n))).join(''))+
-  pack('whats',t('whats'),'','',`${t('plusFees')} · ${money(49)} ${t('setupFee')}`),
+  pack('whats',t('whats'),t('waText'),waHTML(),`${t('fromPrice')} · ${money(49)} ${t('setupFee')}`),
  games:()=>pack('games',t('packGames'),S.packs.games?'':t('gamesOff'),
   `<div class="bulk"><button type="button" class="link" data-act="allgames">${t('all')}</button><button type="button" class="link" data-act="nogames">${t('none')}</button></div>
   <p class="note">${t('holdTip')}</p><div class="tiles">${GAMES.map(([id,n,d,a,b,i])=>`<div class="gtile"><button type="button" class="tile" data-game="${id}" aria-pressed="${!!S.games[id]}" style="--a:${a};--b:${b};--shot:url(games/${id}.webp)"><span class="ico">${i}</span><b dir="ltr">${n}</b><small>${esc(L(d))}</small><em>✓</em></button><button type="button" class="peek" data-peek="${id}">👁 ${t('peek')}</button></div>`).join('')}</div>`)+
   questionsHTML()+
   block('',`<div class="field"><span>${t('minutes')}</span>${choice('mins',[[15,'15'],[30,'30'],[45,'45'],[60,'60'],[0,t('noLimit')]])}</div>
    <div class="pair"><label class="field"><span>${t('from')}</span><input type="time" data-in="from" value="${esc(S.from)}"></label><label class="field"><span>${t('to')}</span><input type="time" data-in="to" value="${esc(S.to)}"></label></div>${sw('','lesson',t('lesson'))}`),
- ai:()=>pack('staff',t('aiStaff'),t('packStaff'),AI.staff.map(([id,n,d])=>sw('ai',id,L(n),L(d))).join(''))+
+ ai:()=>`<p class="grow">🌐 ${t('langs')}</p>`+pack('staff',t('aiStaff'),t('packStaff'),AI.staff.map(([id,n,d])=>sw('ai',id,L(n),L(d))).join(''))+
   pack('family',t('aiPupil')+' · '+t('aiParent'),t('familyNote'),`<h4>${t('aiPupil')}</h4>${AI.pupil.map(([id,n,d])=>sw('ai',id,L(n),L(d))).join('')}<h4>${t('aiParent')}</h4>${AI.parent.map(([id,n,d])=>sw('ai',id,L(n),L(d))).join('')}`),
  mur:()=>murHTML(),
  office:()=>block(t('feeOpts'),`<div class="field"><span>${t('feeCur')}</span>${choice('cur',CURS.map(([v,n])=>[v,L(n)]))}</div>`)+
@@ -71,7 +73,7 @@ const PANEL={
   `<button type="button" class="btn wide big" data-act="see">${t('see')} →</button>`+
   block('',`<label class="field"><span>${t('notes')}</span><textarea data-in="notes" maxlength="400" rows="3" dir="auto">${esc(S.notes)}</textarea></label>
    <form class="sendform" novalidate><label class="field"><span>${t('yourName')}</span><input name="name" autocomplete="name" maxlength="100"></label><label class="field"><span>${t('email')}</span><input name="email" type="email" autocomplete="email" maxlength="200" dir="ltr"></label><label class="field"><span>${t('phone')}</span><input name="phone" type="tel" autocomplete="tel" maxlength="40" dir="ltr"></label>
-   <div class="field"><span>${t('size')}</span><div class="chips">${SIZES.map(v=>`<label class="radio"><input type="radio" name="size" value="${v}"><span dir="ltr">${v.replace('Under 30','1–29').replace('Over 150','150+')}</span></label>`).join('')}</div></div>
+   <div class="field"><span>${t('size')}</span><div class="chips">${SIZES.map(v=>`<label class="radio"><input type="radio" name="size" value="${v}" ${school&&school.size===v?'checked':''}><span dir="ltr">${v.replace('Under 30','1–29').replace('Over 150','150+')}</span></label>`).join('')}</div></div>
    <label class="trap" aria-hidden="true">Leave this empty<input name="leave_empty" tabindex="-1" autocomplete="off"></label>
    <label class="consent"><input type="checkbox" name="privacy"><span>${t('consent')} <a href="/privacy.html" target="_blank" rel="noopener">${t('privacy')}</a></span></label>
    <p class="err" role="status"></p><button class="btn wide big">${t('send')}</button><button type="button" class="btn ghost wide" data-act="copy">${t('copy')}</button></form>`)+
@@ -86,7 +88,7 @@ function questionsHTML(){
  const chips=(key,list)=>`<div class="chips small">${list.map(([v,l])=>`<button type="button" data-ai="${key}" data-val="${v}" aria-pressed="${String(ai[key])===String(v)}">${l}</button>`).join('')}</div>`;
  const writer=school&&school.ai?`<div class="aiw"><small class="tag">${t('aiTag')}</small><h4>✦ ${t('aiWrite')}</h4>
    <label class="field"><span>${t('aiTopic')}</span><textarea data-aitopic rows="2" maxlength="200" dir="auto" placeholder="${esc(t('aiTopicEg'))}">${esc(ai.topic)}</textarea></label>
-   ${chips('level',['easy','medium','hard'].map(v=>[v,t(v)]))}${chips('count',[5,10,15].map(v=>[v,v]))}${chips('lang',[['en','English'],['ur','اردو']])}
+   ${chips('level',['easy','medium','hard'].map(v=>[v,t(v)]))}${chips('count',[5,10,15].map(v=>[v,v]))}${chips('lang',[['en','English'],['ur','اردو'],['hi','हिन्दी']])}
    <button type="button" class="btn wide" data-act="write" ${ai.busy?'disabled':''}>${ai.busy?t('aiBusy'):'✦ '+t('aiGo')}</button><p class="err" role="status">${ai.err?t(ai.err):''}</p>
    ${ai.list.length?`<ol class="sugg">${ai.list.map((q,i)=>`<li><label><input type="checkbox" data-pick="${i}" ${q.on?'checked':''}><span dir="auto"><b>${esc(q.q[0])}</b><small>✓ ${esc(q.q[1])} · ✗ ${q.q.slice(2).map(esc).join(' · ')}</small></span></label></li>`).join('')}</ol><p class="note">${t('aiCheck')}</p><button type="button" class="btn wide" data-act="addpicked">＋ ${t('aiAdd')}</button>`:''}</div>`:'';
  return `<section class="card qsec"><h3>${t('qTitle')}</h3><p class="lead">${t('qLead')}${ur()?' '+t('qEnglish'):''}</p><h4>${t('ready')}</h4><div class="sets">${ready}</div>
@@ -101,9 +103,15 @@ function murHTML(){
    <div class="shots"><figure><img src="img/zayd.webp" alt="Zayd" loading="lazy" width="390" height="640"><figcaption>Zayd</figcaption></figure><figure><img src="img/reader.webp" alt="${t('packMurajaah')}" loading="lazy" width="390" height="640"><figcaption>${t('packMurajaah')}</figcaption></figure></div></div>
   <div class="murin"><h4>${t('zaydH')}</h4><ul class="feat">${[1,2,3,4,5].map(i=>`<li>${t('zayd'+i)}</li>`).join('')}</ul>
    <h4>${t('sayH')}</h4><div class="say" dir="ltr">${SAY.map(v=>`<span>“${v}”</span>`).join('')}</div>
-   <h4>${t('readerH')}</h4><ul class="feat">${[1,2,3,4,5].map(i=>`<li>${t('reader'+i)}</li>`).join('')}</ul><p class="note">${t('murFoot')}</p>
+   <h4>${t('readerH')}</h4><ul class="feat">${[1,2,3,4,5].map(i=>`<li>${t('reader'+i)}</li>`).join('')}</ul><p class="grow">🌐 ${t('zaydLang')}</p><p class="note">${t('murFoot')}</p>
    <div class="murbuy">${QUOTED.includes('mur')?`<span><b>${t('quoted')}</b></span>`:`<span><b>${money(PRICE.mur)}</b> ${t('perMonth')}</span>`}<button type="button" class="btn ${on?'':'gold'} big" data-pack="mur" aria-pressed="${on}">${on?'✓ '+t('added'):'＋ '+t('addExtra')}</button></div></div></section>`;
 }
+const WA=[['🕘',1,n=>`Assalamu alaikum from ${n}. Yusuf was marked absent from Hifz today, Tuesday. If you were not expecting this, please call the office.`],
+ ['📖',2,n=>`Assalamu alaikum from ${n}. Today’s homework for Hifz: Surah Al-Mulk, ayahs 1 to 5. Please check it is done before the next class.`],
+ ['🧾',3,n=>`Assalamu alaikum from ${n}. A gentle reminder that ${S.cur}800 in fees is still to be paid. You can pay at the office. JazakAllahu khairan.`],
+ ['🎓',4,n=>`${n}: Maryam’s half-yearly result is ready. Total 462 of 500, grade A+, 2nd in class. Open the report card in the portal.`],
+ ['📣',5,n=>`${n}: Parents’ meeting on Sunday at 11am, in shaa Allah. All families are welcome.`]];
+const waHTML=()=>{const n=S.name||'Your madrasa';return `<div class="wa">${WA.map(([i,k,text])=>`<figure><figcaption><span>${i}</span>${t('wa'+k)}</figcaption><blockquote dir="ltr">${esc(text(n))}<time>✓✓</time></blockquote></figure>`).join('')}</div><p class="note">${t('waNote')} ${t('useWhats')}</p>`};
 const names=(list,group)=>list.filter(x=>S[group][x[0]]).map(x=>L(x[1]));
 function summaryHTML(){
  const line=(k,v)=>`<div><dt>${esc(k)}</dt><dd>${v.length?esc(v.join('، ')).replace(/،/g,ur()?'،':','):'—'}</dd></div>`;
@@ -112,7 +120,13 @@ function summaryHTML(){
 const PACKNAME={exams:'packExams',staff:'packStaff',family:'packFamily',mur:'packMurajaah',games:'packGames',whats:'whats',online:'online'};
 const setup=()=>(S.packs.whats?49:0)+(S.packs.online?99:0);
 function priceHTML(){
- return `<table class="price"><tr><td>${t('plan')}</td><td>${money(PRICE.plan)}</td></tr>${Object.keys(PACKNAME).filter(k=>S.packs[k]).map(k=>`<tr><td>${t(PACKNAME[k])}</td><td>${QUOTED.includes(k)?t('quoted'):money(PRICE[k])+(k==='whats'?'+':'')}</td></tr>`).join('')}<tr class="tot"><td>${t('total')}</td><td>${money(month())}${S.packs.whats?'+':''} <small>${t('perMonth')}</small></td></tr>${setup()?`<tr><td>${t('oneOff')} <small>${t('plusFees')}</small></td><td>${money(setup())}</td></tr>`:''}</table><p class="note">${t('priceNote')}</p>`;
+ const on=Object.keys(PACKNAME).filter(k=>S.packs[k]),free=(school&&school.firstFree)||[];
+ const row=(a,b,small)=>`<tr><td>${a}${small?` <small>${small}</small>`:''}</td><td>${b}</td></tr>`;
+ const once=[[S.packs.whats,'whats',49],[S.packs.online,'online',99]].filter(x=>x[0]);
+ const usage=[S.packs.whats&&t('useWhats'),S.packs.online&&t('useCard')].filter(Boolean);
+ return `<h4 class="ph">${t('monthlyH')}</h4><table class="price">${row(t('plan'),money(PRICE.plan))}${on.map(k=>row(t(PACKNAME[k]),QUOTED.includes(k)?t('quoted'):money(PRICE[k]),[k==='whats'?t('fromPrice'):'',free.includes(k)?t('firstFree'):''].filter(Boolean).join(' · '))).join('')}<tr class="tot"><td>${t('monthTotal')}</td><td>${money(month())}</td></tr></table>
+  <h4 class="ph">${t('onceH')}</h4><table class="price">${school?row(t('portalSetup'),t('free')):''}${once.map(x=>row(t(PACKNAME[x[1]]),money(x[2]))).join('')}${once.length||school?`<tr class="tot"><td>${t('onceTotal')}</td><td>${money(setup())}</td></tr>`:''}</table>
+  ${usage.length?`<h4 class="ph">${t('usageH')}</h4><ul class="usage">${usage.map(u=>`<li>${u}</li>`).join('')}</ul>`:''}<p class="note">${t('priceNote')}</p>`;
 }
 
 /* ---------- the portal they are designing ---------- */
@@ -134,7 +148,7 @@ const li=(a,b,cls='')=>`<div class="pli"><span>${a}</span><em class="${cls}">${b
 const KIDS=[['Yusuf','یوسف'],['Maryam','مریم'],['Ahmad','احمد']];
 function homeInner(role){
  const d=S.daily,notice=d.notices?card(t('notices'),`<p>${t('notice')}</p>`):'';
- if(role==='teacher')return `<div class="pstats">${stat(24,t('pupils'))}${d.register?stat(1,t('toTake')):''}</div>`+card(t('myClass'),KIDS.map((k,i)=>li(esc(L(k)),d.register?(i===2?t('away'):t('present')):'›',i===2?'warn':'ok')).join('')+`<div class="pbtns">${d.register?`<span class="pbtn">${t('register')}</span>`:''}${d.homework?`<span class="pbtn alt">${t('setHw')}</span>`:''}</div>`)+notice;
+ if(role==='teacher')return `<div class="pstats">${stat(school&&school.pupils||24,t('pupils'))}${d.register?stat(1,t('toTake')):''}</div>`+card(t('myClass'),KIDS.map((k,i)=>li(esc(L(k)),d.register?(i===2?t('away'):t('present')):'›',i===2?'warn':'ok')).join('')+`<div class="pbtns">${d.register?`<span class="pbtn">${t('register')}</span>`:''}${d.homework?`<span class="pbtn alt">${t('setHw')}</span>`:''}</div>`)+notice;
  if(role==='parent'||role==='pupil'){
   const see=k=>role==='pupil'||d[k];
   return `<div class="pstats">${d.register&&see('see_att')?stat('96%',t('attendance')):''}${d.points?stat(48,t('points')):''}</div>`+card(role==='parent'?t('myChild'):t('today'),(role==='parent'?KIDS.slice(0,2):[KIDS[0]]).map(k=>li(esc(L(k)),S.progs.hifz?t('p_hifz'):L(PROGS[2][1]))).join(''))+
@@ -142,7 +156,7 @@ function homeInner(role){
  }
  if(role==='accounts')return `<div class="pstats">${stat('<bdi dir="ltr">'+S.cur+'48k</bdi>',t('collected'))}${stat(12,t('owing'))}</div>`+card(t('p_fees'),li(t('receipt')+' 0184',t('paid'),'ok')+li(t('receipt')+' 0185',t('paid'),'ok'));
  if(role==='warden')return `<div class="pstats">${stat(38,t('present'))}${stat(2,t('away'))}</div>`+card(L(PROGS[5][1]),KIDS.map(k=>li(esc(L(k)),t('present'),'ok')).join(''));
- return `<div class="pstats">${stat(214,t('pupils'))}${d.register?stat(3,t('toTake')):''}${stat(Object.values(S.progs).filter(Boolean).length,t('classes'))}${role==='head'?stat(12,t('owing')):''}</div>`+
+ return `<div class="pstats">${stat(school&&school.pupils||214,t('pupils'))}${d.register?stat(school&&school.pupils<60?1:3,t('toTake')):''}${stat(Object.values(S.progs).filter(Boolean).length,t('classes'))}${role==='head'?stat(school&&school.pupils<60?4:12,t('owing')):''}</div>`+
   card(t('today'),PROGS.filter(p=>S.progs[p[0]]).map((p,i)=>li(esc(L(p[1])),d.register?(92+i%6)+'% '+t('present'):'›','ok')).join('')||`<p>${t('empty')}</p>`)+notice;
 }
 function homeBody(role){return (S.welcome.trim()?`<div class="pcard hello"><p dir="auto">${esc(S.welcome.trim())}</p></div>`:'')+homeInner(role)}
@@ -238,8 +252,8 @@ function studio(){
  <div class="studio"><nav class="steps">${STEPS.map((s,i)=>`<button type="button" data-step="${i}" aria-current="${i===S.step}"><i>${i+1}</i><span>${t('s_'+s)}</span></button>`).join('')}</nav>
   <main class="panel"><p class="count">${t('step')} <bdi>${S.step+1}</bdi> ${t('of')} <bdi>${STEPS.length}</bdi></p><h2>${t('s_'+id)}</h2><p class="lead">${t('d_'+id)}</p>${PANEL[id]()}
    <div class="nav">${S.step?`<button type="button" class="btn ghost" data-step="${S.step-1}">${t('back')}</button>`:'<span></span>'}${last?'':`<button type="button" class="btn" data-step="${S.step+1}">${S.step===STEPS.length-2?t('finish'):t('next')} →</button>`}</div></main>
-  <aside class="side"><p>${t('live')}</p><div class="frame" id="pv">${portalHTML()}</div><p class="cost-line">${t('monthly')}: <b>${money(month())}${S.packs.whats?'+':''}</b></p></aside></div>
- <div class="dock"><span>${t('monthly')} <b>${money(month())}${S.packs.whats?'+':''}</b></span><button type="button" class="btn gold" data-act="see">👁 ${t('preview')}</button></div>`;
+  <aside class="side"><p>${t('live')}</p><div class="frame" id="pv">${portalHTML()}</div><p class="cost-line">${t('monthly')}: <b>${money(month())}</b></p></aside></div>
+ <div class="dock"><span>${t('monthly')} <b>${money(month())}</b></span><button type="button" class="btn gold" data-act="see">👁 ${t('preview')}</button></div>`;
 }
 let shown='';
 function render(){
@@ -303,7 +317,7 @@ function choices(){
  const lines=[
   'PORTAL DESIGN'+(school?' ('+school.name+')':''),
   'Name: '+S.name+(S.town?', '+S.town:'')+(S.motto?' · '+S.motto:''),
-  `Look: ${theme?theme[1][0]:'own colours'} ${S.main} ${S.accent}, ${S.paper}, ${S.head}/${S.body}, Urdu ${S.ur}, ${S.shape} corners, menu ${S.menu}, top bar ${S.bar}, boxes ${S.cards}, text ${S.size}`,
+  `Look: ${theme?theme[1][0]:'own colours'} ${S.main} ${S.accent}, ${S.paper}, ${S.head}/${S.body}, Urdu ${S.ur}, ${S.shape} corners, top bar ${S.bar}, boxes ${S.cards}, text ${S.size}`,
   S.welcome.trim()?'Welcome message: '+S.welcome.trim():'',
   'Portals: '+en(PEOPLE,'people').join(', '),
   'Classes: '+en(PROGS,'progs').join(', '),
@@ -373,7 +387,7 @@ const ACT={
  morequestions(){browse.n+=60;drawBrowse()},
  closequiz(){$('#quiz')?.remove()},
  copy(btn){copy(btn)},
- reset(){if(confirm(t('resetAsk'))){const lang=S.lang;S=fresh();S.lang=lang;render()}}
+ reset(){if(confirm(t('resetAsk'))){const lang=S.lang;S=fresh();S.seed=SEED;S.lang=lang;render()}}
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -419,7 +433,12 @@ document.addEventListener('submit',e=>{
  if(f.classList.contains('login')){const v=$('#gpass').value.trim().toLowerCase();if(!v){$('#gpass').focus();return}
   hash(v).then(h=>{if(h!==school.login.pass){$('.err',f).textContent=t('badPass');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('#gpass').select();return}
    memory=v;try{sessionStorage.setItem(inKey,v)}catch(e){}
-   if(S.stage==='gate'){S.stage='building';render();setTimeout(()=>{S.stage='ready';render()},matchMedia('(prefers-reduced-motion:reduce)').matches?300:3200)}else render()});return}
+   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,gate=f.closest('.gate'),btn=$('button.gold',f);
+   btn.innerHTML='✓ '+t('signedIn');btn.classList.add('ok');f.classList.add('done-in');$('.err',f).textContent='';
+   const leave=(el,then)=>{el.classList.add('leaving');setTimeout(then,calm?0:550)};
+   setTimeout(()=>leave(gate,()=>{
+    if(S.stage!=='gate'){render();return}
+    S.stage='building';render();setTimeout(()=>leave($('.gate'),()=>{S.stage='ready';render()}),calm?300:3200)}),calm?0:800)});return}
  if(f.classList.contains('enter')){const n=$('#gname').value.trim();if(!n){$('#gname').focus();return}S.name=n;S.stage='building';render();setTimeout(()=>{S.stage='ready';render()},matchMedia('(prefers-reduced-motion:reduce)').matches?300:3200)}
  else if(f.classList.contains('qform')){const v=['q','a','b','c','d'].map(k=>f.elements[k].value.trim());if(v.some(x=>!x)||new Set(v.slice(1).map(x=>x.toLowerCase())).size<4||S.own.length>=100){$('.err',f).textContent=t('needQ');return}S.own.push(v);render();$('.qform [name=q]').focus()}
  else if(f.classList.contains('sendform'))send(f);
