@@ -48,11 +48,10 @@ const SYM={gbp:'£',usd:'$',eur:'€'},LBL={gbp:'£ GBP',usd:'$ USD',eur:'€ EU
 const EZ=/^Europe\/(Dublin|Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Lisbon|Helsinki|Athens|Luxembourg|Monaco|Malta|Bratislava|Ljubljana|Tallinn|Riga|Vilnius|Zagreb|Nicosia|Sofia|Andorra|San_Marino|Vatican|Busingen)$|^Atlantic\/(Madeira|Canary|Azores)$/;
 const GB=/^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/;
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-/* A page about one country says what people there pay, so its prices start in that currency. */
+/* A page about one country says what people there pay, so its prices start in that currency, unless the visitor has chosen one. */
 const HERE=document.body.dataset.cur;
 function detect(){const q=(new URLSearchParams(location.search).get('cur')||'').toLowerCase();if(SYM[q]){put('md_cur',q);return q}
- if(SYM[HERE])return HERE;
- const s=get('md_cur');if(SYM[s])return s;let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ const s=get('md_cur');if(SYM[s])return s;if(SYM[HERE])return HERE;let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
  if(GB.test(tz))return 'gbp';if(EZ.test(tz))return 'eur';return tz?'usd':'gbp'}
 const nodes=[];(function walk(n){if(n.nodeType===3){if(/£\s?\d/.test(n.nodeValue))nodes.push([n,n.nodeValue]);return}
  if(/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|SELECT)$/.test(n.nodeName)||(n.hasAttribute&&n.hasAttribute('data-gbp')))return;for(let c=n.firstChild;c;c=c.nextSibling)walk(c)})(document.body);

@@ -12,15 +12,22 @@ function rows(box,field,cols,word,blank,change){
  var write=function(a){field.value=JSON.stringify(a);field.dispatchEvent(new Event('change',{bubbles:true}));change(a)};
  var open=-1,brief=function(r){return cols.filter(function(c,i){return i&&(c.t==='days'?(r.days||[]).length:r[c.k])}).slice(0,3).map(function(c){return c.t==='days'?r.days.join(' '):c.t==='time'?nice(r[c.k]):c.t==='date'?day(r[c.k]):r[c.k]}).join(', ').replace(/(\d{4}), (\d{1,2} \w{3} \d{4})/,'$1 to $2').replace(/([ap]m), (\d[\d:]*[ap]m)/,'$1 to $2')};
  var timed=cols.some(function(c){return c.k=='from'&&c.t=='time'}),late=function(r){return timed&&r.from&&r.to&&r.to<=r.from?'This finishes before it starts. Please check am and pm.':''};
+ /* The same teacher or room in two classes whose times overlap on a shared day: say so, and allow it. */
+ var same=function(x,y){var n=function(v){return String(v||'').trim().replace(/\s+/g,' ').toLowerCase()};return n(x)&&n(x)===n(y)&&!/^(tbc|tba|[-–—?]+)$/.test(n(x))},end=function(r){return r.to||r.from+'~'};
+ var clash=function(r,a){if(!timed||!r.from||late(r))return '';var out=[],said={};a.forEach(function(o){if(o===r||!o.from||late(o)||!(r.from<end(o)&&o.from<end(r)))return;
+  var d=DAYS.filter(function(x){return (r.days||[]).indexOf(x)>=0&&(o.days||[]).indexOf(x)>=0});if(!d.length)return;var w=(o.name||'').trim()||'another class',at=' at this time'+(d.length<r.days.length?' on '+d.join(', ').replace(/, (\w+)$/,' and $1'):'')+'.';
+  if(!said.t&&same(r.teacher,o.teacher))out.push(said.t=r.teacher.trim()+' is already teaching '+w+at);if(!said.r&&same(r.room,o.room))out.push(said.r=r.room.trim()+' is already used by '+w+at)});return out.join(' ')};
  function draw(){var a=read();box.innerHTML='<div class="mk-top"><button type="button" class="mk-add">+ Add a '+esc(word.toLowerCase())+'</button>'+(a.length?'<button type="button" class="mk-blank">Start with a blank one</button>':'')+'</div><div class="mk-rows">'+a.map(function(r,i){var n=esc(r[cols[0].k]&&typeof r[cols[0].k]==='string'&&r[cols[0].k]||word+' '+(i+1));
-  if(i!==open)return '<button type="button" class="mk-fold" data-open="'+i+'"><span><b>'+n+'</b><small>'+esc(brief(r))+'</small>'+(late(r)?'<small class="mk-warn">'+late(r)+'</small>':'')+'</span><i>Edit</i></button>';
+  if(i!==open)return '<button type="button" class="mk-fold" data-open="'+i+'"><span><b>'+n+'</b><small>'+esc(brief(r))+'</small>'+(late(r)||clash(r,a)?'<small class="mk-warn">'+esc(late(r)||clash(r,a))+'</small>':'')+'</span><i>Edit</i></button>';
   return '<div class="mk-row" role="group" aria-label="'+esc(word)+' '+(i+1)+'">'+cols.map(function(c){var id=c.k+'-'+i,v=r[c.k];
    if(c.t==='days')return '<fieldset class="full"><legend>'+c.l+'</legend><div class="mk-days">'+DAYS.map(function(d){return '<button type="button" data-i="'+i+'" data-day="'+d+'" aria-pressed="'+((v||[]).indexOf(d)>=0)+'">'+d+'</button>'}).join('')+'</div></fieldset>';
+   if(c.t==='long')return '<div class="'+(c.w||'')+'"><label for="'+id+'">'+c.l+'</label><textarea id="'+id+'" data-i="'+i+'" data-k="'+c.k+'" rows="2" autocomplete="off">'+esc(v)+'</textarea></div>';
    return '<div class="'+(c.w||'')+'"><label for="'+id+'">'+c.l+'</label><input id="'+id+'" data-i="'+i+'" data-k="'+c.k+'" type="'+(c.t||'text')+'" value="'+esc(v)+'" placeholder="'+esc(c.p||'')+'" autocomplete="off"></div>'+(timed&&c.k=='to'?'<p class="full mk-warn" role="alert">'+late(r)+'</p>':'')}).join('')+
-  '<div class="full mk-end"><button type="button" class="mk-ok">Done</button><button type="button" class="mk-del" data-i="'+i+'">Remove '+n+'</button></div></div>'}).join('')+'</div>'}
- box.addEventListener('input',function(e){var t=e.target;if(!t.dataset.k)return;var a=read();a[+t.dataset.i][t.dataset.k]=t.value;write(a);var w=box.querySelector('.mk-row .mk-warn'),m=late(a[+t.dataset.i]);if(w&&w.textContent!==m)w.textContent=m});
+  (timed?'<p class="full mk-warn mk-clash" role="status">'+esc(clash(r,a))+'</p>':'')+'<div class="full mk-end"><button type="button" class="mk-ok">Done</button><button type="button" class="mk-del" data-i="'+i+'">Remove '+n+'</button></div></div>'}).join('')+'</div>'}
+ var warn=function(r,a){[['.mk-warn',late(r)],['.mk-clash',clash(r,a)]].forEach(function(x){var w=box.querySelector('.mk-row '+x[0]);if(w&&w.textContent!==x[1])w.textContent=x[1]})};
+ box.addEventListener('input',function(e){var t=e.target;if(!t.dataset.k)return;var a=read();a[+t.dataset.i][t.dataset.k]=t.value;write(a);warn(a[+t.dataset.i],a)});
  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=read();
-  if(b.dataset.day){var r=a[+b.dataset.i],l=r.days||[],k=l.indexOf(b.dataset.day);k<0?l.push(b.dataset.day):l.splice(k,1);r.days=l;b.setAttribute('aria-pressed',k<0);write(a)}
+  if(b.dataset.day){var r=a[+b.dataset.i],l=r.days||[],k=l.indexOf(b.dataset.day);k<0?l.push(b.dataset.day):l.splice(k,1);r.days=l;b.setAttribute('aria-pressed',k<0);write(a);warn(r,a)}
   else if(b.dataset.open){open=+b.dataset.open;draw();box.querySelector('.mk-row input').focus()}
   else if(b.className==='mk-ok'){var w=open;open=-1;draw();var q=box.querySelector('[data-open="'+w+'"]');if(q)q.focus()}
   else if(b.className==='mk-blank'){open=0;write([blank({})]);draw();box.querySelector('.mk-row input').focus()}

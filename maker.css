@@ -24,7 +24,7 @@ main.document{width:100%!important}
 .sheet tbody tr{height:var(--ph,10mm)}.sheet tbody tr:nth-child(even) td{background:#f5f8fa}
 .sheet thead th{background:#dfe8ef;font-weight:700}
 .sheet td.tick span{display:block;margin:0 auto;width:min(7mm,var(--ph,10mm) - 1.8mm);height:min(7mm,var(--ph,10mm) - 1.8mm);border:1.6px solid #10243a}
-.sheet .tg thead th{background:#10243a!important;color:#fff}.sheet .tg td,.sheet .tg th{border:1px solid #9fb0bf;vertical-align:top;padding:1.6mm!important}.sheet .tg tbody tr td{background:#fff!important}.sheet .tg{break-inside:auto!important}.tb{font-size:9.5pt;line-height:1.25;padding:1.2mm 2mm;margin:0 0 1mm}.tb b{font-size:10.5pt}.sheet .foot{font-size:13pt;color:#10243a}
+.sheet .tg thead th{background:#10243a!important;color:#fff}.sheet .tg td,.sheet .tg th{border:1px solid #9fb0bf;vertical-align:top;padding:1.6mm!important}.sheet .tg tbody tr td{background:#fff!important}.sheet .tg{break-inside:auto!important}.tb{break-inside:avoid;page-break-inside:avoid;font-size:9.5pt;line-height:1.25;padding:1.2mm 2mm;margin:0 0 1mm}.tb b{font-size:10.5pt}.sheet .foot{font-size:13pt;color:#10243a}
 .ja .sheet h3,.sheet.ja h3{font-size:14pt!important;padding:2mm 6mm}.sheet.ja .bis{height:7mm!important;margin-bottom:2mm!important}.sheet.ja .sub{font-size:10pt!important;padding:.8mm 6mm;margin-bottom:2mm!important}.sheet.ja table{font-size:10pt!important}.sheet.ja tbody tr{height:5.75mm}.sheet.ja td,.sheet.ja th{padding:0 2mm!important}
 .by-grid{display:block!important}.by-day{display:none!important}body.pr-day .by-grid{display:none!important}body.pr-day .by-day{display:block!important}body.pr-day .sheet tbody tr{height:auto}body.pr-day .sheet h4{font-size:13pt;margin:4mm 0 1mm}
 }
@@ -35,3 +35,7 @@ main.document{width:100%!important}
 .mk-warn{margin:6px 0 0;font-size:15px;line-height:1.45;color:#93352a;font-weight:500}.mk-warn:empty{display:none}.mk-fold small.mk-warn{color:#93352a}
 .sheet .sub:empty{display:none}.qkey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:30px;margin:14px 0 0;padding:0 0 0 24px;font-size:14px;line-height:1.5}.qkey li{margin:0;padding:0 0 0 2px}th.num{text-align:center!important;vertical-align:bottom;height:auto!important}
 @media screen and (max-width:640px){.qkey{grid-template-columns:1fr 1fr}}@media print{.mk-warn{display:none}.qkey{margin-top:4mm;font-size:10pt;line-height:5mm;break-inside:avoid}}
+/* Long answers wrap, so a whole entry can be read without dragging along it. */
+.calc .mk-long,.calc .mk-row textarea{min-height:74px;line-height:1.4;resize:vertical;field-sizing:content}.lp td,.nts{white-space:pre-line}
+@media(max-width:640px){.calc .mk-long,.calc .mk-row textarea{min-height:98px}}
+.tg th small{display:block;font-weight:400;font-size:.85em}
