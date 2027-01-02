@@ -12,7 +12,7 @@
 @font-face{font-family:Outfit;src:url(../outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--bg:#081523;--card:#14283d;--in:#0f2135;--line:#27405a;--ink:#f7f4ee;--soft:#afbccb;--gold:#e3bf6d;--ok:#79cda6;--bad:#e58a72}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}[hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;padding-bottom:40px}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif}
 header{position:sticky;top:0;z-index:5;background:#0c1c2e;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button,select,input,.lk{font:600 15px Outfit,system-ui,sans-serif;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:8px 14px}
 button,select,.lk{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:#10243a}
@@ -20,27 +20,32 @@ button,select,.lk{cursor:pointer}button[aria-pressed=true]{background:var(--ink)
 #state{margin-left:auto;color:var(--soft);font-size:14px;display:flex;gap:8px;align-items:center}
 #dot{width:10px;height:10px;border-radius:50%;background:#55697f}#dot.on{background:var(--ok)}#dot.bad{background:var(--bad)}
 #meter{width:60px;height:8px;border-radius:4px;background:var(--in);overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--ok)}
-main{max-width:1100px;margin:0 auto;padding:16px;min-height:calc(100svh - 70px);display:flex;flex-direction:column;gap:16px}
-#heard{text-align:center;padding:4px 0}
-#en{font-size:clamp(26px,3.4vw,40px);line-height:1.18;font-weight:600;overflow-wrap:anywhere}
-#ro{font-size:clamp(19px,2.6vw,30px);color:var(--gold);margin-top:8px;overflow-wrap:anywhere}
-#ur{font-size:18px;color:var(--soft);margin-top:4px}#hint{color:var(--soft);margin-top:10px}#mine{margin-top:10px}
-#box{background:var(--ink);color:#0c1c2e;border-radius:24px;padding:18px 24px 20px;box-shadow:0 18px 60px #0008}
-#box.pop{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(14px) scale(.97);opacity:0}}
+main{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+/* The live words and the answer have fixed heights, so nothing moves while someone is talking. The newest words stay; older ones leave at the top. */
+#heard{text-align:center;flex:none;height:154px;overflow:hidden}
+#en,#ro,#ur{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;overflow-wrap:anywhere}
+#en{font-size:clamp(26px,2.5vw,36px);line-height:1.2;height:2.4em;font-weight:600}
+#ro{font-size:22px;line-height:1.4;height:1.4em;color:var(--gold);margin-top:6px}
+#ur{font-size:17px;line-height:1.7;height:1.7em;color:var(--soft)}
+#heard:has(#hint:not([hidden])) :is(#ro,#ur){display:none}#hint{color:var(--soft);margin-top:10px}
+#box{background:var(--ink);color:#0c1c2e;border-radius:24px;padding:14px 22px 14px;box-shadow:0 18px 60px #0008;flex:none;height:310px;display:flex;flex-direction:column;gap:8px}
+#box.pop{animation:pop .18s ease-out}@keyframes pop{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#box.pop{animation:none}}
+#words{flex:1;min-height:0;overflow:auto}
 .top{display:flex;gap:10px;justify-content:space-between;align-items:center}
 #q{font-size:17px;color:#7a5a1c;font-weight:600}
-#price{font-size:clamp(22px,2.6vw,30px);font-weight:700;color:#0e5c4a;margin-top:6px}#price:empty,#care:empty{display:none}
-#say{font-size:clamp(22px,2.6vw,32px);line-height:1.25;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
-#care{color:#8a4b12;margin-top:10px;font-size:15px}#tag{color:#0e5c4a;font-weight:600;align-self:center}
+#price{font-size:clamp(22px,2.6vw,30px);font-weight:700;color:#0e5c4a;margin-top:2px}#price:empty,#care:empty{display:none}
+#say{font-size:var(--say,30px);line-height:1.25;font-weight:600;margin-top:4px;overflow-wrap:anywhere}
+#care{color:#8a4b12;margin-top:6px;font-size:15px}#tag{color:#0e5c4a;font-weight:600}
+#actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#links{display:contents}
 #box button,#box .lk{color:#0c1c2e;background:transparent;border-color:#c9c2b4}#box button[aria-pressed=true]{background:#0c1c2e;color:var(--ink)}
 #box.held{outline:5px solid var(--gold)}
-#stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;align-items:start}#stack:empty{display:none}
-.mini{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px}
-.mini .open{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:none;border:0;padding:14px 52px 14px 16px;border-radius:18px;font-weight:500}
-.mini .mq{color:var(--gold);font-size:14px;font-weight:600}.mini strong{color:var(--ok);font-size:18px}.mini .ms{font-size:18px;line-height:1.35}
+#stack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:100%;gap:12px}#stack:empty{display:none}
+.mini{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.mini .open{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;width:100%;height:100%;overflow:hidden;text-align:left;background:none;border:0;padding:14px 52px 14px 16px;border-radius:18px;font-weight:500}
+.mini .mq{color:var(--gold);font-size:14px;font-weight:600}.mini strong{color:var(--ok);font-size:18px}.mini .ms{font-size:17px;line-height:1.3}
 .mini .shut{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 11px;background:none}
-#drawer{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:12px}
+#drawer{max-width:1100px;margin:0 auto;padding:12px 16px 40px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 h2{font-size:13px;color:var(--soft);font-weight:600;margin-bottom:8px}
 .col{display:flex;flex-direction:column;gap:12px}
@@ -53,6 +58,9 @@ input{width:100%;font-weight:400}
 .note{color:var(--soft);font-size:14px}.note b{color:var(--ink)}
 .warn{color:var(--bad)}
 #gate{max-width:420px;margin:18vh auto;text-align:center;padding:0 20px;display:flex;flex-direction:column;gap:14px;align-items:center}
+@media(min-width:800px){main{height:calc(100svh - var(--hh,64px))}#stack{flex:1;min-height:0}}
+@media(max-width:799px){#stack{grid-template-columns:1fr;grid-auto-rows:auto}#box{height:370px}}
+@media(min-width:800px) and (max-height:640px){#box{height:260px}#heard{height:128px}#ur{display:none!important}#en{font-size:28px}}
 </style>
 </head>
 <body>
@@ -63,18 +71,18 @@ input{width:100%;font-weight:400}
  <button id="tab" class="go">Listen to the Meet tab</button>
  <button id="mic">Use microphone</button>
  <button id="stop" class="stop" hidden>Stop</button>
+ <button id="mine" hidden aria-pressed="false">I'm talking (hold Space)</button>
  <select id="lang" aria-label="Language they speak"><option value="ur-IN">Urdu (India)</option><option value="ur-PK">Urdu (Pakistan)</option><option value="hi-IN">Hindi</option><option value="en-GB">English</option></select>
  <span id="state" role="status"><span id="meter" hidden><i></i></span><span id="dot"></span><span id="status">Not listening</span></span>
  <button id="more" aria-pressed="false">More</button>
 </header>
 <main>
  <section id="heard" aria-live="polite"><p id="en">Ready when you are.</p><p id="ro" lang="ur-Latn"></p><p id="ur" dir="auto"></p>
-  <p id="hint">Press “Listen to the Meet tab”, pick the Meet tab and keep “Also share tab audio” on.</p>
-  <button id="mine" hidden aria-pressed="false">I'm talking (hold Space)</button></section>
+  <p id="hint">Press “Listen to the Meet tab”, pick the Meet tab and keep “Also share tab audio” on.</p></section>
  <section id="box" hidden aria-live="assertive">
   <div class="top"><p id="q"></p><button id="close" aria-label="Close this answer">✕</button></div>
-  <p id="price"></p><p id="say"></p><p id="care"></p>
-  <div class="row"><span id="tag"></span><span id="links" class="row"></span><button id="pin" aria-pressed="false">Hold (H)</button></div>
+  <div id="words"><p id="price"></p><p id="say"></p><p id="care"></p></div>
+  <div id="actions"><span id="tag"></span><span id="links"></span><button id="pin" aria-pressed="false">Hold (H)</button></div>
  </section>
  <section id="stack" aria-label="Other answers"></section>
 </main>
