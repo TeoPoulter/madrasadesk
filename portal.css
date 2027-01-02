@@ -161,3 +161,9 @@ body[data-pale=true] :is(.school-topnav button.active,.role-strip button.active,
 @media(max-width:760px){.hz-row>span:first-child{min-width:0}.hz-row .pill{white-space:normal;text-align:center}}
 .main-content .mark-row:has([data-action=sign-dialog]){flex-wrap:wrap!important}.main-content .mark-row:has([data-action=sign-dialog])>strong{flex:1 1 7em}
 @media(max-width:760px){.main-content .student-row:not(.mark-row):not(:has(.nudge,button)):has(>strong):has(>.pill){flex-wrap:wrap}.main-content .student-row:not(.mark-row):not(:has(.nudge,button)):has(>strong):has(>.pill)>strong{flex:1 1 4.5em}}
+/* Moving through the lesson with the keyboard: a button never hides behind the bar at the foot of the screen. */
+html:has(body.in-lesson:not(.in-start)){scroll-padding:90px 0 120px}
+.fold .student-row:last-child{border-bottom:0}.fold summary+.student-row{border-top:0}
+#leave-ask{margin:18px 0 0;flex-wrap:wrap}#leave-ask .actions{margin:0}
+#new-class .ticks,#class-form .ticks{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.day-ticks legend{grid-column:1/-1}
+#new-class .ticks+p,#class-form .ticks+p{margin-top:18px}#leave-ask p{flex:1 1 100%}

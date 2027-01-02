@@ -12,9 +12,9 @@ if(bar&&$('.menu-btn',bar)){const ask=$(':scope>.button',bar),fitBar=()=>{if(!as
 addEventListener('beforeprint',()=>$$('details:not([open])').forEach(d=>{d.open=true;d.dataset.shut='1'}));
 addEventListener('afterprint',()=>$$('details[data-shut]').forEach(d=>{d.open=false;delete d.dataset.shut}));
 
-/* Phone menu */
+/* Phone menu. Where its button shows, the links sit straight after the button in the page, so Tab and a screen reader go into the menu. */
 const h=$('.header'),b=$('.menu-btn');
-if(h&&b){const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu')};
+if(h&&b){const nav=$('nav',h),home=nav.nextElementSibling,order=()=>{const after=!!b.offsetWidth;if(after!==(b.nextElementSibling===nav))after?b.after(nav):home.before(nav)};order();addEventListener('resize',order);const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu')};
  b.onclick=()=>set(!h.classList.contains('open'));
  $('nav',h).addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.classList.contains('open')){set(false);b.focus()}});
@@ -35,7 +35,7 @@ const fb=$('.for-b');if(fb){const show=o=>fb.setAttribute('aria-expanded',o);fb.
 const KEY='md_design';
 const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))||{}}catch(e){return {}}};
 const save=d=>{try{sessionStorage.setItem(KEY,JSON.stringify({...read(),...d}))}catch(e){}};
-const ink=hex=>{const v=hex.slice(1).match(/../g).map(x=>{const c=parseInt(x,16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});return v[0]*.2126+v[1]*.7152+v[2]*.0722>.179?'#10243a':'#ffffff'};
+const ink=hex=>{const v=hex.slice(1).match(/../g).map(x=>{const c=parseInt(x,16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});return v[0]*.2126+v[1]*.7152+v[2]*.0722>.215?'#10243a':'#ffffff'};
 function paint(d){const n=(d.name||'').trim();
  $$('[data-bn]').forEach(e=>e.textContent=n||'Noor Academy');$$('[data-bi]').forEach(e=>e.textContent=(n||'N').slice(0,1).toUpperCase());
  if(/^#[0-9a-f]{6}$/i.test(d.colour||'')){const s=document.documentElement.style;s.setProperty('--p',d.colour);s.setProperty('--pt',ink(d.colour));$$('.dot').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===d.colour))}}
