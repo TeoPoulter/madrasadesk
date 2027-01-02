@@ -469,7 +469,7 @@ function beginLesson(){samples(state.mode==='solo'?'Teacher':'Madrasa');state.le
 function toTop(){scrollTo(0,0);const h=$('#coach-title');if(h)h.focus({preventScroll:true})}
 function frame(role,body){return `<section class="ls-frame" aria-label="${esc(role)} screen"><header class="ls-head">${brandMark()}<div><strong>${esc(state.brand)}</strong><small>${esc(role)}</small></div><em>Sample data</em></header><div class="ls-body">${body}</div></section>`}
 function startView(){const d=state;return `<div class="start"><div class="start-copy"><p class="ls-eyebrow">Sample lesson</p><h1 id="coach-title" tabindex="-1">Assalamu alaikum. <em>Class starts at five.</em></h1><p>You’re the teacher. Take the register, set homework and give points. Then see what your pupil and their parent see. It takes about two minutes.</p></div>
-<form id="start-form" class="start-form"><label>Your madrasa’s name<input id="start-name" maxlength="60" autocomplete="off" placeholder="For example, Noor Academy" value="${d.brand==='Noor Academy'?'':esc(d.brand)}"></label><p class="lab">Your colour</p><div class="swatches">${swatches(5)}</div><p class="lab">Who teaches?</p><div class="choice" role="group" aria-label="Who teaches?"><button type="button" data-mode="solo" aria-pressed="${d.mode==='solo'}">Just me</button><button type="button" data-mode="team" aria-pressed="${d.mode==='team'}">A team</button></div><button class="primary big" type="submit">Start the lesson</button><button type="button" class="linkish" data-ls="skip">Skip the lesson and look around</button></form></div>`}
+<form id="start-form" class="start-form"><label>Your madrasa’s name<input id="start-name" maxlength="60" autocomplete="off" placeholder="For example, Noor Academy" value="${d.brand==='Noor Academy'?'':esc(d.brand)}"></label><p class="lab">Your colour</p><div class="swatches">${swatches(5)}</div><p class="lab">Who teaches?</p><div class="choice" role="group" aria-label="Who teaches?"><button type="button" data-mode="solo" aria-pressed="${d.mode==='solo'}">Just me</button><button type="button" data-mode="team" aria-pressed="${d.mode==='team'}">A team</button></div><button class="primary big" type="submit">Start the lesson</button>${left?'<button type="button" class="linkish" data-ls="resume">Carry on where you left off</button>':''}<button type="button" class="linkish" data-ls="skip">Skip the lesson and look around</button></form></div>`}
 function coach(title,text,extra=''){const L=state.lesson,all=STEPS();return `<aside class="coach"><p class="ls-eyebrow">Step ${L.step} of ${all.length}</p><div class="ls-track" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="${all.length}" aria-valuenow="${L.step}">${all.map((n,i)=>`<i class="${i<L.step?'on':''}"></i>`).join('')}</div><h1 id="coach-title" tabindex="-1">${title}</h1><p>${text}</p>${extra}</aside>`}
 function lessonView(){const L=state.lesson,list=klass(),c=child(),first=esc(c.name.split(' ')[0]),her=she(c),P=her?['she','her','her']:['he','him','his'];
 const bar=(txt,act,off,back=true)=>`<div class="ls-bar">${back?'<button type="button" class="linkish" data-ls="back">Back</button>':'<span></span>'}<button type="button" class="primary big" data-ls="${act}" ${off?'disabled':''}>${txt}</button></div>`;
@@ -509,7 +509,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ls]');if(!
  if(a==='give'){const s=state.students.find(s=>s.id===b.dataset.id);s.points+=5;s.log=[...s.log,'+5 '+L.reason.toLowerCase()];if(!L.child)L.child=s.id;const y=scrollY;render();scrollTo(0,y);const again=document.querySelector(`[data-ls=give][data-id="${s.id}"]`);if(again)again.focus({preventScroll:true})}
  if(a==='practised'){L.hw.done.push(child().id);render();$('.ls-bar .primary').focus({preventScroll:true})}
  if(a==='back'){L.step--;render();toTop()}
- if(a==='next'){if(L.step===2){if(!L.hw){L.hw={id:'lesson',group:LESSON,done:[]};state.homework.unshift(L.hw)}Object.assign(L.hw,{title:L.title.trim(),text:L.text.trim(),due:L.due})}if(L.step===3)state.selected=child().id;L.step=L.step>=STEPS().length?7:L.step+1;if(L.step===7)state.activity.unshift('Register taken: '+LESSON+'.','Homework set: '+L.hw.title+'.');render();toTop()}
+ if(a==='next'){if(L.step===2){if(!L.hw){L.hw={id:'lesson',group:LESSON,done:[]};state.homework.unshift(L.hw)}Object.assign(L.hw,{title:L.title.trim(),text:L.text.trim(),due:L.due})}if(L.step===3)state.selected=child().id;L.step=L.step>=STEPS().length?7:L.step+1;if(L.step===7&&!L.told&&(L.told=true))state.activity.unshift('Register taken: '+LESSON+'.','Homework set: '+L.hw.title+'.');render();toTop()}
  if(a==='share')shareLesson();if(a==='explore')leave();if(a==='design'){leave();openDesign()}if(a==='again'){state.lesson={step:1};beginLesson()}
  if(a==='restart'){$('#settings').hidden=true;state.lesson={step:0};render();toTop()}});
 
@@ -547,8 +547,52 @@ render=function(){noteChanges();drawPage();levels();pale()};
 /* Written down as the change is made, and before any button can switch to another person's screen. */
 document.addEventListener('change',()=>{if(seenBefore)noteChanges()});document.addEventListener('click',()=>{if(seenBefore)noteChanges()},true);
 
+/* ---------- Back, forward and refresh ---------- */
+/* Each lesson step and portal page is a stop in the browser's history. The sample is kept in this tab when the page is left or refreshed. */
+const KEPT='md_sample',VERSION=(document.currentScript&&document.currentScript.src||'').split('?')[1]||'',own=window.top===window;
+let visit=Math.random().toString(36).slice(2),at=0,trail=[],lesson0=null,moving=0,left=null;
+/* JSON that also keeps dates, sets and two lists pointing at the same record. */
+const pack=root=>{const seen=new Map(),out=[],go=v=>{if(v===null||typeof v!=='object')return v===undefined?[]:[v];if(seen.has(v))return seen.get(v);const i=out.length;seen.set(v,i);out.push(0);out[i]=v instanceof Date?{d:+v}:v instanceof Set?{s:[...v].map(go)}:Array.isArray(v)?{a:v.map(go)}:{o:Object.entries(v).map(([k,x])=>[k,go(x)])};return i};go(root);return JSON.stringify(out)};
+const unpack=text=>{const raw=JSON.parse(text),made=[],get=x=>typeof x==='number'?build(x):x[0],build=i=>{if(i in made)return made[i];const r=raw[i];if('d' in r)return made[i]=new Date(r.d);if(r.s)return made[i]=new Set(r.s.map(get));if(r.a){const l=made[i]=[];r.a.forEach(x=>l.push(get(x)));return l}const o=made[i]={};r.o.forEach(([k,x])=>o[k]=get(x));return o};return build(0)};
+const placeNow=()=>{const L=state.lesson;if(L&&!L.step)return {step:0,y:0};if(L){L.id=L.id||Math.random().toString(36).slice(2);lesson0=L;return {step:L.step,lesson:L.id,y:0}}return {role:state.role,as:state.as,page:state.page,hz:state.hz,card:state.card,selected:state.selected,register:state.register,y:0}};
+const sameStop=(a,b)=>!!a&&!!b&&a.step===b.step&&(a.step===undefined?['role','page'].every(k=>a[k]===b[k])&&['as','hz','card'].every(k=>(a[k]||'')===(b[k]||''))&&(['admin','teacher'].includes(a.role)||a.selected===b.selected):a.step===0||a.lesson===b.lesson);
+const usable=p=>p.step===undefined||p.step===0||!!lesson0&&p.lesson===lesson0.id&&(p.step===7||p.step<=STEPS().length);
+const note=push=>{if(!own)return;try{history[push?'pushState':'replaceState']({sample:visit,n:at},'')}catch(e){}};
+function markStop(){moving=0;if(!trail.length)return;const p=placeNow(),was=trail[at];
+if(sameStop(p,was)){trail[at]={...p,y:was.y};return}
+/* The lesson's own Back button is the same as the browser's. */
+if(p.step&&sameStop(p,trail[at-1])&&own){trail[at-1].y=0;history.back();return}
+left=null;trail.length=at+1;trail.push(p);at++;note(true)}
+const drawStop=render;
+render=function(){drawStop();if(!moving&&trail.length)moving=setTimeout(markStop,0)};
+addEventListener('scroll',()=>{if(!moving&&trail[at])trail[at].y=scrollY},{passive:true});
+function showStop(p){if(state.hz)hzKeep();if(seenBefore)noteChanges();
+if(p.step!==undefined){state.lesson=p.step?lesson0:{step:0};if(p.step)state.lesson.step=p.step}
+else{state.lesson=null;state.role=p.role==='admin'&&state.mode==='solo'?'teacher':p.role;state.as=p.as;state.page=p.page.startsWith('f-')&&!state.features.includes(p.page.slice(2))?'overview':p.page;const has=id=>state.students.some(s=>s.id===id);state.hz=has(p.hz)?p.hz:null;state.card=has(p.card)?p.card:null;if(has(p.selected))state.selected=p.selected;state.register=p.register}
+render();const h=$('#workspace h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}scrollTo(0,p.y||0);clearTimeout(moving);moving=0;trail[at]={...placeNow(),y:p.y||0}}
+addEventListener('popstate',e=>{const s=e.state;if(!s||s.sample!==visit||!trail[s.n]){note(false);return}
+if(moving){clearTimeout(moving);markStop()}
+const way=s.n<at?-1:1,open=$('#task-dialog').open||!$('#settings').hidden;
+/* Back closes an open box first, and stays on the page. */
+if(open&&s.n!==at){if($('#task-dialog').open)$('#task-dialog').close();else $('#settings').hidden=true;history.go(at-s.n);return}
+if(s.n===at&&sameStop(trail[at],placeNow()))return;
+let n=s.n;while(trail[n]&&!usable(trail[n]))n+=way;
+if(!trail[n]){at=s.n;trail[at]=placeNow();return}
+at=n;if(n!==s.n)history.go(n-s.n);showStop(trail[n])});
+function keepSample(){if(!trail.length||left&&trail.length===1)return;try{const {logo,...rest}=state;if(state.hz)hzKeep();sessionStorage.setItem(KEPT,pack({v:VERSION,day:localISO(),visit,at,trail,lesson:lesson0,state:rest,saved:everSaved,typed:domainEdited,design:sessionStorage.getItem(KEY)}))}catch(e){try{sessionStorage.removeItem(KEPT)}catch(x){}}}
+addEventListener('pagehide',keepSample);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepSample()});
+function readSample(){try{const k=unpack(sessionStorage.getItem(KEPT));return k.v===VERSION&&k.day===localISO()&&k.trail[k.at]?k:null}catch(e){return null}}
+function takeDesign(d){if(d.name){state.brand=d.name;followDomain(d.name,'#brand-domain')}if(/^#[0-9a-f]{6}$/i.test(d.colour||''))state.colour=d.colour;if(['solo','team'].includes(d.mode))state.mode=d.mode;if(styles.some(x=>x[0]===d.style))state.style=d.style;if(Array.isArray(d.keys))state.features=d.keys.filter(k=>FEATURES[k])}
+/* Puts a kept sample back, with any newer name or colour chosen on the website since. */
+function bringBack(k){Object.assign(state,k.state);lesson0=k.lesson;everSaved=k.saved;domainEdited=k.typed;if(k.design!==sessionStorage.getItem(KEY))takeDesign(readDesign());seenBefore=recordsNow();
+$('#brand-name').value=state.brand;$('#brand-domain').value=state.domain;for(const [id,key] of [['portal-font','font'],['portal-shape','shape'],['portal-density','density']])$('#'+id).value=state[key];for(const [id,key] of [['show-stats','showStats'],['show-activity','showActivity'],['show-progress','showProgress']])$('#'+id).checked=state[key];$('#moon').value=String(state.moon||0);$('#settings').querySelectorAll('select').forEach(s=>s._sync?.());drawFeatures()}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-ls=resume]')||!left)return;const k=left;left=null;bringBack(k);at=1;trail=[{step:0,y:0},k.trail[k.at]];note(true);showStop(trail[1])});
+
 enhanceSelects($('#settings'));
-(()=>{const d=readDesign();if(d.name){state.brand=d.name;followDomain(d.name,'#brand-domain')}if(/^#[0-9a-f]{6}$/i.test(d.colour||''))state.colour=d.colour;if(['solo','team'].includes(d.mode))state.mode=d.mode;if(styles.some(x=>x[0]===d.style))state.style=d.style;if(Array.isArray(d.keys))state.features=d.keys.filter(k=>FEATURES[k]);
+(()=>{takeDesign(readDesign());
 try{const l=sessionStorage.getItem('md_logo')||'';if(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(l))state.logo=l}catch(e){}
+const k=own?readSample():null,stop=history.state;if(own)history.scrollRestoration='manual';
+if(k&&stop&&stop.sample===k.visit&&k.trail[stop.n]){$('#colours').innerHTML=swatches();bringBack(k);visit=k.visit;trail=k.trail;at=stop.n;if(usable(trail[at]))showStop(trail[at]);else showStop(trail[k.at]);return}
+if(k&&k.trail[k.at].step!==0&&!location.hash)left=k;
 fromLink();$('#brand-name').value=state.brand;$('#brand-domain').value=state.domain;$('#colours').innerHTML=swatches();samples(state.mode==='solo'?'Teacher':'Madrasa');drawFeatures();
-if(location.hash==='#design'){settle();leave();openDesign()}else if(location.hash==='#hifz'){settle();leave();if(!state.features.includes('hifz'))state.features.push('hifz');state.role='teacher';state.page='f-hifz';render();drawFeatures()}else{state.lesson={step:0};render()}})();
+if(location.hash==='#design'){settle();leave();openDesign()}else if(location.hash==='#hifz'){settle();leave();if(!state.features.includes('hifz'))state.features.push('hifz');state.role='teacher';state.page='f-hifz';render();drawFeatures()}else{state.lesson={step:0};render()}clearTimeout(moving);moving=0;trail=[placeNow()];note(false)})();
