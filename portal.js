@@ -510,15 +510,15 @@ function sampleChanges(){const out=[],late=state.students.map(s=>[s,past(s)]).fi
 if(late){const back=late[1].length-late[1].lastIndexOf('Late');out.push({when:fullDate(isoDay(lessonBack(back))),who:by(late[0]),name:late[0].name,what:'Attendance',was:'Absent',now:'Late'})}
 const s=state.students[5];if(s)out.push({when:fullDate(isoDay(lessonBack(5))),who:state.mode==='solo'?'You':HEAD,name:s.name,what:'Parent’s phone number',was:'the old number',now:'a new number'});return out}
 function noteChanges(){const now=recordsNow(),was=seenBefore;seenBefore=now;
-if(!was||was.list[0]!==now.list[0]||was.mode!==now.mode){state.changes=sampleChanges();everSaved=new Set()}
+const fresh=!was||was.list[0]!==now.list[0]||was.mode!==now.mode;if(fresh){state.changes=sampleChanges();everSaved=new Set()}
 const NONE='No mark',empty=v=>v===undefined||v===null||v===''||v==='Not recorded',out=[],keep=(s,what,a,b,skip)=>{const k=s.id+'|'+what;if(!empty(a))everSaved.add(k);if(a!==b&&!skip&&everSaved.has(k))out.push({s,what,was:empty(a)?NONE:a,now:empty(b)?NONE:b});if(!empty(b))everSaved.add(k)};
 /* Closing a day clears its registers, and opening it again brings them back: nobody corrected anything. */
-const shut=was&&was.closed!==now.closed;
-state.students.forEach(s=>{const b=now.of[s.id],a=was&&was.of[s.id]||b;keep(s,'Attendance',a.at,b.at,shut);keep(s,'Class',a.group,b.group);if(b.marks)b.marks.forEach((m,j)=>keep(s,SUBJECTS[j]+' mark',a.marks?a.marks[j]:m,m))});
+const shut=!fresh&&was.closed!==now.closed;
+state.students.forEach(s=>{const b=now.of[s.id],a=!fresh&&was.of[s.id]||b;keep(s,'Attendance',a.at,b.at,shut);keep(s,'Class',a.group,b.group);if(b.marks)b.marks.forEach((m,j)=>keep(s,SUBJECTS[j]+' mark',a.marks?a.marks[j]:m,m))});
 /* One action on a whole class is one line. */
 const when='Today, '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),sets=new Map();out.forEach(x=>{const k=[x.what,x.now,x.what==='Class'?x.was:x.s.group].join('|');sets.set(k,[...sets.get(k)||[],x])});
 sets.forEach(l=>state.changes.unshift({when,who:whoNow(),name:l.length>1?l.length+' pupils'+(l[0].what==='Class'?'':', '+l[0].s.group):l[0].s.name,what:l[0].what,was:l.every(x=>x.was===l[0].was)?l[0].was:'different marks',now:l[0].now}))}
-function changesCard(){if(!runs())return '';const l=state.changes||[],row=x=>`<div class="ask"><strong>${esc(x.name)}</strong><small>${esc(x.when)}. ${esc(x.who)}</small><p>${esc(x.what)}: ${esc(x.was)} → <b>${esc(x.now)}</b></p></div>`;return `<article class="card"><h3>Who changed what</h3><p>${state.mode==='solo'?'Only you can see this.':'Only the head can see this.'} When something already saved is changed, the old and new versions are kept. This is an example of something we can add.</p>${l.slice(0,6).map(row).join('')}${l.length>6?`<details><summary>${l.length-6} more</summary>${l.slice(6).map(row).join('')}</details>`:''}<p class="hint">Try it: change a mark on a register, then come back here.</p></article>`}
+function changesCard(){if(!runs())return '';const l=state.changes||[],row=x=>`<div class="ask"><strong>${esc(x.name)}</strong><small>${esc(x.when)}. ${esc(x.who)}</small><p>${esc(x.what)}: ${esc(x.was)} → <b>${esc(x.now)}</b></p></div>`;return `<article class="card"><h3>Who changed what</h3><p>${state.mode==='solo'?'Only you can see this.':'Only the head can see this.'} When something already saved is changed, the old and new versions are kept. This is an example of something we can add.</p>${l.slice(0,6).map(row).join('')}${l.length>6?`<details class="fold"><summary>${l.length-6} more</summary>${l.slice(6).map(row).join('')}</details>`:''}<p class="hint">Try it: change a mark on a register, then come back here.</p></article>`}
 const drawPage=render;
 render=function(){noteChanges();drawPage()};
 /* Written down as the change is made, and before any button can switch to another person's screen. */
