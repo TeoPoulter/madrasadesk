@@ -4,12 +4,13 @@ var P='md_maker_'+location.pathname.split('/').pop().replace('.html',''),CL='md_
 var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}},put=function(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del=function(k){try{localStorage.removeItem(k)}catch(e){}};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var nice=function(v){var m=v.split(':'),h=+m[0];return (h%12||12)+(m[1]=='00'?'':':'+m[1])+(h<12?'am':'pm')};
+var day=function(v){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);return m?+m[3]+' '+'JanFebMarAprMayJunJulAugSepOctNovDec'.substr(m[2]*3-3,3)+' '+m[1]:v};
 var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 /* A row of boxes for each class or lesson, kept as JSON in a hidden field. */
 function rows(box,field,cols,word,blank,change){
  var read=function(){try{var a=JSON.parse(field.value);return Array.isArray(a)?a:[]}catch(e){return []}};
  var write=function(a){field.value=JSON.stringify(a);field.dispatchEvent(new Event('change',{bubbles:true}));change(a)};
- var open=-1,brief=function(r){return cols.filter(function(c,i){return i&&(c.t==='days'?(r.days||[]).length:r[c.k])}).slice(0,3).map(function(c){return c.t==='days'?r.days.join(' '):c.t==='time'?nice(r[c.k]):r[c.k]}).join(', ').replace(/([ap]m), (\d[\d:]*[ap]m)/,'$1 to $2')};
+ var open=-1,brief=function(r){return cols.filter(function(c,i){return i&&(c.t==='days'?(r.days||[]).length:r[c.k])}).slice(0,3).map(function(c){return c.t==='days'?r.days.join(' '):c.t==='time'?nice(r[c.k]):c.t==='date'?day(r[c.k]):r[c.k]}).join(', ').replace(/(\d{4}), (\d{1,2} \w{3} \d{4})/,'$1 to $2').replace(/([ap]m), (\d[\d:]*[ap]m)/,'$1 to $2')};
  function draw(){var a=read();box.innerHTML='<div class="mk-top"><button type="button" class="mk-add">+ Add a '+esc(word.toLowerCase())+'</button>'+(a.length?'<button type="button" class="mk-blank">Start with a blank one</button>':'')+'</div><div class="mk-rows">'+a.map(function(r,i){var n=esc(r[cols[0].k]&&typeof r[cols[0].k]==='string'&&r[cols[0].k]||word+' '+(i+1));
   if(i!==open)return '<button type="button" class="mk-fold" data-open="'+i+'"><span><b>'+n+'</b><small>'+esc(brief(r))+'</small></span><i>Edit</i></button>';
   return '<div class="mk-row" role="group" aria-label="'+esc(word)+' '+(i+1)+'">'+cols.map(function(c){var id=c.k+'-'+i,v=r[c.k];
