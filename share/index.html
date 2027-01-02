@@ -478,6 +478,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 18px 0}
   <div id="lgsw" hidden role="group" aria-label="Show"><button data-v="">Finished work</button><button data-v="bugs">Bug Finder <small></small></button></div>
   <section id="lg" hidden aria-label="Changelogs"></section>
   <section id="bf" hidden aria-label="Bug Finder"></section>
+  <section id="cc" hidden aria-label="Client calls"></section>
   <section id="unrev" hidden aria-labelledby="utitle">
    <div class="divider" role="separator"><span>Unreviewed</span></div>
    <h2 class="utitle" id="utitle">Not yet reviewed</h2>
@@ -602,12 +603,14 @@ function buildLib(){const tabs=$('#tabs');tabs.innerHTML='';$('#count').textCont
  DATA.sections.forEach(s=>{if(s.brand&&seen.has(s.brand))return;const b=document.createElement('button');b.className='tab';b.role='tab';b.dataset.id=s.id;
   let name=s.name,n=nOf(s.id);if(s.brand){seen.add(s.brand);b.dataset.brand=s.brand;name=s.brand;n=DATA.sections.filter(x=>x.brand===s.brand).reduce((a,x)=>a+nOf(x.id),0);
    b.onclick=()=>{const l=store.get('mdtab-'+s.brand);location.hash=l&&brandOf(l)===s.brand?l:s.id}}else b.onclick=()=>{location.hash=s.id};
-  b.innerHTML=`<span></span> <small>${n}</small>`;b.querySelector('span').textContent=name;tabs.append(b)});AP.tab();LG.tab();Rv.init()}
+  b.innerHTML=`<span></span> <small>${n}</small>`;b.querySelector('span').textContent=name;tabs.append(b)});AP.tab();CC.tab();LG.tab();Rv.init()}
 function cats(){const c=$('#cats'),br=brandOf(cur);c.innerHTML='';c.hidden=!br;if(!br)return;
  DATA.sections.filter(s=>s.brand===br).forEach(s=>{const b=document.createElement('button');b.className=s.minor?'catx':'cat';b.setAttribute('aria-current',s.id===cur);
   b.innerHTML=s.minor?'<span></span> <small></small>':'<b></b><span></span><small></small>';const t=b.querySelector(s.minor?'span':'b');t.textContent=s.name;
   if(!s.minor)b.querySelector('span').textContent=s.sub||'';b.querySelector('small').textContent=nOf(s.id);b.onclick=()=>{location.hash=s.id};c.append(b)})}
 function route(){const h0=location.hash.slice(1).split('/')[0];
+ if(h0==='calls'||(!h0&&!cur&&store.get('mdtab')==='calls')){if(!V.hidden)hide(true);AP.hide();LG.hide();BF.hide();cur='calls';store.set('mdtab','calls');CC.show(location.hash.split('/')[1]);return}
+ CC.hide();if(cur==='calls'){cur=DATA.sections[0].id;$('#grid').innerHTML=''}
  if(h0==='log'||(!h0&&!cur&&store.get('mdtab')==='log')){if(!V.hidden)hide(true);AP.hide();cur='log';store.set('mdtab','log');LG.show();BF.sub(location.hash.split('/')[1]==='bugs');return}
  LG.hide();BF.hide();if(cur==='log'){cur=DATA.sections[0].id;$('#grid').innerHTML=''}
  if(AP.ready()&&(h0==='ap'||(!h0&&!cur&&store.get('mdtab')==='ap'))){if(!V.hidden)hide(true);cur='ap';store.set('mdtab','ap');AP.show();return}
@@ -1189,6 +1192,17 @@ const BF=(()=>{const {P,PS,icon,el,ago}=LG,FIRST='2027-01',LV={high:'Stops peopl
  function sub(x){$('#lgsw').hidden=false;document.querySelectorAll('#lgsw button').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.v===x));$('#lg').hidden=x;$('#bf').hidden=!x;const was=on;on=x;if(x&&!was){paint();scrollTo(0,0)}load()}
  setInterval(()=>{if(!document.hidden&&!$('#lgsw').hidden)load()},60000);
  return{sub,hide(){on=false;$('#lgsw').hidden=$('#bf').hidden=true}}})();
+
+/* ---- client calls: one call sheet for each client, locked like the changelogs (see share/calls/README.md) ---- */
+const CC=(()=>{let on=false,pick=null,busy=false;
+ function tab(){const b=LG.el('button','tab calls');b.role='tab';b.dataset.id='calls';b.append(LG.el('span','','Client calls'));b.onclick=()=>{location.hash='calls'};$('#tabs').append(b)}
+ async function load(at){if(busy)return;busy=true;$('#cc').replaceChildren(LG.el('p','empty','Loading the client calls…'));
+  try{const d=LG.el('div');d.id='cch';const m=await import('./calls/calls.js');pick=await m.mount(d,{open:LG.open,at:at||store.get('mdcall'),go:id=>{store.set('mdcall',id);history.replaceState(null,'','#calls/'+id)}});$('#cc').replaceChildren(d)}
+  catch(e){const b=LG.el('button','lgm','Try again');b.onclick=()=>load(at);$('#cc').replaceChildren(LG.el('p','empty','The client calls didn’t load.'),b)}busy=false}
+ function show(at){const again=on;on=true;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id==='calls'));['#cats','#intro','#flt','#grid','#unrev'].forEach(s=>$(s).hidden=true);
+  const tb=document.querySelector('.tab.calls');tb&&tb.scrollIntoView({inline:'nearest',block:'nearest'});$('#cc').hidden=false;if(pick){if(at)pick(at)}else load(at);if(!again)scrollTo(0,0)}
+ function hide(){if(!on)return;on=false;$('#cc').hidden=true;$('#intro').hidden=$('#grid').hidden=false}
+ return{tab,show,hide}})();
 </script>
 </body>
 </html>
