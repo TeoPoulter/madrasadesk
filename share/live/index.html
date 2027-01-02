@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0c1c2e">
+<title>Live call helper</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Outfit;src:url(../outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#081523;--card:#14283d;--in:#0f2135;--line:#27405a;--ink:#f7f4ee;--soft:#afbccb;--gold:#e3bf6d;--ok:#79cda6;--bad:#e58a72}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:#0c1c2e;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input,.lk{font:600 15px Outfit,system-ui,sans-serif;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:8px 14px}
+button,select,.lk{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:#10243a}
+.go{background:var(--gold);border-color:var(--gold);color:#10243a}.stop{background:#a8382b;border-color:#a8382b}
+#state{margin-left:auto;color:var(--soft);font-size:14px;display:flex;gap:8px;align-items:center}
+#dot{width:10px;height:10px;border-radius:50%;background:#55697f}#dot.on{background:var(--ok)}#dot.bad{background:var(--bad)}
+#meter{width:60px;height:8px;border-radius:4px;background:var(--in);overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--ok)}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;padding:12px;max-width:1500px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+h2{font-size:13px;color:var(--soft);font-weight:600;margin-bottom:8px}
+.col{display:flex;flex-direction:column;gap:12px}
+#en{font-size:clamp(26px,3.2vw,42px);line-height:1.2;font-weight:600;min-height:2.4em;overflow-wrap:anywhere}
+#ro{font-size:clamp(19px,2vw,26px);color:var(--gold);margin-top:10px;overflow-wrap:anywhere}
+#ur{font-size:22px;line-height:2;color:var(--soft);margin-top:4px}
+#log{list-style:none;max-height:34vh;overflow:auto}#log li{border-top:1px solid var(--line);padding:8px 0}#log small{display:block;color:var(--soft)}
+#q{font-size:17px;color:var(--gold);font-weight:600}
+#say{font-size:clamp(24px,2.7vw,36px);line-height:1.28;font-weight:600;margin:8px 0;overflow-wrap:anywhere}
+.ur-say{background:var(--in);border-radius:12px;padding:10px 12px;font-size:19px;margin-top:8px}.ur-say small{display:block;color:var(--soft);font-size:13px}
+#care{color:#f0c58a;margin-top:10px}#tag{display:inline-block;margin-top:6px;color:var(--ok);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lk{text-decoration:none;display:inline-flex;align-items:center}
+.alt button{font-weight:500;text-align:left}
+input{width:100%;font-weight:400}
+#step{font-size:22px;line-height:1.35;margin:6px 0}
+.note{color:var(--soft);font-size:14px}.note b{color:var(--ink)}
+.warn{color:var(--bad)}
+#gate{max-width:420px;margin:18vh auto;text-align:center;padding:0 20px;display:flex;flex-direction:column;gap:14px;align-items:center}
+</style>
+</head>
+<body>
+<div id="gate" hidden><h1>Live call helper</h1><p id="gatemsg">Sign in on the share page first, then come back here.</p><a class="lk" href="../#calls">Sign in</a></div>
+<div id="app" hidden>
+<header>
+ <div id="clients" class="row" style="margin:0"></div>
+ <button id="tab" class="go">Listen to the Meet tab</button>
+ <button id="mic">Use microphone</button>
+ <button id="stop" class="stop" hidden>Stop</button>
+ <select id="lang" aria-label="Language they speak"><option value="ur-IN">Urdu (India)</option><option value="ur-PK">Urdu (Pakistan)</option><option value="hi-IN">Hindi</option><option value="en-GB">English</option></select>
+ <span id="state" role="status"><span id="meter" hidden><i></i></span><span id="dot"></span><span id="status">Not listening</span></span>
+</header>
+<main>
+ <div class="col">
+  <section class="card"><h2>They are saying</h2><p id="en">Press “Listen to the Meet tab”.</p><p id="ro" lang="ur-Latn"></p><p id="ur" dir="auto"></p>
+   <div class="row"><button id="mine" hidden aria-pressed="false">I'm talking (hold Space)</button></div></section>
+  <section class="card"><h2>Type it instead</h2><input id="type" placeholder="A word or a question, then Enter: holiday, price, backup…" autocomplete="off"></section>
+  <section class="card"><h2>Said so far (not saved)</h2><ol id="log"></ol></section>
+  <section class="card note"><p><b>Set up.</b> Join Google Meet in Chrome. Press “Listen to the Meet tab”, pick the Meet tab and keep “Also share tab audio” on. Headphones are fine this way.</p>
+   <p style="margin-top:8px"><b>Microphone instead:</b> play the call out loud, without headphones, and hold Space while you or Mu’izz talk.</p>
+   <p style="margin-top:8px">Put this page in its own window and share only the portal tab with them. Their speech goes to Google to be written down and translated. Nothing is recorded or saved here.</p>
+   <p style="margin-top:8px"><b>Say at the start:</b> “I’m using a live translation tool so I don’t miss anything. Nothing is recorded.”<br><span lang="ur-Latn">“Main samajhne ke liye live tarjuma tool istemal kar raha hoon. Kuch record nahin hota.”</span></p>
+   <div class="row"><label class="lk">Test with a recording<input id="file" type="file" accept="audio/*" hidden></label></div></section>
+ </div>
+ <div class="col">
+  <section class="card" aria-live="polite"><h2>Say this</h2><p id="q">The answer appears here when they ask something.</p><p id="say"></p><span id="tag"></span>
+   <div class="ur-say" id="sayur" hidden><small>In Urdu (machine translation, Mu’izz’s wording wins)</small><span id="sayro" lang="ur-Latn"></span></div>
+   <p id="care"></p><div class="row" id="links"></div>
+   <div class="row"><button id="pin" aria-pressed="false">Hold this answer</button><button id="unsure">Not sure</button></div>
+   <div class="row alt" id="alts"></div></section>
+  <section class="card"><h2>Script</h2><p id="stepname" class="note"></p><p id="step"></p><div class="ur-say" hidden id="stepur"><small>In Urdu (machine translation)</small><span></span></div>
+   <div class="row" id="steplinks"></div><div class="row"><button id="prev">Back</button><button id="next">Next step</button></div></section>
+  <section class="card"><h2>Lines to read out</h2><div id="lines"></div></section>
+ </div>
+</main>
+</div>
+<script type="module" src="live.js"></script>
+</body>
+</html>
