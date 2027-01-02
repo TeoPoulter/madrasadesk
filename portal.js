@@ -503,20 +503,26 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-preset]');
 
 /* ---------- who changed what ---------- */
 /* Compares the records each time the page is drawn. First-time marks are ordinary work; only a change to something already saved is listed. */
-let seenBefore=null;
-const recordsNow=()=>({list:state.students,mode:state.mode,of:Object.fromEntries(state.students.map(s=>[s.id,{at:s.attendance,group:s.group,marks:state.marks&&state.marks[s.id]?[...state.marks[s.id]]:null}]))});
+let seenBefore=null,everSaved=new Set();
+const recordsNow=()=>({list:state.students,mode:state.mode,closed:JSON.stringify(state.closed||[]),of:Object.fromEntries(state.students.map(s=>[s.id,{at:s.attendance,group:s.group,marks:state.marks&&state.marks[s.id]?[...state.marks[s.id]]:null}]))});
 const whoNow=()=>state.mode==='solo'?'You':state.role==='admin'?HEAD:me();
 function sampleChanges(){const out=[],late=state.students.map(s=>[s,past(s)]).find(([s,p])=>p.slice(-4).includes('Late')),by=s=>state.mode==='solo'?'You':info(s.group)[0];
 if(late){const back=late[1].length-late[1].lastIndexOf('Late');out.push({when:fullDate(isoDay(lessonBack(back))),who:by(late[0]),name:late[0].name,what:'Attendance',was:'Absent',now:'Late'})}
 const s=state.students[5];if(s)out.push({when:fullDate(isoDay(lessonBack(5))),who:state.mode==='solo'?'You':HEAD,name:s.name,what:'Parent’s phone number',was:'the old number',now:'a new number'});return out}
 function noteChanges(){const now=recordsNow(),was=seenBefore;seenBefore=now;
-if(!was||was.list[0]!==now.list[0]||was.mode!==now.mode){state.changes=sampleChanges();return}
-const t='Today, '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),add=(s,what,a,b)=>state.changes.unshift({when:t,who:whoNow(),name:s.name,what,was:a,now:b});
-state.students.forEach(s=>{const a=was.of[s.id],b=now.of[s.id];if(!a)return;if(a.at!==b.at&&a.at!=='Not recorded')add(s,'Attendance',a.at,b.at==='Not recorded'?'No mark':b.at);if(a.group!==b.group)add(s,'Class',a.group,b.group);
-if(a.marks&&b.marks)b.marks.forEach((m,j)=>{if(a.marks[j]!==m&&a.marks[j]!==null&&a.marks[j]!=='')add(s,SUBJECTS[j]+' mark',a.marks[j],m===null||m===''?'No mark':m)})})}
-function changesCard(){if(!runs())return '';const l=state.changes||[];return `<article class="card"><h3>Who changed what</h3><p>${state.mode==='solo'?'Only you can see this.':'Only the head can see this.'} When something already saved is changed, the old and new versions are kept. This is an example of something we can add.</p>${l.slice(0,6).map(x=>`<div class="ask"><strong>${esc(x.name)}</strong><small>${esc(x.when)}. ${esc(x.who)}</small><p>${esc(x.what)}: ${esc(x.was)} → <b>${esc(x.now)}</b></p></div>`).join('')}${l.length>6?`<p class="hint">And ${l.length-6} earlier.</p>`:''}<p class="hint">Try it: change a mark on a register, then come back here.</p></article>`}
+if(!was||was.list[0]!==now.list[0]||was.mode!==now.mode){state.changes=sampleChanges();everSaved=new Set()}
+const NONE='No mark',empty=v=>v===undefined||v===null||v===''||v==='Not recorded',out=[],keep=(s,what,a,b,skip)=>{const k=s.id+'|'+what;if(!empty(a))everSaved.add(k);if(a!==b&&!skip&&everSaved.has(k))out.push({s,what,was:empty(a)?NONE:a,now:empty(b)?NONE:b});if(!empty(b))everSaved.add(k)};
+/* Closing a day clears its registers, and opening it again brings them back: nobody corrected anything. */
+const shut=was&&was.closed!==now.closed;
+state.students.forEach(s=>{const b=now.of[s.id],a=was&&was.of[s.id]||b;keep(s,'Attendance',a.at,b.at,shut);keep(s,'Class',a.group,b.group);if(b.marks)b.marks.forEach((m,j)=>keep(s,SUBJECTS[j]+' mark',a.marks?a.marks[j]:m,m))});
+/* One action on a whole class is one line. */
+const when='Today, '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),sets=new Map();out.forEach(x=>{const k=[x.what,x.now,x.what==='Class'?x.was:x.s.group].join('|');sets.set(k,[...sets.get(k)||[],x])});
+sets.forEach(l=>state.changes.unshift({when,who:whoNow(),name:l.length>1?l.length+' pupils'+(l[0].what==='Class'?'':', '+l[0].s.group):l[0].s.name,what:l[0].what,was:l.every(x=>x.was===l[0].was)?l[0].was:'different marks',now:l[0].now}))}
+function changesCard(){if(!runs())return '';const l=state.changes||[],row=x=>`<div class="ask"><strong>${esc(x.name)}</strong><small>${esc(x.when)}. ${esc(x.who)}</small><p>${esc(x.what)}: ${esc(x.was)} → <b>${esc(x.now)}</b></p></div>`;return `<article class="card"><h3>Who changed what</h3><p>${state.mode==='solo'?'Only you can see this.':'Only the head can see this.'} When something already saved is changed, the old and new versions are kept. This is an example of something we can add.</p>${l.slice(0,6).map(row).join('')}${l.length>6?`<details><summary>${l.length-6} more</summary>${l.slice(6).map(row).join('')}</details>`:''}<p class="hint">Try it: change a mark on a register, then come back here.</p></article>`}
 const drawPage=render;
 render=function(){noteChanges();drawPage()};
+/* Written down as the change is made, and before any button can switch to another person's screen. */
+document.addEventListener('change',()=>{if(seenBefore)noteChanges()});document.addEventListener('click',()=>{if(seenBefore)noteChanges()},true);
 
 enhanceSelects($('#settings'));
 (()=>{const d=readDesign();if(d.name){state.brand=d.name;followDomain(d.name,'#brand-domain')}if(/^#[0-9a-f]{6}$/i.test(d.colour||''))state.colour=d.colour;if(['solo','team'].includes(d.mode))state.mode=d.mode;if(styles.some(x=>x[0]===d.style))state.style=d.style;if(Array.isArray(d.keys))state.features=d.keys.filter(k=>FEATURES[k]);
