@@ -9,7 +9,7 @@ const put=(e,...kids)=>e.replaceChildren(...kids.flat(4).filter(x=>x!=null&&x!==
 
 function sheet({L,client:c},shot,top){
  // Screens to show share one tab, so the tab shared on the call keeps up. No noopener there, because it would force a new tab.
- const ext=u=>/^https:\/\/(portal\.)?madrasadesk\.co\.uk\//.test(u)?{target:'client-show'}:{target:'_blank',rel:'noopener'};
+ const ext=u=>/^https:\/\/(portal\.)?madrasadesk\.co\.uk\/(?!share\/)/.test(u)?{target:'client-show'}:{target:'_blank',rel:'noopener'};
  const TAG=c.tags;
  const link=k=>h('a',{href:L[k][2],...ext(L[k][2])},L[k][0],L[k][1]?h('small',{},L[k][1]):null);
  const links=ks=>h('div',{class:'lk'},ks.map(k=>link(k)));
