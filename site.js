@@ -3,6 +3,15 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* With large text there may be no room for the button beside the logo and the menu: the menu must always stay. */
+const bar=$('.header .in');
+if(bar&&$('.menu-btn',bar)){const ask=$(':scope>.button',bar),fitBar=()=>{if(!ask)return;bar.classList.remove('no-ask');const parts=[$('.brand',bar),ask,$('.menu-btn',bar)].filter(x=>x.offsetWidth),gap=parseFloat(getComputedStyle(bar).columnGap)||0;if($('.menu-btn',bar).offsetWidth&&parts.reduce((n,x)=>n+x.scrollWidth,gap*(parts.length-1))>bar.clientWidth+1)bar.classList.add('no-ask')};
+ fitBar();if('ResizeObserver' in window)new ResizeObserver(fitBar).observe($('.brand',bar));addEventListener('resize',fitBar)}
+
+/* On paper, every question is open. */
+addEventListener('beforeprint',()=>$$('details:not([open])').forEach(d=>{d.open=true;d.dataset.shut='1'}));
+addEventListener('afterprint',()=>$$('details[data-shut]').forEach(d=>{d.open=false;delete d.dataset.shut}));
+
 /* Phone menu */
 const h=$('.header'),b=$('.menu-btn');
 if(h&&b){const set=o=>{h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu')};
@@ -36,10 +45,13 @@ $$('.dot').forEach(x=>x.onclick=()=>{save({colour:x.dataset.c});paint(read())});
 
 /* Same numbers in the visitor's currency. ?cur=gbp|usd|eur overrides and is remembered. */
 const SYM={gbp:'£',usd:'$',eur:'€'},LBL={gbp:'£ GBP',usd:'$ USD',eur:'€ EUR'};
-const EZ=/^Europe\/(Dublin|Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Lisbon|Helsinki|Athens|Luxembourg|Monaco|Malta|Bratislava|Ljubljana|Tallinn|Riga|Vilnius|Zagreb|Nicosia|Andorra|San_Marino|Vatican|Busingen)$|^Atlantic\/(Madeira|Canary|Azores)$/;
+const EZ=/^Europe\/(Dublin|Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Lisbon|Helsinki|Athens|Luxembourg|Monaco|Malta|Bratislava|Ljubljana|Tallinn|Riga|Vilnius|Zagreb|Nicosia|Sofia|Andorra|San_Marino|Vatican|Busingen)$|^Atlantic\/(Madeira|Canary|Azores)$/;
 const GB=/^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/;
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* A page about one country says what people there pay, so its prices start in that currency. */
+const HERE=document.body.dataset.cur;
 function detect(){const q=(new URLSearchParams(location.search).get('cur')||'').toLowerCase();if(SYM[q]){put('md_cur',q);return q}
+ if(SYM[HERE])return HERE;
  const s=get('md_cur');if(SYM[s])return s;let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
  if(GB.test(tz))return 'gbp';if(EZ.test(tz))return 'eur';return tz?'usd':'gbp'}
 const nodes=[];(function walk(n){if(n.nodeType===3){if(/£\s?\d/.test(n.nodeValue))nodes.push([n,n.nodeValue]);return}
@@ -50,7 +62,7 @@ function money(c){cur=c;nodes.forEach(([n,t])=>n.nodeValue=t.replace(/£(?=\s?\d
  $$('.cur-switch button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cur===c));
  for(const k in PDF)$$('['+k+']').forEach(a=>{const s=c==='gbp'?'':'-'+c;a.href='assets/'+PDF[k][0]+s+'.pdf';a.download='Madrasa Desk - '+PDF[k][1]+(s?' ('+c.toUpperCase()+')':'')+'.pdf'});
  document.dispatchEvent(new Event('md:money'))}
-const found=detect(),anchor=$('.plan-grid,.price-table');
+const found=detect(),anchor=$('.plan-grid,.price-table,.xgrid');
 /* UK visitors see pounds with no extra control; everyone else can switch. */
 if(anchor&&nodes.length&&found!=='gbp'||anchor&&get('md_cur')){const w=document.createElement('div');w.className='cur-switch';w.setAttribute('role','group');w.setAttribute('aria-label','Show prices in');
  w.innerHTML='<span>Prices in</span>'+Object.keys(LBL).map(k=>`<button type="button" data-cur="${k}">${LBL[k]}</button>`).join('');
@@ -93,20 +105,31 @@ function helps(){
 function byEmail(){const v=Object.fromEntries(new FormData(form)),body=['Assalamu alaikum,','','Please contact me about a 15-minute call.','','Name: '+v.name,'Madrasa: '+v.organisation,'Pupils: '+v.size.replace('Under 30','Up to 30').replace('30–75','31–75')];
  if(v.package&&v.package!=='Not sure yet')body.push('Plan: '+v.package);if(v.phone)body.push('Phone or WhatsApp: '+v.phone);if(v.when)body.push('Best time: '+v.when);if(v.message)body.push('',v.message);
  const a=document.createElement('a');a.href='mailto:hello@madrasadesk.co.uk?subject='+encodeURIComponent('Madrasa Desk call')+'&body='+encodeURIComponent(body.join('\r\n'));a.textContent='Email your answers instead';return a}
+/* Answers stay in this tab until the form is sent, so a refresh doesn't lose them. */
+const HELD='md_enquiry',SKIP=['leave_empty','package','privacy'];let sent=false;
+function recall(){let v={};try{v=JSON.parse(sessionStorage.getItem(HELD))||{}}catch(e){}
+ for(const k in v){const el=form.elements[k];if(SKIP.includes(k)||!el||typeof v[k]!=='string')continue;el.value=v[k]}
+ if(['phone','when','message','discovery'].some(k=>v[k])){const d=$('details.opt',form);if(d)d.open=true}
+ const keep=()=>{if(sent)return;try{const o=Object.fromEntries(new FormData(form));SKIP.forEach(k=>delete o[k]);sessionStorage.setItem(HELD,JSON.stringify(o))}catch(e){}};form.addEventListener('input',keep);form.addEventListener('change',keep)}
+/* Spaces alone are not a name, and an address needs an ending such as .com. */
+function tidy(){['name','organisation'].forEach(k=>{const x=form.elements[k];x.value=x.value.trim()});const m=form.elements.email,v=m.value.trim();m.setCustomValidity(/^[^@]+@[^@]+$/.test(v)&&!/\.[^\s.@]{2,}$/.test(v)?'Please add the end of the address, such as .com or .co.uk.':'')}
+/* The call time is optional, so a second tap clears it. */
+function unpick(){form.elements.email.addEventListener('input',e=>e.target.setCustomValidity(''));let last=$('input[name=when]:checked',form);form.addEventListener('click',e=>{const x=e.target;if(x.name!=='when')return;if(x===last){x.checked=false;last=null;x.dispatchEvent(new Event('change',{bubbles:true}))}else last=x})}
 if(form){
  const began=Date.now(),status=$('#form-status'),button=$('button[type=submit]',form),plan=new URLSearchParams(location.search).get('plan');
  if(['Teacher','Madrasa','Tailored'].includes(plan))form.elements.package.value=plan;
  $$('[data-plan]').forEach(a=>a.addEventListener('click',()=>{form.elements.package.value=a.dataset.plan;delete form.dataset.plain;bring()}));
  if(start.name&&!form.elements.organisation.value)form.elements.organisation.value=start.name;
- bring();addEventListener('pageshow',bring);
+ recall();bring();addEventListener('pageshow',bring);
  helps();
+ unpick();
  const UNSURE='We couldn’t confirm your enquiry. Your answers are still here. Please try again, or email hello@madrasadesk.co.uk.';
  /* An unchanged retry keeps its key, so nothing is saved twice; corrected details get a new one. */
  let key,last;
  async function send(values){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
   try{const r=await fetch('https://furqaninstitute.co.uk/madrasadesk/enquiry.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values),signal:c.signal});
    let result=null;try{result=JSON.parse(await r.text())}catch(e){if(e.name!=='SyntaxError')throw e}return {ok:r.ok,result}}finally{clearTimeout(t)}}
- form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled||!form.reportValidity())return;
+ form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled)return;tidy();if(!form.reportValidity())return;
   button.disabled=true;button.textContent='Sending…';status.className='';status.textContent='';
   try{const v=Object.fromEntries(new FormData(form)),d=read(),notes=[];
    /* The spam trap has a name browsers never fill in by themselves; the server knows it as "website". */
@@ -134,6 +157,7 @@ if(form){
    ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply to <strong class="to"></strong> from hello@madrasadesk.co.uk to agree a time for your walkthrough. If you don’t see it, please check your junk folder. If that address isn’t right, <a class="wrong">email us</a> with the right one.</p><p>There’s nothing to prepare. If you know your class times and roughly how many pupils and teachers you have, that helps us show you the right thing.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>.</p><p class="receipt"></p>';
    $('.to',ok).textContent=v.email;$('.to',ok).style.overflowWrap='anywhere';$('.wrong',ok).href='mailto:hello@madrasadesk.co.uk?subject='+encodeURIComponent('Corrected email address, reference '+r.reference);
    $('.receipt',ok).textContent='Your reference: '+r.reference;
+   sent=true;try{sessionStorage.removeItem(HELD)}catch(e){}
    form.replaceChildren(ok);ok.focus({preventScroll:true});ok.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
   }catch(err){status.className='error';status.replaceChildren((err.shown?err.message:UNSURE)+' ',byEmail());button.disabled=false;button.textContent='Ask for a call';status.focus()}
  });
