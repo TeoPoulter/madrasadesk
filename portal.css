@@ -133,3 +133,18 @@ dialog .picker+p{margin-top:16px}
 .fold-card summary{cursor:pointer;font-weight:700;font-size:16px;min-height:44px;display:flex;align-items:center}.fold-card summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto}.fold-card[open] summary::after{transform:rotate(225deg);margin-top:4px}.fold-card h4{margin:18px 0 4px;color:#526477;font-size:14px}
 .msgs{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:10px}.msg{background:#f3f5f8;border-radius:12px;padding:12px 15px;width:fit-content;max-width:min(88%,560px);overflow-wrap:anywhere}.msg.own{background:var(--tint);margin-left:auto}.msg small{display:block}.msg p{margin:4px 0 0;color:#10243a;white-space:pre-wrap}.chat .card-head h3{margin:0}.chat>.hint{margin:4px 0 0}.ask+button{margin-top:4px}.ask>.picker{margin-top:4px}
 .say{margin:12px 0 0;color:#8a2c1f}.say:empty{display:none}
+/* One column of cards until there is room for two, and words stay whole. (2 Jan 2027) */
+@media(max-width:1000px){.grid,.hub-columns{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:761px) and (max-width:1000px){.main-content .stats .stat{padding:16px 14px}.main-content .stats .stat strong{font-size:22px}body[data-style=classic] .portal-body{grid-template-columns:236px minmax(0,1fr);gap:18px}body[data-style=classic] .sidebar{padding:18px}body[data-style=classic] .main-content{padding:24px}}
+.main-content .card,.main-content .stat strong{overflow-wrap:break-word}
+#toast{width:max-content;max-width:min(620px,calc(100vw - 32px));border-radius:18px}
+.person small{padding:0!important}
+.did-note{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#e3f1ea;color:#1d4f3a;border-radius:12px;padding:10px 16px;margin:0 0 16px}.did-note p{margin:0;color:inherit}.did-note button{flex:none;min-height:44px;font-weight:600}.did-note:focus{outline:none}
+.form-say{display:block;margin:8px 0 0;color:#93352a;font-weight:500;font-size:15px}.form-say[hidden]{display:none}
+body[data-pale=true] :is(.school-topnav button.active,.role-strip button.active,.monogram,.class-tabs button[aria-pressed=true],.sidebar button.active,.hz-rate button[aria-pressed=true],.portal .primary){box-shadow:inset 0 0 0 2px #33475b!important}
+@media(max-width:400px){.card-head{flex-wrap:wrap;gap:8px 14px}.main-content .student-row:has(.nudge){flex-wrap:wrap}.main-content .student-row:has(.nudge)>strong{flex:1 0 100%}}
+@media(max-width:350px){.card .stats{grid-template-columns:1fr}.card .stats .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}.card .stats .stat span{margin:0}.main-content .stat span{overflow-wrap:normal;font-size:12.5px!important;letter-spacing:-.01em}.main-content .student-row strong{overflow-wrap:normal;min-width:min-content}}
+#new-class[hidden]{display:none!important}
+@media(max-width:480px){.main-content .student-row:has([data-action=undo-points]){flex-wrap:wrap!important}.main-content .student-row:has([data-action=undo-points])>strong{flex:1 0 100%}}
+#student-form .choices,#homework-form .choices{position:static;max-height:none;margin-top:6px;box-shadow:none;border:1px solid #dce3ee}
+@media(max-width:350px){.main-content .hub-task{flex-wrap:wrap}.main-content .hub-task>div{flex:1 0 100%}.main-content .hub-task strong{overflow-wrap:normal}}
