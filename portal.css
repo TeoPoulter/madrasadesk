@@ -146,5 +146,5 @@ body[data-pale=true] :is(.school-topnav button.active,.role-strip button.active,
 @media(max-width:350px){.card .stats{grid-template-columns:1fr}.card .stats .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}.card .stats .stat span{margin:0}.main-content .stat span{overflow-wrap:normal;font-size:12.5px!important;letter-spacing:-.01em}.main-content .student-row strong{overflow-wrap:normal;min-width:min-content}}
 #new-class[hidden]{display:none!important}
 @media(max-width:480px){.main-content .student-row:has([data-action=undo-points]){flex-wrap:wrap!important}.main-content .student-row:has([data-action=undo-points])>strong{flex:1 0 100%}}
-#student-form .choices,#homework-form .choices{position:static;max-height:none;margin-top:6px;box-shadow:none;border:1px solid #dce3ee}
+#student-form .choices,#homework-form .choices,#notice-form .choices{position:static;max-height:none;margin-top:6px;box-shadow:none;border:1px solid #dce3ee}
 @media(max-width:350px){.main-content .hub-task{flex-wrap:wrap}.main-content .hub-task>div{flex:1 0 100%}.main-content .hub-task strong{overflow-wrap:normal}}

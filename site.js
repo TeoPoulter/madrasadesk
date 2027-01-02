@@ -66,7 +66,7 @@ const found=detect(),anchor=$('.plan-grid,.price-table,.xgrid');
 /* UK visitors see pounds with no extra control; everyone else can switch. */
 if(anchor&&nodes.length&&found!=='gbp'||anchor&&get('md_cur')){const w=document.createElement('div');w.className='cur-switch';w.setAttribute('role','group');w.setAttribute('aria-label','Show prices in');
  w.innerHTML='<span>Prices in</span>'+Object.keys(LBL).map(k=>`<button type="button" data-cur="${k}">${LBL[k]}</button>`).join('');
- w.onclick=e=>{const x=e.target.closest('button');if(x){if(!HERE)put('md_cur',x.dataset.cur);money(x.dataset.cur)}};
+ w.onclick=e=>{const x=e.target.closest('button');if(x){put('md_cur',x.dataset.cur);money(x.dataset.cur)}};
  const at=anchor.closest('.tscroll')||anchor;at.parentNode.insertBefore(w,at)}
 money(found);
 

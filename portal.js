@@ -263,7 +263,7 @@ const csv=rows=>'\uFEFF'+rows.map(r=>r.map(c=>{c=String(c);if(/^[=+\-@\t]/.test(
 const lessonsOf=s=>past(s).concat(s.attendance==='Not recorded'?[]:[s.attendance]);
 const inText=s=>{const m=lessonsOf(s);return m.length?m.filter(x=>x!=='Absent').length+' of '+m.length:'No lessons yet'};
 const practisedText=s=>{const h=state.homework.filter(h=>h.group===s.group);return h.length?h.filter(x=>x.done.includes(s.id)).length+' of '+h.length:'None set'};
-function printTotals(){printDoc('Term totals',groupsOf(mine()).map(g=>table([esc(g),'Lessons attended','Practice done','Points'],mine().filter(s=>s.group===g).map(s=>[esc(s.name),inText(s),practisedText(s),s.points]))).join(''),'table{break-inside:avoid}')}
+function printTotals(){printDoc('Term totals',groupsOf(mine()).map(g=>table([esc(g),'Lessons attended','Practice done','Points'],mine().filter(s=>s.group===g).map(s=>[esc(s.name),inText(s),practisedText(s),s.points]))).join(''),groupsOf(mine()).every(g=>mine().filter(s=>s.group===g).length<19)?'table{break-inside:avoid}':'')}
 function pupilsCsv(){download(csv([['Name','Parent','Class','Lessons attended','Practice done','Points']].concat(mine().map(s=>[s.name,s.parent,s.group,inText(s),practisedText(s),s.points]))),'pupils.csv','text/csv')}
 const missedThree=l=>l.filter(s=>{const m=lessonsOf(s);return m.length>2&&m.slice(-3).every(x=>x==='Absent')});
 /* One page for the committee: totals only, no child's name. Fees appear only where fee records are switched on. */
