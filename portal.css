@@ -142,9 +142,19 @@ dialog .picker+p{margin-top:16px}
 .did-note{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#e3f1ea;color:#1d4f3a;border-radius:12px;padding:10px 16px;margin:0 0 16px}.did-note p{margin:0;color:inherit}.did-note button{flex:none;min-height:44px;font-weight:600}.did-note:focus{outline:none}
 .form-say{display:block;margin:8px 0 0;color:#93352a;font-weight:500;font-size:15px}.form-say[hidden]{display:none}
 body[data-pale=true] :is(.school-topnav button.active,.role-strip button.active,.monogram,.class-tabs button[aria-pressed=true],.sidebar button.active,.hz-rate button[aria-pressed=true],.portal .primary){box-shadow:inset 0 0 0 2px #33475b!important}
-@media(max-width:400px){.card-head{flex-wrap:wrap;gap:8px 14px}.main-content .student-row:has(.nudge){flex-wrap:wrap}.main-content .student-row:has(.nudge)>strong{flex:1 0 100%}}
+@media(max-width:400px){.card-head{flex-wrap:wrap;gap:8px 14px}.main-content .student-row:has(.nudge):not(.mark-row){flex-wrap:wrap}.main-content .student-row:has(.nudge):not(.mark-row)>strong{flex:1 0 100%}}
 @media(max-width:350px){.card .stats{grid-template-columns:1fr}.card .stats .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}.card .stats .stat span{margin:0}.main-content .stat span{overflow-wrap:normal;font-size:12.5px!important;letter-spacing:-.01em}.main-content .student-row strong{overflow-wrap:normal;min-width:min-content}}
 #new-class[hidden]{display:none!important}
 @media(max-width:480px){.main-content .student-row:has([data-action=undo-points]){flex-wrap:wrap!important}.main-content .student-row:has([data-action=undo-points])>strong{flex:1 0 100%}}
 #student-form .choices,#homework-form .choices,#notice-form .choices{position:static;max-height:none;margin-top:6px;box-shadow:none;border:1px solid #dce3ee}
 @media(max-width:350px){.main-content .hub-task{flex-wrap:wrap}.main-content .hub-task>div{flex:1 0 100%}.main-content .hub-task strong{overflow-wrap:normal}}
+
+/* Large text: the top bar and the four role buttons take a second row before anything leaves the screen. */
+@media(max-width:760px){.studio-bar,.studio-bar>div{flex-wrap:wrap}.role-strip{display:flex;flex-wrap:wrap}.role-strip button{flex:1 1 auto}}
+.day-pick .choices{left:auto;right:0}
+.picker summary{display:flex;align-items:center;justify-content:space-between}
+.months span{border-top:1px dashed #cfd8e1}
+#hz-form textarea{display:block;width:100%;resize:vertical;field-sizing:content}
+.find{margin-bottom:16px}.find>label{display:block;font-weight:600;margin-bottom:6px}.find>input{width:100%;max-width:420px;min-height:48px;font-size:16px}.find .card{margin-top:12px}
+.two-dates{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}.two-dates label{flex:1 1 150px;max-width:220px;font-weight:600}.two-dates input{display:block;width:100%;min-height:48px;margin-top:6px}
+@media(max-width:760px){.main-content .stats{grid-template-columns:repeat(auto-fit,minmax(max(4.6em,30%),1fr))}.main-content button{max-width:100%}}
