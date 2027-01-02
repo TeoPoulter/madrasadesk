@@ -10,7 +10,7 @@ const put=(e,...kids)=>e.replaceChildren(...kids.flat(4).filter(x=>x!=null&&x!==
 function sheet({L,client:c},shot,top){
  // Screens to show share one tab, so the tab shared on the call keeps up. No noopener there, because it would force a new tab.
  const ext=u=>/^https:\/\/(portal\.)?madrasadesk\.co\.uk\/(?!share\/)/.test(u)?{target:'client-show'}:{target:'_blank',rel:'noopener'};
- const TAG=c.tags;
+ const TAG=c.tags,P=c.pitch;
  const link=k=>h('a',{href:L[k][2],...ext(L[k][2])},L[k][0],L[k][1]?h('small',{},L[k][1]):null);
  const links=ks=>h('div',{class:'lk'},ks.map(k=>link(k)));
  const rows=list=>h('dl',{class:'rows'},list.map(([a,b])=>h('div',{},h('dt',{},a),h('dd',{},b))));
@@ -27,7 +27,7 @@ function sheet({L,client:c},shot,top){
  const hero=h('div',{class:'hero'},h('div',{},h('div',{class:'who'},h('img',{src:shot(c.logo),alt:''}),h('div',{},h('h1',{},c.name),h('p',{},c.line)),count),
   h('div',{class:'go'},c.quick.map(k=>btn(k,BTN[k]||L[k][0],k==='meet'))),
   h('dl',{class:'fact'},c.facts.map(([a,b])=>h('div',{},h('dt',{},a),h('dd',{},b))))));
- const jump=h('nav',{class:'jump','aria-label':'On this page'},h('div',{},h('button',{type:'button',class:'sw',onclick:top},h('img',{src:shot(c.logo),alt:''}),'Switch client'),[['run','Run the call'],['ask','If they ask'],['prices','Prices'],['about','About them'],['links','All links'],['after','After the call']].map(([i,t])=>h('button',{type:'button',onclick:()=>out.querySelector('#'+i).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},t))));
+ const jump=h('nav',{class:'jump','aria-label':'On this page'},h('div',{},h('button',{type:'button',class:'sw',onclick:top},h('img',{src:shot(c.logo),alt:''}),'Switch client'),[P&&['pitch','Our pitch'],['run','Run the call'],['ask','If they ask'],['prices','Prices'],['about','About them'],['links','All links'],['after','After the call']].filter(Boolean).map(([i,t])=>h('button',{type:'button',onclick:e=>e.currentTarget.getRootNode().getElementById(i).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},t))));
 
  // Questions, with search and one filter.
  let group='All';const found=h('div',{'aria-live':'polite'}),box=h('input',{type:'search',id:'find',placeholder:c.find,'aria-label':'Search the questions',oninput:()=>draw()});
@@ -38,6 +38,14 @@ function sheet({L,client:c},shot,top){
   put(found,hit.length?hit.map(([g,qs])=>h('div',{class:'grp'},h('h3',{},g),h('div',{class:'qs'},qs.map(x=>h('details',{class:'q',open:w.length>0||innerWidth>820},h('summary',{},x.q),h('div',{},h('p',{},x.say),h('span',{class:'tag '+(TAG[x.tag].startsWith('Extra')?'add':x.tag)},TAG[x.tag]+(x.price?': '+x.price:'')),x.care?h('p',{class:'care'},x.care):null,links(x.links))))))):h('p',{class:'empty'},'Nothing matches. Try one word, or say: “I’ll check and confirm it in writing today.”'));}
  draw();
 
+ // The pitch, laid out as a receipt, above everything else.
+ const row=(a,b,cls)=>h('div',{class:cls},h('dt',{},a),h('dd',{},b));
+ const pitch=P?h('section',{class:'pitch',id:'pitch','aria-label':'Our pitch'},h('h2',{},'Our pitch'),h('p',{class:'say'},P.say),
+  h('div',{class:'bill'},h('h3',{},c.name),
+   h('ul',{},P.lines.map(([a,b,price,tag])=>h('li',{},h('div',{},h('b',{},a),h('span',{},b),h('em',{},tag)),h('strong',{},price)))),
+   h('dl',{},row('Total a month',P.total,'sum'),P.under.map(([a,b])=>row(a,b))),
+   P.note?h('p',{class:'flag'},P.note):null,
+   P.extra?.length?h('dl',{class:'more'},P.extra.map(([a,price,b])=>h('div',{},h('dt',{},a,h('small',{},b)),h('dd',{},price)))):null)):null;
  const out=h('div',{},
   part('before','Before you start',null,warn(c.before)),
   part('run','Run the call',c.runNote,h('ol',{class:'steps'},c.run.map((r,i)=>h('li',{},h('a',{class:'pic',href:L[r.links[0]][2],...ext(L[r.links[0]][2]),tabindex:'-1','aria-hidden':'true'},h('img',{src:shot(r.shot),alt:'',loading:'lazy',width:960,height:600})),h('div',{class:'in'},h('h3',{},(i+1)+'. '+r.t,h('span',{},r.m+' min')),h('p',{},r.say),links(r.links)))))),
@@ -46,7 +54,7 @@ function sheet({L,client:c},shot,top){
   part('about','About them',null,h('div',{class:'pair'},h('div',{},h('h3',{},'The academy'),rows(c.about)),h('div',{},h('h3',{},'So far'),rows(c.story)),h('div',{},h('h3',{},'Ask them'),h('ul',{class:'ask'},c.askThem.map(x=>h('li',{},x)))),h('div',{},h('h3',{},'Lines in Urdu'),h('ul',{class:'ur'},c.urdu.map(([a,b])=>h('li',{},h('b',{lang:'ur-Latn'},b),h('span',{class:'soft'},a))))))),
   part('links','All links','Each portal link signs you in as the person beside it.',h('div',{class:'hub'},c.hub.map(([t,ks])=>h('div',{},h('h3',{},t),links(ks))))),
   part('after','After the call',null,h('div',{class:'price'},c.after.map(([t,s,ks])=>h('div',{class:'card'},h('h3',{},t),h('p',{class:'soft',style:'margin:8px 0 14px'},s),links(ks))))));
- return [hero,jump,out];
+ return [pitch,hero,jump,out].filter(Boolean);
 }
 
 const when=d=>{const day=x=>new Date(x).toLocaleDateString('en-CA',{timeZone:'Europe/London'}),t=new Date(d),at=t.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'}),n=Math.round((Date.parse(day(t))-Date.parse(day(Date.now())))/864e5);

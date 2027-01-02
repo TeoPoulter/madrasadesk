@@ -9,3 +9,4 @@ https://madrasadesk.co.uk/share#calls shows one call sheet for each client: pick
 `doc.html` shows the call plans, notes and drafts from `docs.bin`, locked the same way, so nobody needs a Claude sign-in to read them.
 
 To change a sheet or add a client: the words are kept in the owner's private source repository, under `owner-portal/app`. Edit them there, then run `owner-portal/share-calls.py` from that repository. It writes a new `all.bin`. Name every client that should be on the page, because the file is written afresh.
+Every client has a `pitch`: the receipt at the top of their page (a short pitch, one line per item with its price, the total, and what else could be added).
