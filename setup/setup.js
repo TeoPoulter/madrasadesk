@@ -108,9 +108,8 @@ function murHTML(){
 }
 const WA=[['🕘',1,n=>`Assalamu alaikum from ${n}. Yusuf was marked absent from Hifz today, Tuesday. If you were not expecting this, please call the office.`],
  ['📖',2,n=>`Assalamu alaikum from ${n}. Today’s homework for Hifz: Surah Al-Mulk, ayahs 1 to 5. Please check it is done before the next class.`],
- ['🧾',3,n=>`Assalamu alaikum from ${n}. A gentle reminder that ${S.cur}800 in fees is still to be paid. You can pay at the office. JazakAllahu khairan.`],
- ['🎓',4,n=>`${n}: Maryam’s half-yearly result is ready. Total 462 of 500, grade A+, 2nd in class. Open the report card in the portal.`],
- ['📣',5,n=>`${n}: Parents’ meeting on Sunday at 11am, in shaa Allah. All families are welcome.`]];
+ ['🧾',3,n=>`Assalamu alaikum from ${n}. A gentle reminder that ${S.cur}800 in fees is still to be paid. You can pay at the office, and please keep your receipt. JazakAllahu khairan.`],
+ ['🎓',4,n=>`${n}: Maryam’s half-yearly result is ready. Total 462 of 500, grade A+, 2nd in class. Open the report card in the portal.`]];
 const waHTML=()=>{const n=S.name||'Your madrasa';return `<div class="wa">${WA.map(([i,k,text])=>`<figure><figcaption><span>${i}</span>${t('wa'+k)}</figcaption><blockquote dir="ltr">${esc(text(n))}<time>✓✓</time></blockquote></figure>`).join('')}</div><p class="note">${t('waNote')} ${t('useWhats')}</p>`};
 const names=(list,group)=>list.filter(x=>S[group][x[0]]).map(x=>L(x[1]));
 function summaryHTML(){
@@ -125,7 +124,7 @@ function priceHTML(){
  const once=[[S.packs.whats,'whats',49],[S.packs.online,'online',99]].filter(x=>x[0]);
  const usage=[S.packs.whats&&t('useWhats'),S.packs.online&&t('useCard')].filter(Boolean);
  return `<h4 class="ph">${t('monthlyH')}</h4><table class="price">${row(t('plan'),money(PRICE.plan))}${on.map(k=>row(t(PACKNAME[k]),QUOTED.includes(k)?t('quoted'):money(PRICE[k]),[k==='whats'?t('fromPrice'):'',free.includes(k)?t('firstFree'):''].filter(Boolean).join(' · '))).join('')}<tr class="tot"><td>${t('monthTotal')}</td><td>${money(month())}</td></tr></table>
-  <h4 class="ph">${t('onceH')}</h4><table class="price">${school?row(t('portalSetup'),t('free')):''}${once.map(x=>row(t(PACKNAME[x[1]]),money(x[2]))).join('')}${once.length||school?`<tr class="tot"><td>${t('onceTotal')}</td><td>${money(setup())}</td></tr>`:''}</table>
+  ${once.length||school?`<h4 class="ph">${t('onceH')}</h4><table class="price">${school?row(t('portalSetup'),t('free')):''}${once.map(x=>row(t(PACKNAME[x[1]]),money(x[2]))).join('')}<tr class="tot"><td>${t('onceTotal')}</td><td>${money(setup())}</td></tr></table>`:''}
   ${usage.length?`<h4 class="ph">${t('usageH')}</h4><ul class="usage">${usage.map(u=>`<li>${u}</li>`).join('')}</ul>`:''}<p class="note">${t('priceNote')}</p>`;
 }
 
@@ -154,7 +153,7 @@ function homeInner(role){
   return `<div class="pstats">${d.register&&see('see_att')?stat('96%',t('attendance')):''}${d.points?stat(48,t('points')):''}</div>`+card(role==='parent'?t('myChild'):t('today'),(role==='parent'?KIDS.slice(0,2):[KIDS[0]]).map(k=>li(esc(L(k)),S.progs.hifz?t('p_hifz'):L(PROGS[2][1]))).join(''))+
    (see('see_les')?card(t('lastLesson'),li(S.progs.hifz?t('sabaq'):L(PROGS[1][1]),t('good'),'ok')+(d.homework?li(t('homework'),t('again'),'warn'):'')):'')+notice;
  }
- if(role==='accounts')return `<div class="pstats">${stat('<bdi dir="ltr">'+S.cur+'48k</bdi>',t('collected'))}${stat(12,t('owing'))}</div>`+card(t('p_fees'),li(t('receipt')+' 0184',t('paid'),'ok')+li(t('receipt')+' 0185',t('paid'),'ok'));
+ if(role==='accounts')return `<div class="pstats">${stat('<bdi dir="ltr">'+S.cur+'48k</bdi>',t('collected'))}${stat(school&&school.pupils<60?4:12,t('owing'))}</div>`+card(t('p_fees'),li(t('receipt')+' 0184',t('paid'),'ok')+li(t('receipt')+' 0185',t('paid'),'ok'));
  if(role==='warden')return `<div class="pstats">${stat(38,t('present'))}${stat(2,t('away'))}</div>`+card(L(PROGS[5][1]),KIDS.map(k=>li(esc(L(k)),t('present'),'ok')).join(''));
  return `<div class="pstats">${stat(school&&school.pupils||214,t('pupils'))}${d.register?stat(school&&school.pupils<60?1:3,t('toTake')):''}${stat(Object.values(S.progs).filter(Boolean).length,t('classes'))}${role==='head'?stat(school&&school.pupils<60?4:12,t('owing')):''}</div>`+
   card(t('today'),PROGS.filter(p=>S.progs[p[0]]).map((p,i)=>li(esc(L(p[1])),d.register?(92+i%6)+'% '+t('present'):'›','ok')).join('')||`<p>${t('empty')}</p>`)+notice;
@@ -167,7 +166,7 @@ function pageBody(role,page){
  if(page==='games'){const on=GAMES.filter(g=>S.games[g[0]]);return `<p class="pnote" dir="ltr">${esc(S.from)} – ${esc(S.to)}${S.mins?' · '+S.mins+' min':''}</p><div class="pgames">${on.map(([id,n,d,a,b,i])=>`<button type="button" data-play="${id}" style="--a:${a};--b:${b}"><span>${i}</span><b dir="ltr">${n}</b></button>`).join('')||`<p>${t('empty')}</p>`}</div>`;}
  if(page==='ai'){const kind=role==='parent'?'parent':role==='pupil'?'pupil':'staff';const on=AI[kind].filter(a=>S.ai[a[0]]);return on.map(([id,n,d])=>`<div class="pcard ai"><h5>✦ ${esc(L(n))}</h5><p>${esc(L(d))}</p><span class="pbtn">${t('ask')}</span></div>`).join('')||card('',`<p>${t('empty')}</p>`);}
  if(page==='reader')return card(t('p_reader'),`<p class="arabic" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p><div class="bar"><i style="width:62%"></i></div><p>${t('murNote')}</p>`);
- if(page==='fees'){const c='<bdi dir="ltr">'+esc(S.cur);return role==='parent'?card(t('p_fees'),li(t('outstanding'),c+'800</bdi>','warn')+li(t('paid'),c+'2,400</bdi>','ok')+(S.packs.online?`<span class="pbtn">${t('payNow')}</span>`:'')):`<div class="pstats">${stat(c+'48k</bdi>',t('collected'))}${stat(12,t('owing'))}</div>`+card(t('p_fees'),KIDS.map((k,i)=>li(esc(L(k)),i?t('paid'):t('outstanding'),i?'ok':'warn')).join(''))}
+ if(page==='fees'){const c='<bdi dir="ltr">'+esc(S.cur);return role==='parent'?card(t('p_fees'),li(t('outstanding'),c+'800</bdi>','warn')+li(t('paid'),c+'2,400</bdi>','ok')+(S.packs.online?`<span class="pbtn">${t('payNow')}</span>`:'')):`<div class="pstats">${stat(c+'48k</bdi>',t('collected'))}${stat(school&&school.pupils<60?4:12,t('owing'))}</div>`+card(t('p_fees'),KIDS.map((k,i)=>li(esc(L(k)),i?t('paid'):t('outstanding'),i?'ok':'warn')).join(''))}
  if(page==='exams'){const certs=CERTS.filter(c=>S.certs[c[0]]);return card(t('result'),KIDS.slice(0,role==='parent'||role==='pupil'?1:3).map((k,i)=>li(esc(L(k)),t('grade')+' <bdi>'+['A','A+','B+'][i]+'</bdi>','ok')).join('')+`<span class="pbtn">${t('reportCard')}</span>`)+(certs.length?card(t('certs'),certs.map(c=>li(esc(L(c[1])),'⎙')).join('')):'')}
  return '';
 }

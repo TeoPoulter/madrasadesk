@@ -5,7 +5,7 @@
    progs and people: what starts switched on. grow: what we have agreed about adding more later. */
 const SCHOOLS={
  haafiz:{name:'Haafiz Academy',place:['Solapur','شولاپور'],cur:'$',feeCur:'₹',logo:'/clients/haafiz/logo-96.png',main:'#0e6b52',accent:'#c9a24a',
-  progs:['hifz'],people:['head','mhead','office','accounts','teacher','parent','pupil'],pupils:32,size:'30–75',packs:{exams:true},firstFree:['exams'],
+  progs:['hifz'],people:['head','mhead','office','accounts','teacher','parent','pupil'],pupils:30,size:'30–75',packs:{exams:true},firstFree:['exams'],
   grow:['Starting with Hifz. You can add more classes after Ramadan at no extra charge. A second branch is free for you (normally $35 a month), added when we agree it with you.','ابھی صرف حفظ۔ رمضان کے بعد مزید کلاسیں بغیر اضافی خرچ کے شامل کی جا سکتی ہیں۔ دوسری شاخ آپ کے لیے مفت ہے (عام قیمت $35 ماہانہ)، جو ہم آپ سے طے کر کے شامل کریں گے۔'],
   /* A soft lock on an unlisted page: only the fingerprint of the password is kept here. */
   login:{user:'haafiz.academy',pass:'78e6181deb653a210cb6def3aca3d01d6638f887d0df74c4a7918e4db8ab9c59'},
@@ -14,12 +14,11 @@ const SCHOOLS={
 
 const W={
  grow:['More classes and branches can be added later, by agreement.','مزید کلاسیں اور شاخیں بعد میں باہمی طے سے شامل کی جا سکتی ہیں۔'],
- waText:['The portal sends these to each family’s WhatsApp by itself, so nobody has to type them or run a group chat.','پورٹل یہ پیغامات ہر گھرانے کے واٹس ایپ پر خود بھیجتا ہے، نہ کسی کو لکھنے پڑیں نہ گروپ چلانا پڑے۔'],
+ waText:['With this added, messages like these go to each family’s WhatsApp by themselves, so nobody has to type them or run a group chat.','اسے شامل کرنے پر ایسے پیغامات ہر گھرانے کے واٹس ایپ پر خود پہنچتے ہیں، نہ کسی کو لکھنے پڑیں نہ گروپ چلانا پڑے۔'],
  wa1:['A child is marked absent','بچہ غیر حاضر ہو'],
  wa2:['Today’s homework','آج کا ہوم ورک'],
  wa3:['A fee reminder','فیس کی یاد دہانی'],
  wa4:['Exam results are published','امتحان کا نتیجہ'],
- wa5:['A notice from the madrasa','مدرسے کا اعلان'],
  waNote:['Sample messages. The portal’s own wording is in English.','یہ نمونہ پیغامات ہیں۔ پورٹل کے اپنے الفاظ انگریزی میں ہیں۔'],
  fromPrice:['starting price','ابتدائی قیمت'],
  langs:['The AI tools work in English, Urdu, Hindi and other languages. English has the fullest support.','اے آئی کے اوزار انگریزی، اردو، ہندی اور دوسری زبانوں میں کام کرتے ہیں۔ سب سے مکمل سہولت انگریزی میں ہے۔'],
