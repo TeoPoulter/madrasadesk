@@ -186,3 +186,6 @@ html:has(body.in-lesson:not(.in-start)){scroll-padding:90px 0 120px}
 @media(max-width:320px){.months{gap:3px}.months b,.months small{font-size:12px}}
 .calendar-days.fit,.calendar-grid.fit{grid-template-columns:45px repeat(5,var(--day))!important;min-width:0;width:max-content}
 .pick-find{display:block;padding:6px 8px}.pick-find input{width:100%;min-height:44px}.choices [hidden]{display:none!important}
+.see-it{display:none}
+@media(max-width:760px){.see-it{display:block;position:sticky;bottom:0;width:100%;min-height:48px;margin-top:18px;background:#10243a;color:#fff;border:0;border-radius:10px;font:600 16px Inter,sans-serif}}
+@media(max-height:500px){.studio-bar{position:static}}
