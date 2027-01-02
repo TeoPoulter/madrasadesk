@@ -82,6 +82,14 @@ const MAIL=['gmail.com','hotmail.com','hotmail.co.uk','outlook.com','yahoo.com',
 function near(a,b){let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2)}
 function slip(email){const v=email.trim(),at=v.lastIndexOf('@'),d=v.slice(at+1).toLowerCase();if(at<1||MAIL.includes(d)||OTHER.includes(d))return '';const g=MAIL.find(x=>near(d,x));return g?v.slice(0,at+1)+g:''}
 const FIT={'Under 30':'Teaching on your own? The Teacher plan is £15 a month. With other teachers, Madrasa is £35 a month.','30–75':'The Madrasa plan is £35 a month, for up to 150 pupils and 10 staff.','76–150':'The Madrasa plan is £35 a month, for up to 150 pupils and 10 staff.','Over 150':'The Madrasa plan is £35 a month for 150 pupils, then £10 a month for each extra 100.'};
+/* Two optional questions, so the call starts in the right place. "Before Ramadan" goes away a fortnight before it is expected. */
+const RAMADAN=Date.UTC(2027,0,25);
+function extras(){const box=$('details.opt',form),when=$('input[name=when]',form);if(!box||!when)return;
+ const at=when.closest('fieldset'),starts=['As soon as we can'].concat(Date.now()<RAMADAN?['Before Ramadan']:[],['Later this year','Just looking']),sees=['Registers','Homework','Hifz records','What parents see','Fee records','New families joining'];
+ const f=document.createElement('fieldset');f.innerHTML='<legend>When would you like to start? <small>(optional)</small></legend><div class="chips two">'+starts.map(x=>`<label><input type="radio" name="start" value="${x}"><span>${x}</span></label>`).join('')+'</div>';
+ const g=document.createElement('fieldset');g.innerHTML='<legend>What should we show you first? <small>(optional, pick any)</small></legend><div class="chips two">'+sees.map(x=>`<label><input type="checkbox" data-see="${x}"><span>${x}</span></label>`).join('')+'</div><input type="hidden" name="see">';
+ at.after(f,g);const title=$('summary',box);if(title)title.textContent='Add your number, a good time or what you’d like to see (optional)';
+ g.addEventListener('change',()=>{form.elements.see.value=$$('[data-see]:checked',g).map(x=>x.dataset.see).join(', ')})}
 function helps(){
  const line=(el,cls)=>{const p=document.createElement('p');p.className='help '+cls;p.hidden=true;el.after(p);return p};
  /* A mistyped address means our reply never arrives, so ask. The visitor decides. */
@@ -102,24 +110,25 @@ function helps(){
  const ease=line($('button[type=submit]',form),'ease');ease.textContent='No payment and no obligation. If it isn’t right for you, we’ll say so.';ease.hidden=false}
 /* If sending fails, the visitor can email the same answers in one tap. */
 function byEmail(){const v=Object.fromEntries(new FormData(form)),body=['Assalamu alaikum,','','Please contact me about a 15-minute call.','','Name: '+v.name,'Madrasa: '+v.organisation,'Pupils: '+v.size.replace('Under 30','Up to 30').replace('30–75','31–75')];
- if(v.package&&v.package!=='Not sure yet')body.push('Plan: '+v.package);if(v.phone)body.push('Phone or WhatsApp: '+v.phone);if(v.when)body.push('Best time: '+v.when);if(v.message)body.push('',v.message);
+ if(v.package&&v.package!=='Not sure yet')body.push('Plan: '+v.package);if(v.phone)body.push('Phone or WhatsApp: '+v.phone);if(v.when)body.push('Best time: '+v.when);if(v.start)body.push('Would like to start: '+v.start);if(v.see)body.push('Please show us first: '+v.see);if(v.message)body.push('',v.message);
  const a=document.createElement('a');a.href='mailto:hello@madrasadesk.co.uk?subject='+encodeURIComponent('Madrasa Desk call')+'&body='+encodeURIComponent(body.join('\r\n'));a.textContent='Email your answers instead';return a}
 /* Answers stay in this tab until the form is sent, so a refresh doesn't lose them. */
 const HELD='md_enquiry',SKIP=['leave_empty','package','privacy'];let sent=false;
 function recall(){let v={};try{v=JSON.parse(sessionStorage.getItem(HELD))||{}}catch(e){}
  for(const k in v){const el=form.elements[k];if(SKIP.includes(k)||!el||typeof v[k]!=='string')continue;el.value=v[k]}
- if(['phone','when','message','discovery'].some(k=>v[k])){const d=$('details.opt',form);if(d)d.open=true}
+ const seen=(v.see||'').split(', ');$$('[data-see]',form).forEach(x=>{x.checked=seen.includes(x.dataset.see)});
+ if(['phone','when','start','see','message','discovery'].some(k=>v[k])){const d=$('details.opt',form);if(d)d.open=true}
  const keep=()=>{if(sent)return;try{const o=Object.fromEntries(new FormData(form));SKIP.forEach(k=>delete o[k]);sessionStorage.setItem(HELD,JSON.stringify(o))}catch(e){}};form.addEventListener('input',keep);form.addEventListener('change',keep)}
 /* Spaces alone are not a name, and an address needs an ending such as .com. */
 function tidy(){['name','organisation'].forEach(k=>{const x=form.elements[k];x.value=x.value.trim()});const m=form.elements.email,v=m.value.trim();m.setCustomValidity(/^[^@]+@[^@]+$/.test(v)&&!/\.[^\s.@]{2,}$/.test(v)?'Please add the end of the address, such as .com or .co.uk.':'')}
-/* The call time is optional, so a second tap clears it. */
-function unpick(){form.elements.email.addEventListener('input',e=>e.target.setCustomValidity(''));let last=$('input[name=when]:checked',form);form.addEventListener('click',e=>{const x=e.target;if(x.name!=='when')return;if(x===last){x.checked=false;last=null;x.dispatchEvent(new Event('change',{bubbles:true}))}else last=x})}
+/* The call time and the start are optional, so a second tap clears them. */
+function unpick(){form.elements.email.addEventListener('input',e=>e.target.setCustomValidity(''));const last={};['when','start'].forEach(n=>{last[n]=$('input[name='+n+']:checked',form)});form.addEventListener('click',e=>{const x=e.target;if(!(x.name in last))return;if(x===last[x.name]){x.checked=false;last[x.name]=null;x.dispatchEvent(new Event('change',{bubbles:true}))}else last[x.name]=x})}
 if(form){
  const began=Date.now(),status=$('#form-status'),button=$('button[type=submit]',form),plan=new URLSearchParams(location.search).get('plan');
  if(['Teacher','Madrasa','Tailored'].includes(plan))form.elements.package.value=plan;
  $$('[data-plan]').forEach(a=>a.addEventListener('click',()=>{form.elements.package.value=a.dataset.plan;delete form.dataset.plain;bring()}));
  if(start.name&&!form.elements.organisation.value)form.elements.organisation.value=start.name;
- recall();bring();addEventListener('pageshow',bring);
+ extras();recall();bring();addEventListener('pageshow',bring);
  helps();
  unpick();
  const UNSURE='We couldn’t confirm your enquiry. Your answers are still here. Please try again, or email hello@madrasadesk.co.uk.';
@@ -137,11 +146,13 @@ if(form){
    if(v.package)notes.push('Plan: '+v.package);
    if(v.phone.trim())notes.push('Phone or WhatsApp: '+v.phone.trim());
    if(v.when)notes.push('Best time for a call: '+v.when+(/local time/.test(v.when)?'':' (UK time)'));
+   if(v.start)notes.push('Would like to start: '+v.start);
+   if(v.see)notes.push('Show first: '+v.see);
    if(!/^\/(index\.html)?$/.test(location.pathname))notes.push('Sent from: '+location.pathname);
    if(v.discovery)notes.push('Found us via: '+v.discovery);
    if(cur!=='gbp')notes.push('Prices shown in: '+cur.toUpperCase());
    if(!form.dataset.plain&&(d.name||d.tried))notes.push('Their design: '+[d.name,d.colour,d.layout&&d.layout+' layout',d.mode==='solo'?'one teacher':d.mode==='team'?'a team':'',d.features&&d.features.length&&'features: '+d.features.join(', ')].filter(Boolean).join(', '));
-   const phone=v.phone.trim();delete v.package;delete v.phone;delete v.when;delete v.discovery;
+   const phone=v.phone.trim();delete v.package;delete v.phone;delete v.when;delete v.start;delete v.see;delete v.discovery;
    v.message=notes.join('\n')+'\n\n'+(v.message.trim()||'(No message added.)');
    const details=JSON.stringify(v);if(details!==last){key=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));last=details}
    v.requestKey=key;v.elapsed=Math.floor((Date.now()-began)/1000);
@@ -153,7 +164,7 @@ if(form){
    /* A copy for our own enquiry list, once the main receiver has it. */
    document.dispatchEvent(new CustomEvent('md:enquiry',{detail:{requestKey:v.requestKey,name:v.name,organisation:v.organisation,email:v.email,size:v.size,phone,message:v.message}}));
    const ok=document.createElement('div');ok.className='form-success';ok.tabIndex=-1;ok.setAttribute('role','status');
-   ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply to <strong class="to"></strong> from hello@madrasadesk.co.uk to agree a time for your walkthrough. If you don’t see it, please check your junk folder. If that address isn’t right, <a class="wrong">email us</a> with the right one.</p><p>There’s nothing to prepare. If you know your class times and roughly how many pupils and teachers you have, that helps us show you the right thing.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>.</p><p class="receipt"></p>';
+   ok.innerHTML='<span class="success-icon" aria-hidden="true">✓</span><h3>JazakAllah khair. We have your request.</h3><p>We’ll reply to <strong class="to"></strong> from hello@madrasadesk.co.uk to agree a time for your walkthrough. If you don’t see it, please check your junk folder. If that address isn’t right, <a class="wrong">email us</a> with the right one.</p><p>There’s nothing to prepare. If you know your class times and roughly how many pupils and teachers you have, that helps us show you the right thing.</p><p>While you wait, you can <a href="demo.html">try a sample lesson</a> or <a href="service.html">see what each plan includes</a>. Deciding with others? <a href="https://wa.me/?text=Assalamu%20alaikum.%20Prices%20and%20what%20each%20plan%20includes%2C%20for%20our%20committee%3A%20https%3A//madrasadesk.co.uk/service.html" target="_blank" rel="noopener">Send the prices to your committee on WhatsApp</a>.</p><p class="receipt"></p>';
    $('.to',ok).textContent=v.email;$('.to',ok).style.overflowWrap='anywhere';$('.wrong',ok).href='mailto:hello@madrasadesk.co.uk?subject='+encodeURIComponent('Corrected email address, reference '+r.reference);
    $('.receipt',ok).textContent='Your reference: '+r.reference;
    sent=true;try{sessionStorage.removeItem(HELD)}catch(e){}
