@@ -183,6 +183,7 @@ const dialogFoot='<div class="actions"><button class="primary" type="submit">Sav
 const NEWCLASS='A new class';
 /* A class typed with other capitals or spaces is still the same class. */
 const sameClass=g=>{const flat=x=>x.trim().replace(/\s+/g,' ').replace(/['ʼ‘`]/g,'’').toLowerCase();return groupsOf(state.students).find(x=>flat(x)===flat(g))||g.trim().replace(/\s+/g,' ')};
+document.addEventListener('submit',e=>{if(e.target.id!=='class-form')return;e.preventDefault();const d=new FormData(e.target),g=d.get('group'),no=classSay(d,g),y=scrollY;if(no){e.target.querySelector('.say').textContent=no;return}classSave(d,g);log(g+': '+meets(g)+', '+d.get('time')+'.',g);$('#task-dialog').close();render();scrollTo(0,y);focusOn(`[data-action=class-dialog][data-value="${CSS.escape(g)}"]`)});
 /* Finding one child among many: on Pupils, Register and Fee records once there are more than 30. */
 function findBox(){return mine().length>30?`<div class="find"><label for="find">Find a pupil</label><input id="find" type="search" autocomplete="off" maxlength="60" value="${esc(state.find||'')}"><div id="found" aria-live="polite">${foundList()}</div></div>`:''}
 function foundList(){const plain=t=>t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g,''),q=plain(state.find||'').trim();if(!q)return '';const l=mine().filter(s=>q.split(/\s+/).every(w=>plain(s.name).split(' ').some(x=>x.startsWith(w)))),f=state.page==='f-fees'?feeRows():null;
