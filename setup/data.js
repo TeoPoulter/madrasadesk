@@ -14,12 +14,12 @@ const SCHOOLS={
 
 const W={
  grow:['More classes and branches can be added later, by agreement.','مزید کلاسیں اور شاخیں بعد میں باہمی طے سے شامل کی جا سکتی ہیں۔'],
- waText:['With this added, messages like these go to each family’s WhatsApp by themselves, so nobody has to type them or run a group chat.','اسے شامل کرنے پر ایسے پیغامات ہر گھرانے کے واٹس ایپ پر خود پہنچتے ہیں، نہ کسی کو لکھنے پڑیں نہ گروپ چلانا پڑے۔'],
+ waText:['Adding it here does not switch it on: we set it up with you first. Once it is running, messages like these go to each family’s WhatsApp by themselves, so nobody has to type them or run a group chat.','یہاں شامل کرنے سے یہ چالو نہیں ہوتا: پہلے ہم اسے آپ کے ساتھ مل کر تیار کرتے ہیں۔ چالو ہونے کے بعد ایسے پیغامات ہر گھرانے کے واٹس ایپ پر خود پہنچتے ہیں، نہ کسی کو لکھنے پڑیں نہ گروپ چلانا پڑے۔'],
  wa1:['A child is marked absent','بچہ غیر حاضر ہو'],
  wa2:['Today’s homework','آج کا ہوم ورک'],
  wa3:['A fee reminder','فیس کی یاد دہانی'],
- wa4:['Exam results are published','امتحان کا نتیجہ'],
- waNote:['Sample messages. The portal’s own wording is in English.','یہ نمونہ پیغامات ہیں۔ پورٹل کے اپنے الفاظ انگریزی میں ہیں۔'],
+ wa4:['Exam results are published','امتحان کا نتیجہ'], wa5:['A notice from the madrasa','مدرسے کا اعلان'],
+ waNote:['Examples of what families would get. The wording is in English.','یہ مثالیں ہیں کہ خاندانوں کو کس طرح کے پیغامات ملیں گے۔ الفاظ انگریزی میں ہیں۔'],
  fromPrice:['starting price','ابتدائی قیمت'],
  langs:['The AI tools work in English, Urdu, Hindi and other languages. English has the fullest support.','اے آئی کے اوزار انگریزی، اردو، ہندی اور دوسری زبانوں میں کام کرتے ہیں۔ سب سے مکمل سہولت انگریزی میں ہے۔'],
  zaydLang:['Zayd listens to the Qur’an itself, so a child’s home language does not matter for reciting. His spoken commands are in English today.','زید قرآن کی تلاوت سنتا ہے، اس لیے تلاوت کے لیے بچے کی گھریلو زبان سے فرق نہیں پڑتا۔ بولی جانے والی ہدایات فی الحال انگریزی میں ہیں۔'],

@@ -109,7 +109,8 @@ function murHTML(){
 const WA=[['🕘',1,n=>`Assalamu alaikum from ${n}. Yusuf was marked absent from Hifz today, Tuesday. If you were not expecting this, please call the office.`],
  ['📖',2,n=>`Assalamu alaikum from ${n}. Today’s homework for Hifz: Surah Al-Mulk, ayahs 1 to 5. Please check it is done before the next class.`],
  ['🧾',3,n=>`Assalamu alaikum from ${n}. A gentle reminder that ${S.cur}800 in fees is still to be paid. You can pay at the office, and please keep your receipt. JazakAllahu khairan.`],
- ['🎓',4,n=>`${n}: Maryam’s half-yearly result is ready. Total 462 of 500, grade A+, 2nd in class. Open the report card in the portal.`]];
+ ['🎓',4,n=>`${n}: Maryam’s half-yearly result is ready. Total 462 of 500, grade A+, 2nd in class. Open the report card in the portal.`],
+ ['📣',5,n=>`${n}: Parents’ meeting on Sunday at 11am, in shaa Allah. All families are welcome.`]];
 const waHTML=()=>{const n=S.name||'Your madrasa';return `<div class="wa">${WA.map(([i,k,text])=>`<figure><figcaption><span>${i}</span>${t('wa'+k)}</figcaption><blockquote dir="ltr">${esc(text(n))}<time>✓✓</time></blockquote></figure>`).join('')}</div><p class="note">${t('waNote')} ${t('useWhats')}</p>`};
 const names=(list,group)=>list.filter(x=>S[group][x[0]]).map(x=>L(x[1]));
 function summaryHTML(){
