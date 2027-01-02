@@ -167,3 +167,5 @@ html:has(body.in-lesson:not(.in-start)){scroll-padding:90px 0 120px}
 #leave-ask{margin:18px 0 0;flex-wrap:wrap}#leave-ask .actions{margin:0}
 #new-class .ticks,#class-form .ticks{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.day-ticks legend{grid-column:1/-1}
 #new-class .ticks+p,#class-form .ticks+p{margin-top:18px}#leave-ask p{flex:1 1 100%}
+/* Pounds and pence need more room than a third of a phone. */
+@media(max-width:480px){.stats.pence{grid-template-columns:1fr}.stats.pence .stat{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:12px}.stats.pence .stat strong{white-space:nowrap}}

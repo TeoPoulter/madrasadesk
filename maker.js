@@ -26,14 +26,16 @@ function rows(box,field,cols,word,blank,change){
    return '<div class="'+(c.w||'')+'"><label for="'+id+'">'+c.l+'</label><input id="'+id+'" data-i="'+i+'" data-k="'+c.k+'" type="'+(c.t||'text')+'" value="'+esc(v)+'" placeholder="'+esc(c.p||'')+'" autocomplete="off"></div>'+(timed&&c.k=='to'?'<p class="full mk-warn" role="alert">'+late(r)+'</p>':'')}).join('')+
   (timed?'<p class="full mk-warn mk-clash" role="status">'+esc(clash(r,a))+'</p>':'')+'<div class="full mk-end"><button type="button" class="mk-ok">Done</button><button type="button" class="mk-del" data-i="'+i+'">Remove '+n+'</button></div></div>'}).join('')+'</div>'}
  var warn=function(r,a){[['.mk-warn',late(r)],['.mk-clash',clash(r,a)]].forEach(function(x){var w=box.querySelector('.mk-row '+x[0]);if(w&&w.textContent!==x[1])w.textContent=x[1]})};
- box.addEventListener('input',function(e){var t=e.target;if(!t.dataset.k)return;var a=read();a[+t.dataset.i][t.dataset.k]=t.value;write(a);warn(a[+t.dataset.i],a)});
+ /* Once something new is typed after clearing the list, the old list can't come back over it. */
+ var kept=function(){if(!gone||gone.row)return;gone=null;var n=box.querySelector('.mk-gone');if(n)n.remove()};
+ box.addEventListener('input',function(e){var t=e.target;if(!t.dataset.k)return;kept();var a=read();a[+t.dataset.i][t.dataset.k]=t.value;write(a);warn(a[+t.dataset.i],a)});
  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=read();
-  if(b.dataset.day){var r=a[+b.dataset.i],l=r.days||[],k=l.indexOf(b.dataset.day);k<0?l.push(b.dataset.day):l.splice(k,1);r.days=l;b.setAttribute('aria-pressed',k<0);write(a);warn(r,a)}
+  if(b.dataset.day){kept();var r=a[+b.dataset.i],l=r.days||[],k=l.indexOf(b.dataset.day);k<0?l.push(b.dataset.day):l.splice(k,1);r.days=l;b.setAttribute('aria-pressed',k<0);write(a);warn(r,a)}
   else if(b.dataset.open){open=+b.dataset.open;draw();box.querySelector('.mk-row input').focus()}
   else if(b.className==='mk-ok'){var w=open;open=-1;draw();var q=box.querySelector('[data-open="'+w+'"]');if(q)q.focus()}
-  else if(b.className==='mk-undo'){var g=gone;gone=null;open=-1;write(g.was);draw();box.querySelector('.mk-add').focus()}
+  else if(b.className==='mk-undo'){var g=gone;gone=null;open=-1;if(g.row)a.splice(Math.min(g.at,a.length),0,g.row);else a=g.was;write(a);draw();box.querySelector('.mk-add').focus()}
   else if(b.className==='mk-blank'){gone={was:a,say:'Your list is cleared.'};open=0;write([blank({})]);draw();box.querySelector('.mk-row input').focus()}
-  else if(b.className==='mk-del'){gone={was:read(),say:'Removed.'};a.splice(+b.dataset.i,1);open=-1;write(a);draw();box.querySelector('.mk-add').focus()}
+  else if(b.className==='mk-del'){gone={at:+b.dataset.i,say:'Removed.'};gone.row=a.splice(+b.dataset.i,1)[0];open=-1;write(a);draw();box.querySelector('.mk-add').focus()}
   else if(b.className==='mk-add'){gone=null;a.push(blank(a[a.length-1]||{}));open=a.length-1;write(a);draw();box.querySelector('.mk-row input').focus()}});
  field.addEventListener('mk-load',function(){open=-1;gone=null;draw();change(read())});
  draw();change(read())}
@@ -49,8 +51,8 @@ document.addEventListener('DOMContentLoaded',function(){var form=document.queryS
  var names=form.querySelector('#names,#pp'),note=document.createElement('p');note.className='mk-saved';note.hidden=true;
  note.innerHTML='<span></span><button type="button" class="mk-clear">Clear and start again</button>';form.after(note);
  var clear=note.lastChild,was=null,say=function(t){note.hidden=false;was=null;note.firstChild.textContent=t;clear.textContent='Clear and start again'};
- /* Puts saved answers into the boxes, leaving alone the one being typed in. */
- var fill=function(v){busy=true;els.forEach(function(e){if(typeof v[e.id]==='string'&&e!==document.activeElement)e.value=v[e.id]});els.forEach(function(e){if(e!==document.activeElement)tell(e)});busy=false};
+ /* Puts saved answers into the boxes. */
+ var fill=function(v){busy=true;els.forEach(function(e){if(typeof v[e.id]==='string')e.value=v[e.id]});els.forEach(tell);busy=false};
  var busy=true,saved=null;try{saved=JSON.parse(get(P)||'null')}catch(e){}
  if(saved){els.forEach(function(e){if(typeof saved[e.id]==='string'&&!(e.placeholder&&/^Ustadh/.test(e.placeholder)&&saved[e.id]===e.placeholder))e.value=saved[e.id]});els.forEach(tell);say('Your last entries are back. They are saved on this device only.')}
  var cls=get(CL);
