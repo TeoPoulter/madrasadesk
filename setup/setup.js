@@ -6,12 +6,14 @@ const who=(new URLSearchParams(location.search).get('for')||'').toLowerCase();
 const school=Object.prototype.hasOwnProperty.call(SCHOOLS,who)?SCHOOLS[who]:null;
 const KEY='md_setup_'+(school?who:'new'),app=$('#app');
 const PRICE={plan:69,exams:15,staff:39,family:29,mur:25,games:19,whats:20,online:15};
+/* The public pages quote AI per madrasa, so fixed AI prices show only where one has been given. */
+const QUOTED=school?[]:['staff','family','mur'],SYM=school?school.cur:'£';
 const STEPS=['school','look','people','progs','daily','games','questions','ai','office','send'];
 
 function fresh(){
  const on=ids=>Object.fromEntries(ids.map(i=>[i,true]));
  return {v:1,lang:'en',stage:'gate',step:0,name:school?school.name:'',town:school?school.place[0]:'',motto:'',logo:school?school.logo:'',
-  theme:'emerald',main:school?school.main:'#0e6b52',accent:school?school.accent:'#c9a24a',head:'Outfit',body:'Inter',ur:'nastaliq',portalLang:'en',shape:'rounded',menu:'side',paper:'light',
+  theme:'emerald',main:school?school.main:'#0e6b52',accent:school?school.accent:'#c9a24a',head:'Outfit',body:'Inter',ur:'nastaliq',shape:'rounded',menu:'side',paper:'light',
   people:on(PEOPLE.map(p=>p[0])),progs:on(school?school.progs:['deeniyat','naazera','tajweed','hifz']),hifz:on(HIFZ.map(h=>h[0])),
   daily:on(DAILY.concat(PARENTSEE).map(d=>d[0])),
   packs:Object.assign({exams:false,staff:false,family:false,mur:false,games:false,whats:false,online:false},school?school.packs:{}),
@@ -24,15 +26,15 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ur=()=>S.lang==='ur';
 const t=k=>W[k][ur()?1:0];
 const L=p=>p[ur()?1:0];
-const money=n=>'<bdi dir="ltr">$'+n+'</bdi>';
-const month=()=>PRICE.plan+Object.keys(PRICE).filter(k=>k!=='plan'&&S.packs[k]).reduce((a,k)=>a+PRICE[k],0);
+const money=n=>'<bdi dir="ltr">'+SYM+n+'</bdi>';
+const month=()=>PRICE.plan+Object.keys(PRICE).filter(k=>k!=='plan'&&S.packs[k]&&!QUOTED.includes(k)).reduce((a,k)=>a+PRICE[k],0);
 
 /* ---------- controls ---------- */
 const sw=(group,id,label,sub)=>{const on=group?S[group][id]:S[id];return `<label class="row"><span><b>${esc(label)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><input type="checkbox" data-sw="${group}|${id}" ${on?'checked':''}><i></i></label>`};
 const choice=(key,list,cls='')=>`<div class="chips ${cls}">${list.map(([v,label,style])=>`<button type="button" data-set="${key}" data-val="${esc(v)}" aria-pressed="${String(S[key])===String(v)}" ${style?`style="${style}"`:''}>${esc(label)}</button>`).join('')}</div>`;
 const field=(key,label,extra='')=>`<label class="field"><span>${esc(label)}</span><input data-in="${key}" value="${esc(S[key])}" maxlength="80" dir="auto" ${extra}></label>`;
 const block=(title,body,cls='')=>`<section class="card ${cls}">${title?`<h3>${esc(title)}</h3>`:''}${body}</section>`;
-const pack=(id,title,text,body,extra='')=>`<section class="card pack ${S.packs[id]?'on':''}"><header><div><small class="tag">${t('optional')}</small><h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}</div><div class="cost"><b>${money(PRICE[id])}${id==='whats'?'+':''}</b><small>${t('perMonth')}</small>${extra?`<small>${extra}</small>`:''}<button type="button" data-pack="${id}" aria-pressed="${S.packs[id]}">${S.packs[id]?'✓ '+t('added'):t('addExtra')}</button></div></header>${body||''}</section>`;
+const pack=(id,title,text,body,extra='')=>`<section class="card pack ${S.packs[id]?'on':''}"><header><div><small class="tag">${t('optional')}</small><h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}</div><div class="cost">${QUOTED.includes(id)?`<small>${t('quoted')}</small>`:`<b>${money(PRICE[id])}${id==='whats'?'+':''}</b><small>${t('perMonth')}</small>`}${extra?`<small>${extra}</small>`:''}<button type="button" data-pack="${id}" aria-pressed="${S.packs[id]}">${S.packs[id]?'✓ '+t('added'):t('addExtra')}</button></div></header>${body||''}</section>`;
 
 /* ---------- the customising steps ---------- */
 const PANEL={
@@ -44,7 +46,6 @@ const PANEL={
   block(t('headFont'),choice('head',HEADS.map(([v,n])=>[v,n,`font-family:${v}`]),'fonts'))+
   block(t('bodyFont'),choice('body',BODIES.map(([v,n])=>[v,n,`font-family:${v}`]),'fonts'))+
   block(t('urFont'),choice('ur',URFONTS.map(([v,n])=>[v,L(n),`font-family:${v}`]),'fonts'))+
-  block(t('portalLang'),choice('portalLang',[['en','English'],['ur','اردو']]))+
   block(t('shape'),choice('shape',['rounded','soft','square'].map(v=>[v,t(v)])))+
   block(t('menu'),choice('menu',['side','top'].map(v=>[v,t(v)]))),
  people:()=>block('',PEOPLE.map(([id,n,d])=>sw('people',id,L(n),L(d))).join('')),
@@ -83,8 +84,9 @@ function summaryHTML(){
  return `<dl class="summary">${line(t('s_people'),names(PEOPLE,'people'))}${line(t('s_progs'),names(PROGS,'progs'))}${line(t('s_games'),S.packs.games?GAMES.filter(g=>S.games[g[0]]).map(g=>g[1]):[])}${line(t('s_questions'),names(SETS,'sets').concat(S.own.length?[t('own')+': '+S.own.length]:[]))}</dl>`;
 }
 const PACKNAME={exams:'packExams',staff:'packStaff',family:'packFamily',mur:'packMurajaah',games:'packGames',whats:'whats',online:'online'};
+const setup=()=>(S.packs.whats?49:0)+(S.packs.online?99:0);
 function priceHTML(){
- return `<table class="price"><tr><td>${t('plan')}</td><td>${money(PRICE.plan)}</td></tr>${Object.keys(PACKNAME).filter(k=>S.packs[k]).map(k=>`<tr><td>${t(PACKNAME[k])}</td><td>${money(PRICE[k])}${k==='whats'?'+':''}</td></tr>`).join('')}<tr class="tot"><td>${t('total')}</td><td>${money(month())}${S.packs.whats?'+':''} <small>${t('perMonth')}</small></td></tr></table><p class="note">${t('priceNote')}</p>`;
+ return `<table class="price"><tr><td>${t('plan')}</td><td>${money(PRICE.plan)}</td></tr>${Object.keys(PACKNAME).filter(k=>S.packs[k]).map(k=>`<tr><td>${t(PACKNAME[k])}</td><td>${QUOTED.includes(k)?t('quoted'):money(PRICE[k])+(k==='whats'?'+':'')}</td></tr>`).join('')}<tr class="tot"><td>${t('total')}</td><td>${money(month())}${S.packs.whats?'+':''} <small>${t('perMonth')}</small></td></tr>${setup()?`<tr><td>${t('oneOff')} <small>${t('plusFees')}</small></td><td>${money(setup())}</td></tr>`:''}</table><p class="note">${t('priceNote')}</p>`;
 }
 
 /* ---------- the portal they are designing ---------- */
@@ -214,12 +216,12 @@ function choices(){
  const lines=[
   'PORTAL DESIGN'+(school?' ('+school.name+')':''),
   'Name: '+S.name+(S.town?', '+S.town:'')+(S.motto?' · '+S.motto:''),
-  `Look: ${theme?theme[1][0]:'own colours'} ${S.main} ${S.accent}, ${S.paper}, ${S.head}/${S.body}, Urdu ${S.ur}, ${S.shape} corners, menu ${S.menu}, opens in ${S.portalLang==='ur'?'Urdu':'English'}`,
+  `Look: ${theme?theme[1][0]:'own colours'} ${S.main} ${S.accent}, ${S.paper}, ${S.head}/${S.body}, Urdu ${S.ur}, ${S.shape} corners, menu ${S.menu}`,
   'Portals: '+en(PEOPLE,'people').join(', '),
   'Classes: '+en(PROGS,'progs').join(', '),
   S.progs.hifz?'Hifz off: '+(HIFZ.filter(x=>!S.hifz[x[0]]).map(x=>x[0]).join(', ')||'none'):'',
   'Daily off: '+(DAILY.concat(PARENTSEE).filter(x=>!S.daily[x[0]]).map(x=>x[0]).join(', ')||'none'),
-  'Extras: '+(Object.keys(PACKNAME).filter(k=>p[k]).map(k=>W[PACKNAME[k]][0]+' $'+PRICE[k]).join(', ')||'none')+`. Total shown $${month()} a month`,
+  'Extras: '+(Object.keys(PACKNAME).filter(k=>p[k]).map(k=>W[PACKNAME[k]][0]+(QUOTED.includes(k)?' (to quote)':' '+SYM+PRICE[k])).join(', ')||'none')+`. Total shown ${SYM}${month()} a month`+(setup()?`, ${SYM}${setup()} one-off setup, plus provider charges`:''),
   p.games?`Games: ${off(GAMES.map(g=>[g[0],[g[1]]]),'games')}; ${S.mins||'no limit'} min, ${S.from}-${S.to}, ${S.lesson?'closed in lessons':'open in lessons'}`:'',
   'Question sets: '+(en(SETS,'sets').join(', ')||'none'),
   p.staff?'Teacher AI: '+off(AI.staff,'ai'):'',
@@ -232,11 +234,11 @@ function choices(){
 }
 const everything=()=>{const c=choices();return c.text+(c.own.length?'\nOwn questions:\n'+c.own.join('\n'):'')};
 /* The enquiry box on the website takes 1,500 characters, so questions that don't fit are sent separately. */
-function message(){
- const c=choices();let m=c.text.slice(0,1500),left=0;
+function message(head){
+ const c=choices(),all=head+c.text;let m=all.slice(0,1500),left=0,cut=all.length>1500;
  c.own.forEach(q=>{if(!left&&m.length+q.length+1<=1500)m+='\n'+q;else left++});
- if(left)m=m.slice(0,1440)+`\n(${left} more own questions: ask them to send their copy)`;
- return {m,left};
+ if(left||cut)m=m.slice(0,1440)+'\n(Some choices did not fit: ask them to send their copy)';
+ return {m,cut:cut||left>0};
 }
 let key,last;const began=Date.now();
 async function post(v){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);
@@ -246,15 +248,15 @@ async function send(form){
  const email=(f.email||'').trim();
  if(!(f.name||'').trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)||!f.size||!f.privacy){err.textContent=t('fill');return}
  err.textContent='';button.disabled=true;button.textContent=t('sending');
- const {m,left}=message(),phone=(f.phone||'').trim();
- const v={name:f.name.trim(),organisation:S.name||'Not given',email,size:f.size,privacy:'on',website:f.leave_empty||'',message:(phone?'WhatsApp: '+phone+'\n':'')+m};
+ const phone=(f.phone||'').trim(),{m,cut}=message(phone?'WhatsApp: '+phone+'\n':'');
+ const v={name:f.name.trim(),organisation:S.name||'Not given',email,size:f.size,privacy:'on',website:f.leave_empty||'',message:m};
  const same=JSON.stringify(v);if(same!==last){key=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));last=same}
  v.requestKey=key;v.elapsed=Math.floor((Date.now()-began)/1000);
  try{
   let a=await post(v);if(!a.j){await new Promise(r=>setTimeout(r,2500));a=await post(v)}
   if(!a.ok||!a.j||typeof a.j.reference!=='string'||!a.j.reference.trim())throw new Error('not confirmed');
   document.dispatchEvent(new CustomEvent('md:enquiry',{detail:{requestKey:key,name:v.name,organisation:v.organisation,email,size:v.size,phone,message:m}}));
-  form.innerHTML=`<div class="done" role="status"><span>✓</span><h3>${t('sentTitle')}</h3><p>${t('sentText')}</p>${left?`<p><b>${t('chosenOwn')}</b></p>`:''}<p dir="ltr">${t('ref')}: ${esc(a.j.reference)}</p><button type="button" class="btn ghost" data-act="copy">${t('copy')}</button></div>`;
+  form.innerHTML=`<div class="done" role="status"><span>✓</span><h3>${t('sentTitle')}</h3><p>${t('sentText')}</p>${cut?`<p><b>${t('chosenOwn')}</b></p>`:''}<p dir="ltr">${t('ref')}: ${esc(a.j.reference)}</p><button type="button" class="btn ghost" data-act="copy">${t('copy')}</button></div>`;
  }catch(e){err.textContent=t('fail');button.disabled=false;button.textContent=t('send')}
 }
 async function copy(btn){
@@ -267,7 +269,7 @@ async function copy(btn){
 const ACT={
  lang(){S.lang=ur()?'en':'ur';render();if($('#quiz')){closeOverlay()}},
  start(){S.stage='studio';S.step=0;render()},
- see(){view={role:roles()[0][0],page:'home'};if(S.lang!==S.portalLang&&S.portalLang==='ur'){S.lang='ur';render()}drawFull();scrollTo(0,scrollY);$('#full').scrollTop=0},
+ see(){view={role:roles()[0][0],page:'home'};drawFull();scrollTo(0,scrollY);$('#full').scrollTop=0},
  closefull(){closeOverlay()},
  tosend(){closeOverlay();S.stage='studio';S.step=STEPS.length-1;render()},
  nologo(){S.logo='';render()},
