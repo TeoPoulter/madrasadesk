@@ -10,7 +10,7 @@ const SYN={holiday:'holiday holidays vacation vacations closed close closing shu
  change:'change changes customise customize custom design own colour color logo name branding',programme:'programme programmes program course courses department departments naazera deeniyat tajweed school'};
 const CANON=new Map();for(const [k,v] of Object.entries(SYN))for(const w of v.split(' '))CANON.set(w,k);
 const stem=w=>CANON.get(w)||(w.length>4?CANON.get(w.replace(/(ing|ed|es|s)$/,''))||w.replace(/(ing|ed|s)$/,''):w);
-export function words(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’'ʿʻ]/g,'').replace(/how much|how many dollars|set[- ]?up (fee|cost|charge)s?/g,' price ').split(/[^a-z0-9$]+/).filter(w=>w&&!STOP.has(w)).map(stem);}
+export function words(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’'ʿʻ]/g,'').replace(/how much[^?.]{0,40}?\bfees?\b|your (monthly )?fees?\b|how much|how many dollars|set[- ]?up (fee|cost|charge)s?/g,' price ').split(/[^a-z0-9$]+/).filter(w=>w&&!STOP.has(w)).map(stem);}
 export function build(entries){
  const docs=entries.map(e=>{const w=new Map();const add=(s,n)=>{for(const t of words(s))w.set(t,Math.max(w.get(t)||0,n));};add(e.care,.25);add(e.say,.6);add(e.group,.8);add(e.keys,3);add(e.q,3);return{e,w};});
  const df=new Map();for(const d of docs)for(const t of d.w.keys())df.set(t,(df.get(t)||0)+1);
