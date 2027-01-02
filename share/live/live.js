@@ -50,7 +50,7 @@ function drop(x){cards=cards.filter(c=>c!==x);if(held===x)held=null;render();}
 function clearCards(){cards=[];held=null;render();}
 function hold(){held=held?null:MAIN();if(held)mark(false);render();}
 function answer(x,others=[]){push([x]);alts(others);}
-function alts(list){$('#alts').replaceChildren(...list.filter(x=>x!==shown).slice(0,3).map(x=>{const b=el('button',x.q);b.onclick=()=>{if(held)held=x;cards=cards.filter(c=>c!==x);answer(x,list);};return b;}));}
+function alts(list){$('#alts').replaceChildren(...list.filter(x=>x!==shown).slice(0,3).map(x=>{const b=el('button',x.q);b.onclick=()=>{if(held)held=x;cards=[x,...cards.filter(c=>c!==x)].slice(0,6);render();alts(list);};return b;}));}
 $('#unsure').onclick=()=>answer({q:'Nothing prepared for this one',say:'That’s a good question. I’ll check it and confirm it in writing today, in sha Allah.',tag:'',care:'',links:[]});
 $('#pin').onclick=hold;
 addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='h'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();hold();});
@@ -72,7 +72,7 @@ function choose(c){client=c;const list=entries(c);find=build(list);quick=instant
 $('#more').onclick=()=>{const m=$('#drawer');m.hidden=!m.hidden;$('#more').setAttribute('aria-pressed',!m.hidden);if(!m.hidden)m.scrollIntoView({behavior:'smooth'});};
 $('#close').onclick=()=>drop(MAIN());
 $('#type').addEventListener('keydown',async e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;let en=v;try{en=(await translate(v,'en')).out||v;}catch(_){}
- const got=find(en+' '+v);if(got.length){held=null;answer(got[0].e,got.map(x=>x.e));}else $('#unsure').click();e.target.select();});
+ const got=find(en+' '+v);if(got.length){held=null;render();answer(got[0].e,got.map(x=>x.e));}else $('#unsure').click();e.target.select();});
 
 /* ---- hearing ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
