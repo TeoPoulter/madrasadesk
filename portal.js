@@ -509,7 +509,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ls]');if(!
  if(a==='give'){const s=state.students.find(s=>s.id===b.dataset.id);s.points+=5;s.log=[...s.log,'+5 '+L.reason.toLowerCase()];if(!L.child)L.child=s.id;const y=scrollY;render();scrollTo(0,y);const again=document.querySelector(`[data-ls=give][data-id="${s.id}"]`);if(again)again.focus({preventScroll:true})}
  if(a==='practised'){L.hw.done.push(child().id);render();$('.ls-bar .primary').focus({preventScroll:true})}
  if(a==='back'){L.step--;render();toTop()}
- if(a==='next'){if(L.step===2){if(!L.hw){L.hw={id:'lesson',group:LESSON,done:[]};state.homework.unshift(L.hw)}Object.assign(L.hw,{title:L.title.trim(),text:L.text.trim(),due:L.due})}if(L.step===3)state.selected=child().id;L.step=L.step>=STEPS().length?7:L.step+1;if(L.step===7&&!L.told&&(L.told=true))state.activity.unshift('Register taken: '+LESSON+'.','Homework set: '+L.hw.title+'.');render();toTop()}
+ if(a==='next'){if(L.step===2){if(!L.hw){L.hw={id:'lesson',group:LESSON,done:[]};state.homework.unshift(L.hw)}Object.assign(L.hw,{title:L.title.trim(),text:L.text.trim(),due:L.due})}if(L.step===3)state.selected=L.child=child().id;L.step=L.step>=STEPS().length?7:L.step+1;if(L.step===7&&!L.told&&(L.told=true))state.activity.unshift('Register taken: '+LESSON+'.','Homework set: '+L.hw.title+'.');render();toTop()}
  if(a==='share')shareLesson();if(a==='explore')leave();if(a==='design'){leave();openDesign()}if(a==='again'){state.lesson={step:1};beginLesson()}
  if(a==='restart'){$('#settings').hidden=true;state.lesson={step:0};render();toTop()}});
 
@@ -556,10 +556,11 @@ const pack=root=>{const seen=new Map(),out=[],go=v=>{if(v===null||typeof v!=='ob
 const unpack=text=>{const raw=JSON.parse(text),made=[],get=x=>typeof x==='number'?build(x):x[0],build=i=>{if(i in made)return made[i];const r=raw[i];if('d' in r)return made[i]=new Date(r.d);if(r.s)return made[i]=new Set(r.s.map(get));if(r.a){const l=made[i]=[];r.a.forEach(x=>l.push(get(x)));return l}const o=made[i]={};r.o.forEach(([k,x])=>o[k]=get(x));return o};return build(0)};
 const placeNow=()=>{const L=state.lesson;if(L&&!L.step)return {step:0,y:0};if(L){L.id=L.id||Math.random().toString(36).slice(2);lesson0=L;return {step:L.step,lesson:L.id,y:0}}return {role:state.role,as:state.as,page:state.page,hz:state.hz,card:state.card,selected:state.selected,register:state.register,y:0}};
 const sameStop=(a,b)=>!!a&&!!b&&a.step===b.step&&(a.step===undefined?['role','page'].every(k=>a[k]===b[k])&&['as','hz','card'].every(k=>(a[k]||'')===(b[k]||''))&&(['admin','teacher'].includes(a.role)||a.selected===b.selected):a.step===0||a.lesson===b.lesson);
-const usable=p=>p.step===undefined||p.step===0||!!lesson0&&p.lesson===lesson0.id&&(p.step===7||p.step<=STEPS().length);
+const usable=p=>p.step===undefined||p.step===0||!!lesson0&&p.lesson===lesson0.id&&klass().length>0&&(p.step===7||p.step<=STEPS().length);
 const note=push=>{if(!own)return;try{history[push?'pushState':'replaceState']({sample:visit,n:at},'')}catch(e){}};
 function markStop(){moving=0;if(!trail.length)return;const p=placeNow(),was=trail[at];
-if(sameStop(p,was)){trail[at]={...p,y:was.y};return}
+if(p.step!==0)state.madeFor=state.mode;
+if(sameStop(p,was)){trail[at]={...p,y:was.y,box:was.box};return}
 /* The lesson's own Back button is the same as the browser's. */
 if(p.step&&sameStop(p,trail[at-1])&&own){trail[at-1].y=0;history.back();return}
 left=null;trail.length=at+1;trail.push(p);at++;note(true)}
@@ -567,32 +568,37 @@ const drawStop=render;
 render=function(){drawStop();if(!moving&&trail.length)moving=setTimeout(markStop,0)};
 addEventListener('scroll',()=>{if(!moving&&trail[at])trail[at].y=scrollY},{passive:true});
 function showStop(p){if(state.hz)hzKeep();if(seenBefore)noteChanges();
+/* "Just me" or "A team" goes with the records that were made for it. */
+if(p.step!==0&&state.madeFor&&state.mode!==state.madeFor){state.mode=state.madeFor;keepDesign()}
 if(p.step!==undefined){state.lesson=p.step?lesson0:{step:0};if(p.step)state.lesson.step=p.step}
 else{state.lesson=null;state.role=p.role==='admin'&&state.mode==='solo'?'teacher':p.role;state.as=p.as;state.page=p.page.startsWith('f-')&&!state.features.includes(p.page.slice(2))?'overview':p.page;const has=id=>state.students.some(s=>s.id===id);state.hz=has(p.hz)?p.hz:null;state.card=has(p.card)?p.card:null;if(has(p.selected))state.selected=p.selected;state.register=p.register}
-render();const h=$('#workspace h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}scrollTo(0,p.y||0);clearTimeout(moving);moving=0;trail[at]={...placeNow(),y:p.y||0}}
+render();const h=$('#workspace h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}scrollTo(0,p.y||0);clearTimeout(moving);moving=0;trail[at]={...placeNow(),y:p.y||0,box:p.box}}
 addEventListener('popstate',e=>{const s=e.state;if(!s||s.sample!==visit||!trail[s.n]){note(false);return}
 if(moving){clearTimeout(moving);markStop()}
 const way=s.n<at?-1:1,open=$('#task-dialog').open||!$('#settings').hidden;
 /* Back closes an open box first, and stays on the page. */
-if(open&&s.n!==at){if($('#task-dialog').open)$('#task-dialog').close();else $('#settings').hidden=true;history.go(at-s.n);return}
+if(open&&s.n!==at){if($('#task-dialog').open)$('#task-dialog').close();else $('#settings').hidden=true;if(trail[at].box&&s.n===at-1)at=s.n;else history.go(at-s.n);return}
+if(trail[at].box&&s.n===at-1){at=s.n;history.back();return}
 if(s.n===at&&sameStop(trail[at],placeNow()))return;
 let n=s.n;while(trail[n]&&!usable(trail[n]))n+=way;
 if(!trail[n]){at=s.n;trail[at]=placeNow();return}
 at=n;if(n!==s.n)history.go(n-s.n);showStop(trail[n])});
+/* A box opened on the first page gets a stop of its own, so Back closes it there too. */
+document.addEventListener('click',()=>setTimeout(()=>{if(own&&at===0&&trail.length&&!moving&&($('#task-dialog').open||!$('#settings').hidden)){left=null;trail=[trail[0],{...trail[0],box:true}];at=1;note(true)}},0));
 function keepSample(){if(!trail.length||left&&trail.length===1)return;try{const {logo,...rest}=state;if(state.hz)hzKeep();sessionStorage.setItem(KEPT,pack({v:VERSION,day:localISO(),visit,at,trail,lesson:lesson0,state:rest,saved:everSaved,typed:domainEdited,design:sessionStorage.getItem(KEY)}))}catch(e){try{sessionStorage.removeItem(KEPT)}catch(x){}}}
 addEventListener('pagehide',keepSample);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepSample()});
 function readSample(){try{const k=unpack(sessionStorage.getItem(KEPT));return k.v===VERSION&&k.day===localISO()&&k.trail[k.at]?k:null}catch(e){return null}}
 function takeDesign(d){if(d.name){state.brand=d.name;followDomain(d.name,'#brand-domain')}if(/^#[0-9a-f]{6}$/i.test(d.colour||''))state.colour=d.colour;if(['solo','team'].includes(d.mode))state.mode=d.mode;if(styles.some(x=>x[0]===d.style))state.style=d.style;if(Array.isArray(d.keys))state.features=d.keys.filter(k=>FEATURES[k])}
 /* Puts a kept sample back, with any newer name or colour chosen on the website since. */
-function bringBack(k){Object.assign(state,k.state);lesson0=k.lesson;everSaved=k.saved;domainEdited=k.typed;if(k.design!==sessionStorage.getItem(KEY))takeDesign(readDesign());seenBefore=recordsNow();
+function bringBack(k){Object.assign(state,k.state);lesson0=k.lesson;everSaved=k.saved;domainEdited=k.typed;if(k.design!==sessionStorage.getItem(KEY)){const m=state.mode;takeDesign(readDesign());state.mode=m;keepDesign()}seenBefore=recordsNow();
 $('#brand-name').value=state.brand;$('#brand-domain').value=state.domain;for(const [id,key] of [['portal-font','font'],['portal-shape','shape'],['portal-density','density']])$('#'+id).value=state[key];for(const [id,key] of [['show-stats','showStats'],['show-activity','showActivity'],['show-progress','showProgress']])$('#'+id).checked=state[key];$('#moon').value=String(state.moon||0);$('#settings').querySelectorAll('select').forEach(s=>s._sync?.());drawFeatures()}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-ls=resume]')||!left)return;const k=left;left=null;bringBack(k);at=1;trail=[{step:0,y:0},k.trail[k.at]];note(true);showStop(trail[1])});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-ls=resume]')||!left)return;const k=left;left=null;if($('#start-name').value.trim()){setBrand($('#start-name').value);keepDesign()}bringBack(k);at=1;trail=[{step:0,y:0},k.trail[k.at]];note(true);showStop(trail[1])});
 
 enhanceSelects($('#settings'));
 (()=>{takeDesign(readDesign());
 try{const l=sessionStorage.getItem('md_logo')||'';if(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(l))state.logo=l}catch(e){}
 const k=own?readSample():null,stop=history.state;if(own)history.scrollRestoration='manual';
-if(k&&stop&&stop.sample===k.visit&&k.trail[stop.n]){$('#colours').innerHTML=swatches();bringBack(k);visit=k.visit;trail=k.trail;at=stop.n;if(usable(trail[at]))showStop(trail[at]);else showStop(trail[k.at]);return}
+if(k&&stop&&stop.sample===k.visit&&k.trail[stop.n]){$('#colours').innerHTML=swatches();try{bringBack(k);visit=k.visit;trail=k.trail;at=stop.n;showStop(trail[usable(trail[at])?at:k.at]);return}catch(e){sessionStorage.removeItem(KEPT);trail=[];at=0;note(false);location.reload();return}}
 if(k&&k.trail[k.at].step!==0&&!location.hash)left=k;
 fromLink();$('#brand-name').value=state.brand;$('#brand-domain').value=state.domain;$('#colours').innerHTML=swatches();samples(state.mode==='solo'?'Teacher':'Madrasa');drawFeatures();
 if(location.hash==='#design'){settle();leave();openDesign()}else if(location.hash==='#hifz'){settle();leave();if(!state.features.includes('hifz'))state.features.push('hifz');state.role='teacher';state.page='f-hifz';render();drawFeatures()}else{state.lesson={step:0};render()}clearTimeout(moving);moving=0;trail=[placeNow()];note(false)})();
